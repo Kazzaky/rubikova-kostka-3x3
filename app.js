@@ -437,7 +437,7 @@ function diagramSideStickerMisaligned(cubie, yellowOrWhiteFace) {
     sideSticker.normal[2] !== target.z;
 }
 
-function diagramTargetPieces(before, focus, selection) {
+function diagramTargetPieces(before, after, focus, selection) {
   const mode = selection || ({
     whiteEdges: 'white-daisy',
     whiteCross: 'white-cross',
@@ -449,10 +449,14 @@ function diagramTargetPieces(before, focus, selection) {
     yellowCorners: 'yellow-corner-orientation'
   }[focus] || 'changed-pieces');
 
+  const afterById = new Map(after.map(cubie => [cubie.id, cubie]));
   return before.filter(cubie => {
     if (mode === 'white-daisy') {
-      return diagramIsEdge(cubie) && diagramHasSticker(cubie, 'D') &&
-        !diagramStickerPointsAlong(cubie, 'D', 'U');
+      const completed = afterById.get(cubie.id);
+      // Only show the single white edge that this variant actually lifts into the daisy.
+      return diagramIsEdge(cubie) && diagramHasSticker(cubie, 'D') && completed &&
+        !diagramStickerPointsAlong(cubie, 'D', 'U') &&
+        diagramStickerPointsAlong(completed, 'D', 'U');
     }
     if (mode === 'white-cross') {
       return diagramIsEdge(cubie) && diagramHasSticker(cubie, 'D') &&
@@ -538,7 +542,7 @@ function algorithmDiagramSvg(variant) {
   const before = diagramCubeAfter(variant.setup || []);
   const after = cloneDiagramCube(before);
   (variant.moves || []).forEach(move => applyDiagramMove(after, move));
-  const targetPieces = diagramTargetPieces(before, variant.focus || 'full', variant.diagramSelection);
+  const targetPieces = diagramTargetPieces(before, after, variant.focus || 'full', variant.diagramSelection);
   const highlightedIds = new Set(targetPieces.map(cubie => cubie.id));
   const beforeCube = drawAlgorithmCube(65, before, highlightedIds);
   const afterCube = drawAlgorithmCube(195, after, highlightedIds);
