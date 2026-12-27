@@ -928,8 +928,12 @@ function moveGlyphSvg(move, view = { front: 'F', back: 'B', right: 'R', left: 'L
       '<path d="' + head + '" fill="none" stroke="' + ink + '" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>';
   }
 
+  // A half turn is shown with two parallel arrows and a prominent 180° label.
+  const displayedArrow = move.turns === 2
+    ? '<g transform="translate(-5 2) scale(.78 .88)">' + arrow + '</g><g transform="translate(5 2) scale(.78 .88)">' + arrow + '</g>'
+    : arrow;
   const halfTurn = move.turns === 2
-    ? '<g><rect x="28" y="1" width="18" height="9" rx="3" fill="#303d9d"/><text x="37" y="7.5" text-anchor="middle" font-size="5.6" font-weight="800" fill="#fff">180°</text></g>'
+    ? '<g><rect x="23" y="0" width="24" height="13" rx="3.5" fill="#303d9d"/><text x="35" y="9.8" text-anchor="middle" font-size="8.2" font-weight="900" fill="#fff">180°</text></g>'
     : '';
   const rearMarker = isBackFace
     ? '<rect x="14" y="44" width="20" height="7" rx="2.5" fill="#303d9d"/><text x="24" y="49.2" text-anchor="middle" font-size="4.3" font-weight="800" letter-spacing=".35" fill="#fff">' + i18nText('rear') + '</text>'
@@ -938,7 +942,7 @@ function moveGlyphSvg(move, view = { front: 'F', back: 'B', right: 'R', left: 'L
     ? '<rect x="3.5" y="3.5" width="41" height="41" rx="1" fill="none" stroke="#303d9d" stroke-width=".8" stroke-dasharray="2 1.5"/>'
     : '';
   return '<svg viewBox="0 0 48 52" role="img" aria-label="' + moveText(move) +
-    '" xmlns="http://www.w3.org/2000/svg">' + cells.join('') + rearFrame + arrow + halfTurn + rearMarker + '</svg>';
+    '" xmlns="http://www.w3.org/2000/svg">' + cells.join('') + rearFrame + displayedArrow + halfTurn + rearMarker + '</svg>';
 }
 
 function moveViewPosition(face, view) {
@@ -1986,7 +1990,7 @@ async function playOne(direction = 1) {
     ? `${i18nText('moveRunning')} ${moveIndex + 1} ${i18nText('phaseOf')} ${currentMoves.length}`
     : `${i18nText('moveReturning')} ${moveIndex + 1} ${i18nText('phaseOf')} ${currentMoves.length}`;
   moveSymbolEl.innerHTML = moveGlyphSvg(move, getMoveSymbolView());
-  const duration = 560 * Number(document.querySelector('#speed-select').value || 1);
+  const duration = (move.turns === 2 ? 1050 : 560) * Number(document.querySelector('#speed-select').value || 1);
   try {
     const completed = await cube3d.animate(move, duration);
     if (!completed || generation !== moveGeneration) return false;
