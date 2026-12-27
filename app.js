@@ -76,7 +76,27 @@ const STAGES = [
     variants: [
       { focus: 'whiteCorners', title: 'Bílá nálepka vpravo', description: 'Cílový roh drž vpředu-vpravo nahoře. Bílá nálepka míří k červené pravé straně. Proveď vkládací čtyřtahový postup; podle potřeby ho zopakuj.', orientation: 'Žlutá nahoře · bílá dole · modrá vpředu · červená vpravo.', setup: invert(seq(['R', 'U', "R'", "U'"])), moves: seq(['R', 'U', "R'", "U'"]), tip: 'Opakováním se roh natočí a zapadne pod své tři odpovídající středy.' },
       { focus: 'whiteCorners', title: 'Bílá nálepka vpředu', description: 'Cílový roh drž vpředu-vpravo nahoře. Bílá nálepka míří k modré přední straně. Použij zrcadlový postup z přední strany.', orientation: 'Žlutá nahoře · bílá dole · modrá vpředu · červená vpravo.', setup: invert(seq(["F'", "U'", 'F', 'U'])), moves: seq(["F'", "U'", 'F', 'U']), tip: 'Dívej se na bílou nálepku a ponech cílové místo vpředu-vpravo.' },
-      { focus: 'whiteCorners', title: 'Bílá nálepka nahoře', description: 'Bílá nálepka míří vzhůru. Nejprve roh vyveď do boční orientace a poté použij vkládací postup.', orientation: 'Žlutá nahoře · bílá dole · modrá vpředu · červená vpravo.', setup: invert(seq(['R', 'U2', "R'", "U'", 'R', 'U', "R'"])), moves: seq(['R', 'U2', "R'", "U'", 'R', 'U', "R'"]), tip: 'Horní bílou nálepku je třeba nejprve dostat do boční polohy.' }
+      { focus: 'whiteCorners', title: 'Bílá nálepka nahoře', description: 'Bílá nálepka míří vzhůru. Nejprve roh vyveď do boční orientace a poté použij vkládací postup.', orientation: 'Žlutá nahoře · bílá dole · modrá vpředu · červená vpravo.', setup: invert(seq(['R', 'U2', "R'", "U'", 'R', 'U', "R'"])), moves: seq(['R', 'U2', "R'", "U'", 'R', 'U', "R'"]), tip: 'Horní bílou nálepku je třeba nejprve dostat do boční polohy.' },
+      {
+        focus: 'whiteCorners',
+        diagramSelection: 'white-corner-top-right-three',
+        title: 'Doplňkově · bílá nálepka nahoře (3× vpravo)',
+        description: 'Cílový roh drž vpředu-vpravo nahoře. Bílá nálepka míří vzhůru. Proveď třikrát za sebou stejný čtyřtahový postup jako u bílé nálepky vpravo.',
+        orientation: 'Žlutá nahoře · bílá nálepka cílového rohu míří nahoru · roh vpředu-vpravo nahoře.',
+        setup: invert(seq(repeat(['R', 'U', "R'", "U'"], 3))),
+        moves: seq(repeat(['R', 'U', "R'", "U'"], 3)),
+        tip: 'Celý čtyřtahový postup opakuj třikrát bez přerušení. Na konci bude bílá nálepka mířit dolů.'
+      },
+      {
+        focus: 'whiteCorners',
+        diagramSelection: 'white-corner-left',
+        title: 'Doplňkově · bílá nálepka vlevo',
+        description: 'Cílový roh drž vpředu-vlevo nahoře. Bílá nálepka míří k oranžové levé straně. Použij zrcadlový čtyřtahový postup z levé strany.',
+        orientation: 'Žlutá nahoře · bílá nálepka cílového rohu míří vlevo · roh vpředu-vlevo nahoře.',
+        setup: invert(seq(["L'", "U'", 'L', 'U'])),
+        moves: seq(["L'", "U'", 'L', 'U']),
+        tip: 'Po dokončení bude bílá nálepka mířit dolů a roh zapadne mezi své tři odpovídající středy.'
+      }
     ]
   },
   {
@@ -89,11 +109,58 @@ const STAGES = [
   },
   {
     title: 'Žlutý kříž',
-    intro: 'Na horní žluté straně vytvoř kříž. Druhé barvy hran zatím neřeš.',
+    intro: 'Základní je jeden šestitahový postup pro přímku. Stejný postup lze opakovat: z tvaru L nejprve vytvoří přímku a dalším opakováním kříž; z tečky vytvoří L, které se po otočení žluté strany připraví na další opakování.',
     variants: [
-      { focus: 'yellowCross', title: 'Tvar L', diagramSelection: 'yellow-cross-L', description: 'Drž dvě žluté hrany sousedně vzadu a vlevo. Tento postup natočí obě zbývající žluté hrany nahoru.', orientation: 'Žlutá nahoře · žluté hrany vzadu a vlevo · modrá vpředu.', setup: invert(seq(['F', 'U', 'R', "U'", "R'", "F'"])), moves: seq(['F', 'U', 'R', "U'", "R'", "F'"]), tip: 'Po dokončení má žlutá strana celý kříž. Pokud vznikne přímka, použij variantu Přímka.' },
-      { focus: 'yellowCross', title: 'Přímka', diagramSelection: 'yellow-cross-line', description: 'Drž dvě žluté hrany proti sobě vodorovně zleva doprava. Použij postup pro přímku.', orientation: 'Žlutá nahoře · žlutá přímka zleva doprava · modrá vpředu.', setup: invert(seq(['F', 'R', 'U', "R'", "U'", "F'"])), moves: seq(['F', 'R', 'U', "R'", "U'", "F'"]), tip: 'Přímka musí být vodorovně, nikoli zepředu dozadu.' },
-      { focus: 'yellowCross', title: 'Tečka', diagramSelection: 'yellow-cross-dot', description: 'Na horní straně není žádná žlutá hrana. Nejprve proveď postup pro vznik tvaru L, horní žlutou vrstvu otoč o 180° a dokonči postup pro tvar L.', orientation: 'Žlutá nahoře · žádná žlutá hrana na horní straně · modrá vpředu.', setup: invert(seq([...['F', 'R', 'U', "R'", "U'", "F'"], 'U2', ...['F', 'U', 'R', "U'", "R'", "F'"]])), moves: seq([...['F', 'R', 'U', "R'", "U'", "F'"], 'U2', ...['F', 'U', 'R', "U'", "R'", "F'"]]), tip: 'Prvních šest tahů vytvoří L. Půl otáčky horní vrstvy natočí L a posledních šest tahů dokončí kříž.' }
+      {
+        focus: 'yellowCross',
+        title: 'Základní · Přímka → kříž',
+        diagramSelection: 'yellow-cross-line',
+        description: 'Na žluté straně drž dvě žluté hrany naproti sobě v přímce zleva doprava. Proveď základní šestitahový postup a vznikne žlutý kříž.',
+        orientation: 'Žlutá nahoře · žlutá přímka vodorovně zleva doprava · modrá vpředu.',
+        setup: invert(seq(['F', 'R', 'U', "R'", "U'", "F'"])),
+        moves: seq(['F', 'R', 'U', "R'", "U'", "F'"]),
+        tip: 'Toto je hlavní algoritmus fáze. Nauč se ho; použiješ ho také v dalších dvou doplňkových variantách.'
+      },
+      {
+        focus: 'yellowCross',
+        title: 'Doplňkově · Tvar L → přímka',
+        diagramSelection: 'yellow-cross-L-to-line',
+        description: 'Drž žluté hrany do tvaru L ve stejné poloze jako na obrázku. Použij základní algoritmus pro přímku. Výsledkem bude přímka, nikoli ještě hotový kříž.',
+        orientation: 'Žlutá nahoře · dvě žluté hrany do L vzadu a vlevo · modrá vpředu.',
+        setup: invert(seq(['F', 'U', 'R', "U'", "R'", "F'"])),
+        moves: seq(['F', 'R', 'U', "R'", "U'", "F'"]),
+        tip: 'Jakmile vznikne přímka, bez dalšího přenastavení zopakuj základní algoritmus Přímka → kříž.'
+      },
+      {
+        focus: 'yellowCross',
+        title: 'Doplňkově · Tečka → tvar L',
+        diagramSelection: 'yellow-cross-dot-to-L',
+        description: 'Začni s tečkou. Proveď základní algoritmus pro přímku a potom otoč žlutou horní stranu o 180°. Tím se nově vzniklé L dostane do správné polohy pro další opakování stejného algoritmu.',
+        orientation: 'Žlutá nahoře · na horní straně zatím žádná žlutá hrana · modrá vpředu.',
+        setup: invert(seq([...['F', 'R', 'U', "R'", "U'", "F'"], 'U2', ...['F', 'U', 'R', "U'", "R'", "F'"]])),
+        moves: seq([...['F', 'R', 'U', "R'", "U'", "F'"], 'U2']),
+        tip: 'Po tomto kroku je na horní straně L ve správné výchozí poloze. Použij algoritmus L → přímka a potom stejný algoritmus ještě jednou pro kříž.'
+      },
+      {
+        focus: 'yellowCross',
+        title: 'Doplňkově · Tvar L (přímý postup)',
+        diagramSelection: 'yellow-cross-L',
+        description: 'Přímý postup pro případ, kdy už máš na žluté straně tvar L ve správné poloze. Tento doplňkový algoritmus vytvoří rovnou celý kříž.',
+        orientation: 'Žlutá nahoře · žluté hrany ve tvaru L vzadu a vlevo · modrá vpředu.',
+        setup: invert(seq(['F', 'U', 'R', "U'", "R'", "F'"])),
+        moves: seq(['F', 'U', 'R', "U'", "R'", "F'"]),
+        tip: 'Jde o alternativní přímý postup. Základní způsob v této fázi je naučit se jediný algoritmus pro přímku a opakovat jej.'
+      },
+      {
+        focus: 'yellowCross',
+        title: 'Doplňkově · Tečka (přímý postup)',
+        diagramSelection: 'yellow-cross-dot',
+        description: 'Přímý delší postup z tečky až na celý žlutý kříž. Je zde jako doplňková možnost; začátečnický postup je nejprve vytvořit L a potom použít základní algoritmus opakovaně.',
+        orientation: 'Žlutá nahoře · žádná žlutá hrana na horní straně · modrá vpředu.',
+        setup: invert(seq([...['F', 'R', 'U', "R'", "U'", "F'"], 'U2', ...['F', 'U', 'R', "U'", "R'", "F'"]])),
+        moves: seq([...['F', 'R', 'U', "R'", "U'", "F'"], 'U2', ...['F', 'U', 'R', "U'", "R'", "F'"]]),
+        tip: 'Přímý doplňkový postup nech jako alternativu. Pro hlavní výuku použij tři první varianty, které opakují jeden naučený algoritmus.'
+      }
     ]
   },
   {
@@ -124,7 +191,7 @@ const STAGES = [
       },
       {
         focus: 'yellowEdgesAndCorners',
-        diagramSelection: 'yellow-edge-corner-permutation',
+        diagramSelection: 'yellow-edge-alignment',
         title: 'Doplňkově · prohození dvou protilehlých hran',
         description: 'Tento pokročilejší postup prohodí dvě protilehlé horní hrany a současně dva horní rohy. Nejde o izolovanou výměnu hran.',
         orientation: 'Žlutá nahoře · modrá vpředu · prohozené hrany vlevo a vpravo.',
@@ -455,6 +522,22 @@ function diagramTargetPieces(before, after, focus, selection) {
       return diagramIsEdge(cubie) && diagramHasSticker(cubie, 'D') &&
         !diagramStickerPointsAlong(cubie, 'D', 'D');
     }
+    if (mode === 'white-corner-top-right-three') {
+      const completed = afterById.get(cubie.id);
+      return diagramIsCorner(cubie) && diagramHasSticker(cubie, 'D') &&
+        cubie.pos[0] === 1 && cubie.pos[1] === 1 && cubie.pos[2] === 1 &&
+        diagramStickerPointsAlong(cubie, 'D', 'U') && completed &&
+        completed.pos[0] === 1 && completed.pos[1] === -1 && completed.pos[2] === 1 &&
+        diagramStickerPointsAlong(completed, 'D', 'D');
+    }
+    if (mode === 'white-corner-left') {
+      const completed = afterById.get(cubie.id);
+      return diagramIsCorner(cubie) && diagramHasSticker(cubie, 'D') &&
+        cubie.pos[0] === -1 && cubie.pos[1] === 1 && cubie.pos[2] === 1 &&
+        diagramStickerPointsAlong(cubie, 'D', 'L') && completed &&
+        completed.pos[0] === -1 && completed.pos[1] === -1 && completed.pos[2] === 1 &&
+        diagramStickerPointsAlong(completed, 'D', 'D');
+    }
     if (mode === 'white-corner-insert') {
       return diagramIsCorner(cubie) && diagramHasSticker(cubie, 'D') &&
         !diagramStickerPointsAlong(cubie, 'D', 'D');
@@ -601,7 +684,9 @@ function diagramMovementArrows(before, after, targets, cx, topY, scale) {
 
 function algorithmDiagramSvg(variant) {
   const before = diagramCubeAfter(variant.setup || []);
-  const yellowCrossMode = ['yellow-cross-L', 'yellow-cross-line', 'yellow-cross-dot'].includes(variant.diagramSelection);
+  const yellowCrossSharedGoal = ['yellow-cross-L', 'yellow-cross-line', 'yellow-cross-dot'].includes(variant.diagramSelection);
+  const yellowCrossTransition = ['yellow-cross-L-to-line', 'yellow-cross-dot-to-L'].includes(variant.diagramSelection);
+  const yellowCrossMode = yellowCrossSharedGoal || yellowCrossTransition;
   const firstWhiteEdgeMode = variant.diagramSelection === 'white-cross-first-edge';
   const illustrationMoves = firstWhiteEdgeMode ? (variant.moves || []).slice(0, 2) : (variant.moves || []);
   const after = cloneDiagramCube(before);
@@ -611,9 +696,11 @@ function algorithmDiagramSvg(variant) {
   let targetPieces;
   let stickerMode = 'standard';
   if (yellowCrossMode) {
-    // All three variants share the exact same target: the completed yellow cross.
-    const dotVariant = STAGES[4].variants.find(item => item.diagramSelection === 'yellow-cross-dot');
-    displayAfter = diagramCubeAfter([...(dotVariant.setup || []), ...(dotVariant.moves || [])]);
+    // The original L, line and dot lessons share the final cross; transition lessons show their intermediate goal.
+    if (yellowCrossSharedGoal) {
+      const dotVariant = STAGES[4].variants.find(item => item.diagramSelection === 'yellow-cross-dot');
+      displayAfter = diagramCubeAfter([...(dotVariant.setup || []), ...(dotVariant.moves || [])]);
+    }
     targetPieces = [];
     stickerMode = 'yellow-cross-top-only';
   } else {
