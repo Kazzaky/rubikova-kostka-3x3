@@ -44,7 +44,7 @@ const STAGES = [
         title: 'Celý postup · čtyři hrany',
         description: 'Výchozí stav má všechny čtyři bílé hrany kolem žlutého středu. Postupně je vlož dolů: modrou, červenou, zelenou a oranžovou hranou k jejich středům.',
         orientation: 'Žlutá nahoře · čtyři bílé nálepky kolem žlutého středu. Kostku nepřetáčej.',
-        setup: invert(seq(['F2', 'R2', 'B2', 'L2'])),
+        setup: [...invert(seq(['F2', 'R2', 'B2', 'L2'])), ...seq(['U', 'R', "U'", "L'", 'U', "R'", "U'", 'L'])],
         moves: seq(['F2', 'R2', 'B2', 'L2']),
         moveGroups: [
           { start: 0, label: '1 / 4 · modro-bílá hrana' },
