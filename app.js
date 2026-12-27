@@ -51,7 +51,7 @@ const STAGES = [
         orientation: 'Žlutá nahoře · tři bílé nálepky míří nahoru · špatně natočená bílo-oranžová hrana je vpředu nahoře mezi žlutým a modrým středem.',
         setup: seq(['F', 'D', 'F', 'L2', 'B2', "R'", 'U']),
         moves: seq(['F', "U'", 'R']),
-        algorithm: 'Modrá přední strana 90° po směru · žlutá horní strana 90° proti směru · červená pravá strana 90° po směru.',
+        diagramStickerMode: 'white-daisy-white-only',
         tip: 'Po sekvenci zůstanou všechny čtyři bílé hrany kolem žlutého středu. Špatně natočená hrana se přesune dopředu-vpravo mezi žlutý a červený střed a její bílá nálepka bude mířit nahoru.'
       }
     ]
@@ -450,7 +450,7 @@ const APP_I18N = {
         variants: [
           TRANSLATION_VARIANT('White sticker on the bottom', 'Find a white edge on the bottom face. Turn its neighbouring side face by 180° to move the white sticker to the top, beside the yellow centre.', 'Yellow on top · white on the bottom · blue in front · red on the right.', 'A half-turn moves the white sticker from the bottom face to the top.'),
           TRANSLATION_VARIANT('White sticker on a side', 'The sample edge has its white sticker facing the front. Turn the red right face so the white sticker moves to the top.', 'Yellow on top · white on the bottom · blue in front · red on the right.', 'Do not rotate the cube itself. Follow the white sticker on the edge between the blue and red faces.'),
-          TRANSLATION_VARIANT('Three correct edges · one flipped edge', 'All four white edges are in the top layer around the yellow centre. Three white stickers face up. The fourth edge is at the upper-front position between the yellow and blue centres; its white sticker faces forward and its orange sticker faces up. Perform three moves: turn the blue front face 90° clockwise, the yellow top face 90° counter-clockwise, then the red right face 90° clockwise. The edge moves between the yellow and red centres with its white sticker facing up.', 'Yellow on top · three white stickers face up · the misoriented white-orange edge is at the upper-front position between the yellow and blue centres.', 'After the sequence, all four white edges remain around the yellow centre. The misoriented edge moves to the upper-right position between the yellow and red centres, with its white sticker facing up.', 'Blue front face 90° clockwise · yellow top face 90° counter-clockwise · red right face 90° clockwise.')
+          TRANSLATION_VARIANT('Three correct edges · one flipped edge', 'All four white edges are in the top layer around the yellow centre. Three white stickers face up. The fourth edge is at the upper-front position between the yellow and blue centres; its white sticker faces forward and its orange sticker faces up. Perform three moves: turn the blue front face 90° clockwise, the yellow top face 90° counter-clockwise, then the red right face 90° clockwise. The edge moves between the yellow and red centres with its white sticker facing up.', 'Yellow on top · three white stickers face up · the misoriented white-orange edge is at the upper-front position between the yellow and blue centres.', 'After the sequence, all four white edges remain around the yellow centre. The misoriented edge moves to the upper-right position between the yellow and red centres, with its white sticker facing up.')
         ]
       },
       {
@@ -592,7 +592,7 @@ const APP_I18N = {
         variants: [
           TRANSLATION_VARIANT('Белая наклейка снизу', 'Найди белое ребро на нижней стороне. Поверни соседнюю боковую сторону на 180°, чтобы перенести белую наклейку наверх, к жёлтому центру.', 'Жёлтый сверху · белый снизу · синий спереди · красный справа.', 'При повороте на 180° белая наклейка с нижней стороны перейдёт на верхнюю.'),
           TRANSLATION_VARIANT('Белая наклейка сбоку', 'В примере белая наклейка ребра обращена вперёд. Поверни красную правую сторону, чтобы перенести белую наклейку наверх.', 'Жёлтый сверху · белый снизу · синий спереди · красный справа.', 'Не вращай сам куб. Следи за белой наклейкой на ребре между синей и красной сторонами.'),
-          TRANSLATION_VARIANT('Три правильных ребра · одно перевёрнуто', 'Все четыре белых ребра находятся в верхнем слое вокруг жёлтого центра. Три белые наклейки смотрят вверх. Четвёртое ребро находится спереди сверху между жёлтым и синим центрами; белая наклейка направлена вперёд, а оранжевая — вверх. Выполни три хода: поверни синюю переднюю сторону на 90° по часовой стрелке, жёлтую верхнюю на 90° против часовой, затем красную правую на 90° по часовой стрелке. Ребро переместится между жёлтым и красным центрами, белой наклейкой вверх.', 'Жёлтый сверху · три белые наклейки смотрят вверх · неправильно ориентированное бело-оранжевое ребро находится спереди сверху между жёлтым и синим центрами.', 'После последовательности все четыре белых ребра останутся вокруг жёлтого центра. Неправильно ориентированное ребро переместится в верхнее правое положение между жёлтым и красным центрами, белой наклейкой вверх.', 'Синяя передняя сторона 90° по часовой · жёлтая верхняя сторона 90° против часовой · красная правая сторона 90° по часовой.')
+          TRANSLATION_VARIANT('Три правильных ребра · одно перевёрнуто', 'Все четыре белых ребра находятся в верхнем слое вокруг жёлтого центра. Три белые наклейки смотрят вверх. Четвёртое ребро находится спереди сверху между жёлтым и синим центрами; белая наклейка направлена вперёд, а оранжевая — вверх. Выполни три хода: поверни синюю переднюю сторону на 90° по часовой стрелке, жёлтую верхнюю на 90° против часовой, затем красную правую на 90° по часовой стрелке. Ребро переместится между жёлтым и красным центрами, белой наклейкой вверх.', 'Жёлтый сверху · три белые наклейки смотрят вверх · неправильно ориентированное бело-оранжевое ребро находится спереди сверху между жёлтым и синим центрами.', 'После последовательности все четыре белых ребра останутся вокруг жёлтого центра. Неправильно ориентированное ребро переместится в верхнее правое положение между жёлтым и красным центрами, белой наклейкой вверх.')
         ]
       },
       {
@@ -857,10 +857,23 @@ function setLanguage(language) {
 }
 
 const moveFaceName = (face) => localizedFace(face).side;
+function moveNotation(move) {
+  return move.face + (move.turns === 2 ? '2' : move.turns === -1 ? "'" : '');
+}
+function moveFaceMarkup(face) {
+  return '<span class="move-face-label face-' + face.toLowerCase() + '">' + localizedFace(face).side + '</span>';
+}
+function moveTitleMarkup(move) {
+  const turn = move.turns === 2 ? i18nText('halfTurn') : move.turns === 1 ? i18nText('clockwise') : i18nText('counterClockwise');
+  return moveFaceMarkup(move.face) +
+    ' <span class="move-title-separator">·</span> ' +
+    '<span class="move-notation move-notation-inline">' + moveNotation(move) + '</span>' +
+    ' <span class="move-title-separator">·</span> ' + turn;
+}
 function moveText(move) {
   const face = localizedFace(move.face);
   const turn = move.turns === 2 ? i18nText('halfTurn') : move.turns === 1 ? i18nText('clockwise') : i18nText('counterClockwise');
-  return `${face.side} · ${face.position} · ${turn}`;
+  return face.side + ' · ' + moveNotation(move) + ' · ' + turn;
 }
 function moveSymbol(move) { return move.turns === 2 ? '180°' : move.turns === 1 ? '↻' : '↺'; }
 
@@ -1048,6 +1061,9 @@ function diagramStickerColor(cubies, position, normal, highlightedIds, stickerMo
   if (cubie.stickers.length === 1) return FACE[sticker.face].color;
   if (stickerMode === 'yellow-cross-top-only') {
     return cubie.stickers.length === 2 && sticker.face === 'U' && normal[1] === 1 ? FACE.U.color : '#dfe3e8';
+  }
+  if (stickerMode === 'white-daisy-white-only' && cubie.stickers.length === 2 && cubie.stickers.some(item => item.face === 'D')) {
+    return sticker.face === 'D' ? FACE.D.color : '#dfe3e8';
   }
   return highlightedIds.has(cubie.id) ? FACE[sticker.face].color : '#dfe3e8';
 }
@@ -1346,6 +1362,7 @@ function algorithmDiagramSvg(variant) {
     targetPieces = diagramTargetPieces(before, after, variant.focus || 'full', variant.diagramSelection);
   }
 
+  if (!yellowCrossMode && variant.diagramStickerMode) stickerMode = variant.diagramStickerMode;
   const highlightedIds = new Set(targetPieces.map(cubie => cubie.id));
   const beforeArrows = yellowCrossMode ? '' : diagramMovementArrows(before, displayAfter, targetPieces, 65, 20, 20);
   const beforeCube = drawAlgorithmCube(65, before, highlightedIds, beforeArrows, stickerMode);
@@ -1954,8 +1971,8 @@ function renderMoveList() {
     row.innerHTML =
       '<span class="move-symbol-number">' + (i + 1) + '</span>' +
       '<span class="move-symbol-art">' + moveGlyphSvg(move, view) + '</span>' +
-      '<span class="move-symbol-face">' + localizedFace(move.face).side + '</span>' +
-      '<span class="move-symbol-position">' + moveViewPosition(move.face, view) + '</span>' +
+      '<span class="move-symbol-face">' + moveFaceMarkup(move.face) + '</span>' +
+      '<span class="move-notation move-symbol-notation">' + moveNotation(move) + '</span>' +
       '<span class="move-symbol-turn">' +
         (move.turns === 2 ? i18nText('halfTurn') : move.turns === 1 ? i18nText('clockwise') : i18nText('counterClockwise')) +
       '</span>' +
@@ -1974,7 +1991,7 @@ function updateMoveDisplay() {
   sequenceProgress.style.width = `${pct}%`;
   const active = currentMoves[stepIndex];
   if (active) {
-    moveTitle.textContent = moveText(active);
+    moveTitle.innerHTML = moveTitleMarkup(active);
     moveSubtitle.textContent = `${i18nText('stepLabel')} ${stepIndex + 1} ${i18nText('phaseOf')} ${count}`;
     moveSymbolEl.innerHTML = moveGlyphSvg(active, getMoveSymbolView());
   } else {
