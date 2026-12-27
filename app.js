@@ -168,18 +168,23 @@ function cubeArtworkGroup(stageIndex, concept = null, variation = 0, view = 'sta
   const zs = [-1, -1 / 3, 1 / 3, 1];
   const depth = [1, 1 / 3, -1 / 3, -1];
   const ys = [1, 1 / 3, -1 / 3, -1];
+  const ysBelow = [-1, -1 / 3, 1 / 3, 1];
   const gray = '#dce3eb';
   const colors = { U: '#f1d32a', D: '#fffefa', F: '#2456cd', R: '#df3d40', L: '#f28a32' };
   const top = (x, z) => [62 + (x - z) * 29, 8 + (x + z + 2) * 15];
   const front = (x, y) => [62 + (x - 1) * 29, 8 + (x + 3) * 15 + (1 - y) * 28];
   const right = (z, y) => [62 + (1 - z) * 29, 8 + (z + 3) * 15 + (1 - y) * 28];
-  // In the underside view, the white D face is the upper diamond in the drawing.
-  // Its adjoining +Z and +X faces use the same shared edge coordinates as the top view.
-  const frontBelow = (x, y) => front(x, y);
-  const rightBelow = (z, y) => right(z, y);
+  // From below the visible side rows are vertically mirrored; row 0 touches the white D face.
+  const frontBelow = (x, y) => front(x, -y);
+  const rightBelow = (z, y) => right(z, -y);
   const polygon = (points, fill) =>
     '<polygon points="' + points.map(p => p.map(n => n.toFixed(2)).join(',')).join(' ') +
     '" fill="' + fill + '" stroke="#263746" stroke-width="1.15" stroke-linejoin="round"/>';
+
+  const isCornerCell = (row, col) => (row === 0 || row === 2) && (col === 0 || col === 2);
+  const isEdgeCell = (row, col) =>
+    (row === 1 && (col === 0 || col === 2)) ||
+    (col === 1 && (row === 0 || row === 2));
 
   function sticker(face, row, col) {
     if (concept === 'center') {
@@ -205,50 +210,45 @@ function cubeArtworkGroup(stageIndex, concept = null, variation = 0, view = 'sta
       return match ? match[3] : gray;
     }
 
+    // Centers stay colored as fixed orientation references.
     if (row === 1 && col === 1) return colors[face] || gray;
 
     if (view === 'below') {
-      if (stageIndex === 1 && face === 'D' && (
-        (row === 0 && col === 1) || (row === 1 && col === 0) ||
-        (row === 1 && col === 2) || (row === 2 && col === 1)
-      )) return colors.D;
-      if (stageIndex === 2 && face === 'D') return colors.D;
-      if ((stageIndex === 1 || stageIndex === 2) &&
-          ((face === 'F' && row === 2) || (face === 'R' && row === 2))) return colors[face];
+      if (stageIndex === 1) {
+        // Phase 2: white cross only; each visible side sticker belongs to a white edge.
+        if (face === 'D' && isEdgeCell(row, col)) return colors.D;
+        if ((face === 'F' || face === 'R') && row === 0 && col === 1) return colors[face];
+        return gray;
+      }
+      if (stageIndex === 2) {
+        // Phase 3: four white corners, including their two visible side stickers.
+        if (face === 'D' && isCornerCell(row, col)) return colors.D;
+        if ((face === 'F' || face === 'R') && row === 0 && (col === 0 || col === 2)) return colors[face];
+        return gray;
+      }
       return gray;
     }
 
-    if (stageIndex === 0 && face === 'U' && (
-      (row === 0 && col === 1) || (row === 1 && col === 0) ||
-      (row === 1 && col === 2) || (row === 2 && col === 1)
-    )) return '#fffefa';
-
-    if (stageIndex === 1 && ((face === 'F' && row === 2 && col === 1) ||
-      (face === 'R' && row === 2 && col === 1))) return colors[face];
-
-    if (stageIndex === 2 && ((face === 'F' && row === 2) || (face === 'R' && row === 2))) return colors[face];
+    if (stageIndex === 0 && face === 'U' && isEdgeCell(row, col)) return '#fffefa';
 
     if (stageIndex === 3 && ((face === 'F' && row >= 1) || (face === 'R' && row >= 1))) return colors[face];
 
     if (stageIndex === 5 && ((face === 'F' && row === 0 && col === 1) ||
       (face === 'R' && row === 0 && col === 1))) return colors[face];
 
-    if ((stageIndex === 4 || stageIndex === 5) && face === 'U' && (
-      (row === 0 && col === 1) || (row === 1 && col === 0) ||
-      (row === 1 && col === 2) || (row === 2 && col === 1)
-    )) return colors.U;
+    if ((stageIndex === 4 || stageIndex === 5) && face === 'U' && isEdgeCell(row, col)) return colors.U;
 
-    if (stageIndex === 6 && face === 'U') {
-      const cornerColors = { '0,0': '#f28a32', '0,2': '#159a5d', '2,0': '#2456cd', '2,2': '#df3d40' };
-      return cornerColors[row + ',' + col] || gray;
+    if ((stageIndex === 6 || stageIndex === 7) && isCornerCell(row, col) && face === 'U') return colors.U;
+    if ((stageIndex === 6 || stageIndex === 7) &&
+        ((face === 'F' || face === 'R') && row === 0 && (col === 0 || col === 2)) return colors[face];
+
+    if (stageIndex === 8) {
+      // Final target: yellow center and four correctly oriented U corners only.
+      if (face === 'U' && isCornerCell(row, col)) return colors.U;
+      if ((face === 'F' || face === 'R') && row === 0 && (col === 0 || col === 2)) return colors[face];
+      return gray;
     }
 
-    if (stageIndex === 7 && face === 'U') {
-      const cornerColors = { '0,0': '#159a5d', '0,2': '#f28a32', '2,0': '#df3d40', '2,2': '#2456cd' };
-      return cornerColors[row + ',' + col] || gray;
-    }
-
-    if (stageIndex === 8 && face === 'U') return colors.U;
     return gray;
   }
 
@@ -263,14 +263,14 @@ function cubeArtworkGroup(stageIndex, concept = null, variation = 0, view = 'sta
     }
     for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) {
       cells.push(polygon([
-        frontBelow(xs[c], ys[r]), frontBelow(xs[c + 1], ys[r]),
-        frontBelow(xs[c + 1], ys[r + 1]), frontBelow(xs[c], ys[r + 1])
+        frontBelow(xs[c], ysBelow[r]), frontBelow(xs[c + 1], ysBelow[r]),
+        frontBelow(xs[c + 1], ysBelow[r + 1]), frontBelow(xs[c], ysBelow[r + 1])
       ], sticker('F', r, c)));
     }
     for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) {
       cells.push(polygon([
-        rightBelow(depth[c], ys[r]), rightBelow(depth[c + 1], ys[r]),
-        rightBelow(depth[c + 1], ys[r + 1]), rightBelow(depth[c], ys[r + 1])
+        rightBelow(depth[c], ysBelow[r]), rightBelow(depth[c + 1], ysBelow[r]),
+        rightBelow(depth[c + 1], ysBelow[r + 1]), rightBelow(depth[c], ysBelow[r + 1])
       ], sticker('R', r, c)));
     }
     return cells.join('');
