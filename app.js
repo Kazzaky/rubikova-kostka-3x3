@@ -609,6 +609,11 @@ function loadVariant() {
   currentAlgorithm = variant.algorithm || '';
   cube3d.reset();
   cube3d.applyFocus(variant.focus || 'full', variant.keepCenters !== false);
+  const phaseCamera = stageIndex === 1 || stageIndex === 2 ? 'below' : 'standard';
+  cube3d.setCamera(phaseCamera);
+  document.querySelectorAll('.camera-button').forEach(button => {
+    button.classList.toggle('active', button.dataset.camera === phaseCamera);
+  });
   currentSetup.forEach(m => cube3d.rotateInstant(m));
   stepIndex = 0;
   phaseTitle.textContent = STAGES[stageIndex].title;
