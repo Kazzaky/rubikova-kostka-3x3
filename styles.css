@@ -17,3 +17,102 @@
 .move-group-heading{padding:9px 8px 4px;color:#9a6f1e;font-size:8px;font-weight:800;letter-spacing:.8px;text-transform:uppercase}
 .move-group-heading:not(:first-child){border-top:1px solid #edf0f3;margin-top:3px}
 .player-controls button:disabled{opacity:.35;cursor:not-allowed;filter:grayscale(1)}
+
+/* Symbol-based move sequence: the same buttons remain seekable and track animation state. */
+.move-list{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:7px;
+  max-height:330px;
+  overflow:auto;
+  padding:4px 3px 4px 1px;
+}
+.move-list .move-group-heading{grid-column:1/-1}
+.move-symbol-card{
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:flex-start;
+  min-width:0;
+  min-height:122px;
+  padding:11px 5px 9px;
+  border:1px solid #e4e9f0;
+  border-radius:11px;
+  background:#fff;
+  color:#344155;
+  text-align:center;
+  cursor:pointer;
+  transition:background .16s ease,border-color .16s ease,box-shadow .16s ease,transform .16s ease;
+}
+.move-symbol-card:hover{background:#f7f9fc;border-color:#cbd5e2;transform:translateY(-1px)}
+.move-symbol-card:focus-visible{outline:3px solid rgba(37,91,205,.25);outline-offset:2px}
+.move-symbol-number{
+  position:absolute;
+  top:5px;
+  left:6px;
+  z-index:1;
+  width:18px;
+  height:18px;
+  display:grid;
+  place-items:center;
+  border-radius:6px;
+  background:#f0f3f7;
+  color:#657286;
+  font-size:9px;
+  font-weight:800;
+}
+.move-symbol-art{display:grid;place-items:center;width:100%;height:58px;margin:2px 0 3px}
+.move-symbol-art svg{display:block;width:68px;height:58px;overflow:visible}
+.move-symbol-face{display:block;max-width:100%;font-size:9px;line-height:1.15;font-weight:800;color:#36445a}
+.move-symbol-position{display:block;margin-top:2px;font-size:8px;line-height:1.15;color:#7a8798}
+.move-symbol-turn{display:block;margin-top:5px;font-size:7px;line-height:1.15;font-weight:700;color:#778397}
+.move-symbol-card.active{
+  border-color:#7d9de2;
+  background:#f3f6ff;
+  box-shadow:inset 0 0 0 1px rgba(37,91,205,.08);
+}
+.move-symbol-card.active .move-symbol-number{background:#dce7ff;color:#2456c5}
+.move-symbol-card.playing{
+  border-color:#245bce;
+  background:#eaf1ff;
+  box-shadow:inset 0 0 0 1px #245bce,0 3px 12px rgba(37,91,205,.12);
+}
+.move-symbol-card.playing .move-symbol-number{background:#245bce;color:#fff}
+.move-symbol-card.playing .move-symbol-art svg{transform:scale(1.045)}
+.move-symbol-card.done{border-color:#dbece1;background:#f8fcf9}
+.move-symbol-card.done .move-symbol-number{background:#e3f2e8;color:#21814d}
+.move-symbol-check{
+  position:absolute;
+  top:5px;
+  right:6px;
+  display:grid;
+  place-items:center;
+  width:17px;
+  height:17px;
+  border-radius:50%;
+  background:#e2f2e8;
+  color:#20804b;
+  font-size:10px;
+  font-weight:900;
+}
+.move-symbol-live{
+  position:absolute;
+  bottom:4px;
+  right:5px;
+  left:5px;
+  color:#245bce;
+  font-size:6px;
+  font-weight:900;
+  letter-spacing:.8px;
+}
+@media(max-width:420px){
+  .move-list{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding-right:1px}
+  .move-symbol-card{min-height:116px;padding-left:3px;padding-right:3px}
+  .move-symbol-art svg{width:62px}
+  .move-symbol-face{font-size:8px}
+  .move-symbol-turn{font-size:6px}
+}
+@media(prefers-reduced-motion:reduce){
+  .move-symbol-card{transition:none}
+}
