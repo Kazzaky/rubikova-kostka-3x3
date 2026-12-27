@@ -125,10 +125,10 @@ const STAGES = [
   },
   {
     title: 'Hrany druhé vrstvy',
-    intro: 'Vyber horní hranu bez žluté nálepky a srovnej její přední barvu se středem stejné barvy. Při prvním nastavení žluté horní strany ji otoč opačným směrem, než je druhá barva vybírané hrany. Potom podle druhé barvy zvol pravé nebo levé vložení.',
+    intro: 'Nyní vložíme hrany prostřední vrstvy. Jsou to hrany, které nemají ani žlutou, ani bílou nálepku. Vyber libovolnou takovou hranu v horní žluté vrstvě a otáčej žlutou horní stranou, dokud její boční barva nebude souhlasit s barvou bočního středu. Tím ji dostaneš do výchozí pozice pro vložení.',
     variants: [
-      { focus: 'middleEdges', title: 'Vložení vpravo', description: 'Druhá barva hrany patří k červenému středu. Hranu srovnej nad modrý střed a proveď pravé vložení.', orientation: 'Žlutá nahoře · bílá dole · modrá vpředu · červená vpravo.', setup: invert(seq(['U', 'R', "U'", "R'", "U'", "F'", 'U', 'F'])), moves: seq(['U', 'R', "U'", "R'", "U'", "F'", 'U', 'F']), algorithm: 'Při prvním nastavení horní vrstvy otoč žlutou stranou opačným směrem, než leží druhá barva hrany. Potom proveď pravé vložení.', tip: 'Hranu se žlutou nálepkou nech v horní vrstvě; patří do poslední fáze.' },
-      { focus: 'middleEdges', title: 'Vložení vlevo', description: 'Druhá barva hrany patří k oranžovému středu. Hranu srovnej nad modrý střed a proveď levé vložení.', orientation: 'Žlutá nahoře · bílá dole · modrá vpředu · oranžová vlevo.', setup: invert(seq(["U'", "L'", 'U', 'L', 'U', 'F', "U'", "F'"])), moves: seq(["U'", "L'", 'U', 'L', 'U', 'F', "U'", "F'"]), algorithm: 'Při prvním nastavení horní vrstvy otoč žlutou stranou opačným směrem, než leží druhá barva hrany. Potom proveď levé vložení.', tip: 'Hranu se žlutou nálepkou nech v horní vrstvě; patří do poslední fáze.' }
+      { focus: 'middleEdges', title: 'Vložení vpravo', description: 'Druhá barva hrany patří k červenému středu. Hranu srovnej nad modrý střed a proveď pravé vložení.', orientation: 'Žlutá nahoře · bílá dole · modrá vpředu · červená vpravo.', setup: invert(seq(['U', 'R', "U'", "R'", "U'", "F'", 'U', 'F'])), moves: seq(['U', 'R', "U'", "R'", "U'", "F'", 'U', 'F']), tip: 'Hranu se žlutou nálepkou nech v horní vrstvě; patří do poslední fáze.' },
+      { focus: 'middleEdges', title: 'Vložení vlevo', description: 'Druhá barva hrany patří k oranžovému středu. Hranu srovnej nad modrý střed a proveď levé vložení.', orientation: 'Žlutá nahoře · bílá dole · modrá vpředu · oranžová vlevo.', setup: invert(seq(["U'", "L'", 'U', 'L', 'U', 'F', "U'", "F'"])), moves: seq(["U'", "L'", 'U', 'L', 'U', 'F', "U'", "F'"]), tip: 'Hranu se žlutou nálepkou nech v horní vrstvě; patří do poslední fáze.' }
     ]
   },
   {
@@ -479,10 +479,10 @@ const APP_I18N = {
       },
       {
         title: 'Second-layer edges',
-        intro: 'Choose a top-layer edge without a yellow sticker and align its front colour with the centre of the same colour. For the initial top-layer adjustment, turn the yellow face in the direction opposite to the edge’s second colour. Then choose the right or left insertion according to that second colour.',
+        intro: 'Now we need to insert the middle-layer edges. These are the edges that have neither a yellow nor a white sticker. Choose any such edge in the yellow top layer and turn the yellow top face until its side colour matches the side centre. This puts the edge in the starting position for insertion.',
         variants: [
-          TRANSLATION_VARIANT('Insert to the right', 'The edge’s second colour belongs with the red centre. Align the edge above the blue centre, then insert it to the right.', 'Yellow on top · white on the bottom · blue in front · red on the right.', 'When first setting up the top layer, turn the yellow face in the direction opposite to the edge’s second colour. Then perform the right insertion.', 'Leave edges with a yellow sticker in the top layer; they belong to the last layer.'),
-          TRANSLATION_VARIANT('Insert to the left', 'The edge’s second colour belongs with the orange centre. Align the edge above the blue centre, then insert it to the left.', 'Yellow on top · white on the bottom · blue in front · orange on the left.', 'When first setting up the top layer, turn the yellow face in the direction opposite to the edge’s second colour. Then perform the left insertion.', 'Leave edges with a yellow sticker in the top layer; they belong to the last layer.')
+          TRANSLATION_VARIANT('Insert to the right', 'The edge’s second colour belongs with the red centre. Align the edge above the blue centre, then insert it to the right.', 'Yellow on top · white on the bottom · blue in front · red on the right.', 'Leave edges with a yellow sticker in the top layer; they belong to the last layer.', null),
+          TRANSLATION_VARIANT('Insert to the left', 'The edge’s second colour belongs with the orange centre. Align the edge above the blue centre, then insert it to the left.', 'Yellow on top · white on the bottom · blue in front · orange on the left.', 'Leave edges with a yellow sticker in the top layer; they belong to the last layer.', null)
         ]
       },
       {
@@ -622,10 +622,10 @@ const APP_I18N = {
       },
       {
         title: 'Рёбра второго слоя',
-        intro: 'Выбери ребро верхнего слоя без жёлтой наклейки и совмести его передний цвет с центром такого же цвета. При первоначальной настройке верхнего слоя поворачивай жёлтую сторону в направлении, противоположном второму цвету ребра. Затем выбери вставку вправо или влево по этому второму цвету.',
+        intro: 'Теперь нужно вставить рёбра среднего слоя. Это рёбра, на которых нет ни жёлтой, ни белой наклейки. Выбери любое такое ребро в верхнем жёлтом слое и поворачивай верхнюю жёлтую сторону, пока его боковой цвет не совпадёт с цветом бокового центра. Так ты установишь ребро в исходное положение для вставки.',
         variants: [
-          TRANSLATION_VARIANT('Вставка вправо', 'Второй цвет ребра соответствует красному центру. Совмести ребро над синим центром и вставь его вправо.', 'Жёлтый сверху · белый снизу · синий спереди · красный справа.', 'При первой настройке верхнего слоя поверни жёлтую сторону в направлении, противоположном второму цвету ребра. Затем выполни вставку вправо.', 'Оставь рёбра с жёлтой наклейкой в верхнем слое — они относятся к последнему слою.'),
-          TRANSLATION_VARIANT('Вставка влево', 'Второй цвет ребра соответствует оранжевому центру. Совмести ребро над синим центром и вставь его влево.', 'Жёлтый сверху · белый снизу · синий спереди · оранжевый слева.', 'При первой настройке верхнего слоя поверни жёлтую сторону в направлении, противоположном второму цвету ребра. Затем выполни вставку влево.', 'Оставь рёбра с жёлтой наклейкой в верхнем слое — они относятся к последнему слою.')
+          TRANSLATION_VARIANT('Вставка вправо', 'Второй цвет ребра соответствует красному центру. Совмести ребро над синим центром и вставь его вправо.', 'Жёлтый сверху · белый снизу · синий спереди · красный справа.', 'Оставь рёбра с жёлтой наклейкой в верхнем слое — они относятся к последнему слою.', null),
+          TRANSLATION_VARIANT('Вставка влево', 'Второй цвет ребра соответствует оранжевому центру. Совмести ребро над синим центром и вставь его влево.', 'Жёлтый сверху · белый снизу · синий спереди · оранжевый слева.', 'Оставь рёбра с жёлтой наклейкой в верхнем слое — они относятся к последнему слою.', null)
         ]
       },
       {
