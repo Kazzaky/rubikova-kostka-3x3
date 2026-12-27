@@ -1063,15 +1063,15 @@ function cloneDiagramCube(cubies) {
 function diagramStickerColor(cubies, position, normal, highlightedIds, stickerMode = 'standard') {
   const gridPosition = position.map(n => Math.abs(n) > 0.999 ? Math.round(n) : Math.round(n * 1.5));
   const cubie = cubies.find(item => item.pos.every((n, i) => n === gridPosition[i]));
-  if (!cubie) return '#dfe3e8';
+  if (!cubie) return '#9aa5b2';
   const sticker = cubie.stickers.find(item => item.normal.every((n, i) => n === normal[i]));
-  if (!sticker) return '#dfe3e8';
+  if (!sticker) return '#9aa5b2';
   // The six fixed centre cubies stay in their real colours on every diagram.
   if (cubie.stickers.length === 1) return FACE[sticker.face].color;
   if (stickerMode === 'yellow-cross-top-only') {
-    return cubie.stickers.length === 2 && sticker.face === 'U' && normal[1] === 1 ? FACE.U.color : '#dfe3e8';
+    return cubie.stickers.length === 2 && sticker.face === 'U' && normal[1] === 1 ? FACE.U.color : '#9aa5b2';
   }
-  return highlightedIds.has(cubie.id) ? FACE[sticker.face].color : '#dfe3e8';
+  return highlightedIds.has(cubie.id) ? FACE[sticker.face].color : '#9aa5b2';
 }
 
 function diagramPoint(position, cx, topY, scale) {
