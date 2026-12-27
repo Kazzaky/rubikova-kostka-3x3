@@ -1586,6 +1586,7 @@ const variantDescription = document.querySelector('#variant-description');
 const variantOrientation = document.querySelector('#variant-orientation');
 const variantTip = document.querySelector('#variant-tip p');
 const moveList = document.querySelector('#move-list');
+const moveListMore = document.querySelector('#move-list-more');
 const moveTitle = document.querySelector('#move-title');
 const moveSubtitle = document.querySelector('#move-subtitle');
 const moveSymbolEl = document.querySelector('#move-symbol');
@@ -2025,7 +2026,16 @@ function renderMoveList() {
     row.addEventListener('click', () => jumpTo(i));
     moveList.append(row);
   });
+  updateMoveListMore();
 }
+function updateMoveListMore() {
+  const hasOverflow = moveList.scrollHeight > moveList.clientHeight + 2;
+  const hasMoreBelow = moveList.scrollTop + moveList.clientHeight < moveList.scrollHeight - 2;
+  moveListMore.hidden = !hasOverflow;
+  moveListMore.classList.toggle('is-visible', hasOverflow && hasMoreBelow);
+}
+moveList.addEventListener('scroll', updateMoveListMore, { passive: true });
+window.addEventListener('resize', updateMoveListMore, { passive: true });
 function updateMoveDisplay() {
   const count = currentMoves.length;
   const infoOnly = STAGES[stageIndex].variants[variantIndex].infoOnly === true;
