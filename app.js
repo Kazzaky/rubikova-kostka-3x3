@@ -26,6 +26,17 @@ const invert = (moves) => [...moves].reverse().map(m => ({ face: m.face, turns: 
 const seq = (items) => parse(items);
 const repeat = (items, count) => Array.from({ length: count }, () => items).flat();
 
+// A beginner-friendly adjacent top-edge swap. The camera may move around the cube,
+// but the cube and its six fixed centre colours never rotate in world space.
+const adjacentEdgeSwapBase = seq(['R', 'U', "R'", 'U', 'R', 'U2', "R'", 'U']);
+const rotateAlgorithmAroundYellow = (moves, quarterTurns = 0) => {
+  const ring = ['F', 'R', 'B', 'L'];
+  return moves.map(move => ({
+    ...move,
+    face: ring.includes(move.face) ? ring[(ring.indexOf(move.face) + quarterTurns + 4) % 4] : move.face
+  }));
+};
+
 const STAGES = [
   {
     title: 'Bílá kopretina',
@@ -85,26 +96,70 @@ const STAGES = [
   },
   {
     title: 'Žluté hrany ke středům',
-    intro: 'Žlutý kříž už je hotový. Srovnej boční barvu každé žluté hrany se stejně barevným středem.',
+    intro: 'Srovnej boční barvy žlutých hran se středy. Začni opakovatelným prohozením dvou sousedních hran; další postupy jsou doplňkové.',
     variants: [
       {
         focus: 'yellowEdges',
-        title: 'Protočení tří hran',
-        description: 'Jednu správně zarovnanou žlutou hranu drž vzadu. Algoritmus protočí zbývající tři hrany kolem žlutého středu.',
+        title: 'Základní · vpředu a vlevo',
+        description: 'Dvě hrany, které nesedí, dej do pozic vpředu a vlevo. Správné hrany budou vzadu a vpravo. Osmikrokový postup prohodí přední a levou hranu. V ukázce je vpředu modrá a vlevo oranžová.',
+        orientation: 'Žlutá nahoře · nesprávné hrany vpředu a vlevo · správné vzadu a vpravo. Kostku fyzicky nepřetáčej.',
+        setup: rotateAlgorithmAroundYellow(adjacentEdgeSwapBase, 0),
+        moves: rotateAlgorithmAroundYellow(adjacentEdgeSwapBase, 0),
+        camera: 'left',
+        algorithm: 'Základní opakovatelný postup: prohodí dvě sousední horní hrany ve zvoleném pracovním pohledu. Rohy se mohou současně přemístit; jejich správné pozice se kontrolují v následujících fázích.',
+        tip: 'Pokud jsou špatné dvě sousední hrany na jiné straně, vyber odpovídající pracovní pohled. U protilehlých hran nejprve proveď jeden cyklus a potom znovu najdi sousední dvojici.'
+      },
+      {
+        focus: 'yellowEdges',
+        title: 'Základní · vpravo a vpředu',
+        description: 'Stejný osmikrokový postup pro dvojici vpravo a vpředu. Kamera se pouze přesune na druhou stranu kostky; středy zůstávají na svých pevných místech.',
+        orientation: 'Žlutá nahoře · nesprávné hrany vpravo a vpředu · správné vlevo a vzadu.',
+        setup: rotateAlgorithmAroundYellow(adjacentEdgeSwapBase, 1),
+        moves: rotateAlgorithmAroundYellow(adjacentEdgeSwapBase, 1),
+        camera: 'standard',
+        tip: 'Použij tuto orientaci, když právě vpravo a vpředu leží dvě hrany, které si mají vyměnit místa.'
+      },
+      {
+        focus: 'yellowEdges',
+        title: 'Základní · vzadu a vpravo',
+        description: 'Stejný osmikrokový postup pro dvojici vzadu a vpravo. Změní se pouze mapování stran a pohled kamery.',
+        orientation: 'Žlutá nahoře · nesprávné hrany vzadu a vpravo · správné vpředu a vlevo.',
+        setup: rotateAlgorithmAroundYellow(adjacentEdgeSwapBase, 2),
+        moves: rotateAlgorithmAroundYellow(adjacentEdgeSwapBase, 2),
+        camera: 'back-right',
+        tip: 'Fyzickou kostku nepřetáčej. Pracovní strany zvol kamerou; barvy středů se nemění.'
+      },
+      {
+        focus: 'yellowEdges',
+        title: 'Základní · vlevo a vzadu',
+        description: 'Stejný osmikrokový postup pro dvojici vlevo a vzadu. Změní se pouze mapování stran a pohled kamery.',
+        orientation: 'Žlutá nahoře · nesprávné hrany vlevo a vzadu · správné vpravo a vpředu.',
+        setup: rotateAlgorithmAroundYellow(adjacentEdgeSwapBase, 3),
+        moves: rotateAlgorithmAroundYellow(adjacentEdgeSwapBase, 3),
+        camera: 'back-left',
+        tip: 'Použij tuto orientaci, když jsou chybné hrany na levé a zadní straně.'
+      },
+      {
+        focus: 'yellowEdges',
+        title: 'Doplňkově · protočení tří hran',
+        description: 'PDF varianta ponechá jednu správnou hranu vzadu a protočí zbývající tři horní hrany. Je užitečná, když je potřeba cyklicky přesunout tři dílky.',
         orientation: 'Žlutá nahoře · správná zeleno-žlutá hrana vzadu. Kostku nepřetáčej.',
         setup: invert(seq(['F2', 'U', 'L', "R'", 'F2', "L'", 'R', 'U', 'F2'])),
         moves: seq(['F2', 'U', 'L', "R'", 'F2', "L'", 'R', 'U', 'F2']),
-        tip: 'Po cyklu zkontroluj boční barvy hran proti středům. PDF ukazuje tuto variantu se zelenou správnou hranou vzadu.'
+        camera: 'standard',
+        algorithm: 'Doplňkový tříhranový cyklus podle původního PDF. Základní sousední prohození je vhodnější pro první seznámení s fází.',
+        tip: 'Jednu správnou hranu drž vzadu. Po cyklu zkontroluj všechny čtyři boční barvy proti středům.'
       },
       {
         focus: 'yellowEdgesAndCorners',
-        title: 'Prohození dvou protilehlých hran',
-        description: 'Tento doplňkový případ ukazuje prohozenou levou a pravou horní hranu. T-postup je vymění a současně prohodí dva horní rohy na pravé straně.',
+        title: 'Doplňkově · protilehlé hrany',
+        description: 'T-postup prohodí dvě protilehlé horní hrany a současně dva horní rohy. Je to pokročilejší přímý případ; pro začátečníka je vhodnější opakovat základní sousední postup.',
         orientation: 'Žlutá nahoře · modrá vpředu · prohozené hrany vlevo a vpravo.',
         setup: invert(seq(['R', 'U', "R'", "U'", "R'", 'F', 'R2', "U'", "R'", "U'", 'R', 'U', "R'", "F'"])),
         moves: seq(['R', 'U', "R'", "U'", "R'", 'F', 'R2', "U'", "R'", "U'", 'R', 'U', "R'", "F'"]),
-        algorithm: 'Doplňkový T-postup mimo PDF: vymění levou a pravou horní hranu a současně prohodí dva horní rohy vpředu-vpravo a vzadu-vpravo. Nejde o izolovanou výměnu dvou hran.',
-        tip: 'Po T-postupu znovu zkontroluj rohy. Tato varianta řeší současně hrany i jejich paritně svázanou výměnu rohů.'
+        camera: 'standard',
+        algorithm: 'Doplňkový T-postup. Prohodí dvě hrany spolu se dvěma rohy; nejde o izolovanou výměnu hran.',
+        tip: 'Po tomto postupu zkontroluj také rohy. Jejich poloha je součástí výměny.'
       }
     ]
   },
@@ -376,8 +431,7 @@ function makeCubeScene(canvas, { hero = false } = {}) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.12;
+  renderer.toneMapping = THREE.NoToneMapping;
   const controls = new OrbitControls(camera, canvas);
   controls.enableDamping = true;
   controls.dampingFactor = 0.075;
@@ -387,35 +441,21 @@ function makeCubeScene(canvas, { hero = false } = {}) {
   controls.target.set(0, 0, 0);
   controls.autoRotate = false;
   controls.autoRotateSpeed = .8;
-  const hemi = new THREE.HemisphereLight(0xffffff, 0x4c5a6c, 2.0);
-  scene.add(hemi);
-  const key = new THREE.DirectionalLight(0xffffff, 3.2);
-  key.position.set(5, 9, 7);
-  scene.add(key);
-  const fill = new THREE.DirectionalLight(0xa6c8ff, 1.05);
-  fill.position.set(-7, 3, 5);
-  scene.add(fill);
-  const rim = new THREE.DirectionalLight(0xffffff, 1.2);
-  rim.position.set(1, -6, -6);
-  scene.add(rim);
-  const floor = new THREE.Mesh(new THREE.CircleGeometry(3.2, 64), new THREE.ShadowMaterial({ opacity: .14 }));
-  floor.rotation.x = -Math.PI / 2;
-  floor.position.y = -1.58;
-  scene.add(floor);
+  // Flat cartoon rendering: no world-space light or cast shadows.
   const cubeRoot = new THREE.Group();
   scene.add(cubeRoot);
   const geometry = new THREE.BoxGeometry(.94, .94, .94);
   const edgeGeometry = new THREE.EdgesGeometry(geometry);
   const edgeMaterial = new THREE.LineBasicMaterial({ color: PALETTE.outline, transparent: true, opacity: .72 });
   const materials = [
-    new THREE.MeshStandardMaterial({ color: PALETTE.plastic, roughness: .46 }),
+    new THREE.MeshBasicMaterial({ color: PALETTE.plastic }),
     new THREE.MeshStandardMaterial({ color: PALETTE.plastic, roughness: .46 }),
     new THREE.MeshStandardMaterial({ color: PALETTE.plastic, roughness: .46 }),
     new THREE.MeshStandardMaterial({ color: PALETTE.plastic, roughness: .46 }),
     new THREE.MeshStandardMaterial({ color: PALETTE.plastic, roughness: .46 }),
     new THREE.MeshStandardMaterial({ color: PALETTE.plastic, roughness: .46 })
   ];
-  const stickerMats = Object.fromEntries(Object.entries(PALETTE).filter(([k]) => k !== 'plastic' && k !== 'outline').map(([k, v]) => [k, new THREE.MeshStandardMaterial({ color: v, roughness: .34, metalness: .02 })]));
+  const stickerMats = Object.fromEntries(Object.entries(PALETTE).filter(([k]) => k !== 'plastic' && k !== 'outline').map(([k, v]) => [k, new THREE.MeshBasicMaterial({ color: v })]));
   const cubies = [];
   let activeMotion = null;
   const keyFor = (face) => ({ U: 'yellow', D: 'white', F: 'blue', B: 'green', R: 'red', L: 'orange' }[face]);
@@ -570,6 +610,8 @@ function makeCubeScene(canvas, { hero = false } = {}) {
       standard: new THREE.Vector3(6, 6, 6),
       left: new THREE.Vector3(-6, 6, 6),
       below: new THREE.Vector3(6, -6, 6),
+      'back-right': new THREE.Vector3(6, 6, -6),
+      'back-left': new THREE.Vector3(-6, 6, -6),
       reset: new THREE.Vector3(6, 6, 6)
     };
     const target = positions[preset] || positions.standard;
@@ -620,7 +662,7 @@ function loadVariant() {
   currentAlgorithm = variant.algorithm || '';
   cube3d.reset();
   cube3d.applyFocus(variant.focus || 'full', variant.keepCenters !== false);
-  const phaseCamera = stageIndex === 1 || stageIndex === 2 ? 'below' : 'standard';
+  const phaseCamera = variant.camera || (stageIndex === 1 || stageIndex === 2 ? 'below' : 'standard');
   cube3d.setCamera(phaseCamera);
   document.querySelectorAll('.camera-button').forEach(button => {
     button.classList.toggle('active', button.dataset.camera === phaseCamera);
