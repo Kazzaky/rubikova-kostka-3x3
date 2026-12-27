@@ -51,7 +51,6 @@ const STAGES = [
         orientation: 'Žlutá nahoře · tři bílé nálepky míří nahoru · špatně natočená bílo-oranžová hrana je vpředu nahoře mezi žlutým a modrým středem.',
         setup: seq(['F', 'D', 'F', 'L2', 'B2', "R'", 'U']),
         moves: seq(['F', "U'", 'R']),
-        diagramStickerMode: 'white-daisy-white-only',
         tip: 'Po sekvenci zůstanou všechny čtyři bílé hrany kolem žlutého středu. Špatně natočená hrana se přesune dopředu-vpravo mezi žlutý a červený střed a její bílá nálepka bude mířit nahoru.'
       }
     ]
@@ -394,6 +393,7 @@ const CS_STATIC_UI = {
   beforeGoal: 'VÝCHOZÍ STAV / CÍL', moveList: 'Tahy v symbolech', syncSymbols: 'Symboly podle pohledu 3D modelu',
   syncOff: 've výchozím stavu vypnuto', lessonTip: 'TIP', basicsKicker: 'ZÁKLADY', basicsHeading: 'Poznej dílky kostky',
   basicsIntro: 'Středy určují barvy stran. Hrany a rohy se přesouvají.',
+  notationTitle: 'Standardní tahová notace', notationIntro: 'Notace používá písmena pro jednotlivé strany kostky. Zápis vždy vychází z přední strany, kterou sis zvolil: F je právě tato přední strana, U horní, D dolní, R pravá, L levá a B zadní.', notationDirection: 'Směr po nebo proti směru hodinových ručiček se určuje při pohledu kolmo přímo na otáčenou stranu, ne z pohledu na celou kostku.', notationQuarter: 'Bez značky: otočení o 90° po směru hodinových ručiček.', notationPrime: 'Apostrof (′): otočení o 90° proti směru hodinových ručiček.', notationHalf: 'Číslo 2: otočení o 180°. Směr není důležitý.', notationSymbols: 'V ukázkách používáme také šipky na mřížce 3×3: šipka ukazuje směr otočení při pohledu přímo na danou stranu; dvě šipky a označení 180° znamenají půl otáčky.',
   centerTitle: 'Střed', centerDescription: 'Jedno barevné políčko. Určuje barvu celé strany a při skládání zůstává na místě.',
   edgeTitle: 'Hrana', edgeDescription: 'Dvě barevná políčka. Spojuje dvě strany kostky.',
   cornerTitle: 'Roh', cornerDescription: 'Tři barevná políčka. Setkávají se tu tři strany kostky.',
@@ -424,6 +424,7 @@ const APP_I18N = {
       beforeGoal: 'START / GOAL', moveList: 'Moves in symbols', syncSymbols: 'Symbols follow the 3D view',
       syncOff: 'off by default', lessonTip: 'TIP', basicsKicker: 'BASICS', basicsHeading: 'Get to know the cube pieces',
       basicsIntro: 'Centres define the face colours. Edges and corners move.',
+      notationTitle: 'Standard move notation', notationIntro: 'Notation uses letters for the cube faces. It is based on the chosen front face: F is that front face, U is up, D is down, R is right, L is left and B is back.', notationDirection: 'Clockwise or counter-clockwise is determined while looking straight at the face being turned, perpendicular to it—not from the front view of the whole cube.', notationQuarter: 'No suffix: turn 90° clockwise.', notationPrime: 'Prime (′): turn 90° counter-clockwise.', notationHalf: 'Number 2: turn 180°. The direction does not matter.', notationSymbols: 'Move diagrams also use arrows on a 3×3 grid: the arrow shows the direction when looking directly at that face; two arrows and 180° mean a half-turn.',
       centerTitle: 'Centre', centerDescription: 'One coloured sticker. It defines the colour of the whole face and stays in place while solving.',
       edgeTitle: 'Edge', edgeDescription: 'Two coloured stickers. It connects two faces of the cube.',
       cornerTitle: 'Corner', cornerDescription: 'Three coloured stickers. Three faces of the cube meet at a corner.',
@@ -560,6 +561,7 @@ const APP_I18N = {
       beforeGoal: 'ДО / ЦЕЛЬ', moveList: 'Ходы в символах', syncSymbols: 'Символы по ракурсу 3D-модели',
       syncOff: 'по умолчанию выключено', lessonTip: 'СОВЕТ', basicsKicker: 'ОСНОВЫ', basicsHeading: 'Познакомься с элементами куба',
       basicsIntro: 'Центры задают цвета сторон. Рёбра и углы перемещаются.',
+      notationTitle: 'Стандартная нотация ходов', notationIntro: 'Нотация использует буквы для сторон куба и зависит от выбранной передней стороны: F — передняя, U — верхняя, D — нижняя, R — правая, L — левая, B — задняя.', notationDirection: 'Направление по или против часовой стрелки определяется при взгляде прямо на поворачиваемую сторону, перпендикулярно ей, а не с передней стороны всего куба.', notationQuarter: 'Без знака: поворот на 90° по часовой стрелке.', notationPrime: 'Штрих (′): поворот на 90° против часовой стрелки.', notationHalf: 'Число 2: поворот на 180°. Направление не имеет значения.', notationSymbols: 'На схемах используются стрелки на сетке 3×3: стрелка показывает направление при взгляде прямо на эту сторону; две стрелки и 180° означают половину оборота.',
       centerTitle: 'Центр', centerDescription: 'Одна цветная наклейка. Она задаёт цвет всей стороны и остаётся на месте во время сборки.',
       edgeTitle: 'Ребро', edgeDescription: 'Две цветные наклейки. Оно соединяет две стороны куба.',
       cornerTitle: 'Угол', cornerDescription: 'Три цветные наклейки. В углу встречаются три стороны куба.',
@@ -798,6 +800,13 @@ function applyStaticTranslations() {
   setText('.basics-section .section-kicker', ui.basicsKicker);
   setText('.basics-section h2', ui.basicsHeading);
   setText('.basics-section .section-heading > p', ui.basicsIntro);
+  setText('.notation-guide h3', ui.notationTitle);
+  setText('.notation-intro', ui.notationIntro);
+  setText('.notation-direction', ui.notationDirection);
+  setText('.notation-quarter', ui.notationQuarter);
+  setText('.notation-prime', ui.notationPrime);
+  setText('.notation-half', ui.notationHalf);
+  setText('.notation-symbols', ui.notationSymbols);
   const concepts = document.querySelectorAll('.concept-card');
   const conceptData = [
     [ui.centerTitle, ui.centerDescription],
@@ -1061,9 +1070,6 @@ function diagramStickerColor(cubies, position, normal, highlightedIds, stickerMo
   if (cubie.stickers.length === 1) return FACE[sticker.face].color;
   if (stickerMode === 'yellow-cross-top-only') {
     return cubie.stickers.length === 2 && sticker.face === 'U' && normal[1] === 1 ? FACE.U.color : '#dfe3e8';
-  }
-  if (stickerMode === 'white-daisy-white-only' && cubie.stickers.length === 2 && cubie.stickers.some(item => item.face === 'D')) {
-    return sticker.face === 'D' ? FACE.D.color : '#dfe3e8';
   }
   return highlightedIds.has(cubie.id) ? FACE[sticker.face].color : '#dfe3e8';
 }
@@ -1390,7 +1396,7 @@ function cubeArtworkGroup(stageIndex, concept = null, variation = 0, view = 'sta
   const depth = [1, 1 / 3, -1 / 3, -1];
   const ys = [1, 1 / 3, -1 / 3, -1];
   const ysBelow = [-1, -1 / 3, 1 / 3, 1];
-  const gray = '#dce3eb';
+  const gray = '#9aa5b2';
   const colors = { U: '#f1d32a', D: '#fffefa', F: '#2456cd', R: '#df3d40', L: '#f28a32' };
   const top = (x, z) => [62 + (x - z) * 29, 8 + (x + z + 2) * 15];
   const front = (x, y) => [62 + (x - 1) * 29, 8 + (x + 3) * 15 + (1 - y) * 28];
