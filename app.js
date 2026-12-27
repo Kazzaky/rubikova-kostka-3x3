@@ -494,7 +494,7 @@ function makeCubeScene(canvas, { hero = false } = {}) {
       if (focus === 'middleEdges') highlight = isWhiteLayerPiece ||
         (stickers.length === 2 && !stickers.includes('yellow') && !stickers.includes('white'));
       if (focus === 'yellowCross') highlight = stickers.length === 2 && stickers.includes('yellow');
-      if (focus === 'yellowEdges') highlight = stickers.length === 2 && stickers.includes('yellow');
+      if (focus === 'yellowEdges') highlight = stickers.length === 2 && stickers.includes('yellow');\n      if (focus === 'yellowEdgesAndCorners') highlight = stickers.includes('yellow') && (stickers.length === 2 || stickers.length === 3);
       if (focus === 'yellowCorners') highlight = stickers.length === 3 && stickers.includes('yellow');
       c.userData.materials.forEach((mat, index) => {
         if (c.userData.faceStickerIndexes[index]) {
