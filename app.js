@@ -310,6 +310,225 @@ function moveViewPosition(face, view) {
 }
 
 
+// ---------- Přehledové obrázky algoritmů: skutečná simulace nálepek 3×3 ----------
+function rotateDiagramVector(vector, axis, turns) {
+  // Cube turns use the same sign convention as the animated 3D model.
+  const steps = ((-turns) % 4 + 4) % 4;
+  let v = [...vector];
+  for (let i = 0; i < steps; i++) {
+    const dot = axis[0] * v[0] + axis[1] * v[1] + axis[2] * v[2];
+    const cross = [
+      axis[1] * v[2] - axis[2] * v[1],
+      axis[2] * v[0] - axis[0] * v[2],
+      axis[0] * v[1] - axis[1] * v[0]
+    ];
+    v = [
+      axis[0] * dot + cross[0],
+      axis[1] * dot + cross[1],
+      axis[2] * dot + cross[2]
+    ];
+  }
+  return v.map(n => Math.round(n));
+}
+
+function createDiagramCube() {
+  const cubies = [];
+  for (let x = -1; x <= 1; x++) {
+    for (let y = -1; y <= 1; y++) {
+      for (let z = -1; z <= 1; z++) {
+        const stickers = [];
+        if (x === 1) stickers.push({ face: 'R', normal: [1, 0, 0] });
+        if (x === -1) stickers.push({ face: 'L', normal: [-1, 0, 0] });
+        if (y === 1) stickers.push({ face: 'U', normal: [0, 1, 0] });
+        if (y === -1) stickers.push({ face: 'D', normal: [0, -1, 0] });
+        if (z === 1) stickers.push({ face: 'F', normal: [0, 0, 1] });
+        if (z === -1) stickers.push({ face: 'B', normal: [0, 0, -1] });
+        cubies.push({ id: [x, y, z].join(','), home: [x, y, z], pos: [x, y, z], stickers });
+      }
+    }
+  }
+  return cubies;
+}
+
+function applyDiagramMove(cubies, move) {
+  const vector = FACE[move.face].axis;
+  const axis = [vector.x, vector.y, vector.z];
+  for (const cubie of cubies) {
+    const layer = cubie.pos[0] * axis[0] + cubie.pos[1] * axis[1] + cubie.pos[2] * axis[2];
+    if (layer < 0.5) continue;
+    cubie.pos = rotateDiagramVector(cubie.pos, axis, move.turns);
+    cubie.stickers.forEach(sticker => {
+      sticker.normal = rotateDiagramVector(sticker.normal, axis, move.turns);
+    });
+  }
+}
+
+function diagramCubeAfter(moves = []) {
+  const cubies = createDiagramCube();
+  moves.forEach(move => applyDiagramMove(cubies, move));
+  return cubies;
+}
+
+function cloneDiagramCube(cubies) {
+  return cubies.map(cubie => ({
+    id: cubie.id,
+    home: [...cubie.home],
+    pos: [...cubie.pos],
+    stickers: cubie.stickers.map(sticker => ({ face: sticker.face, normal: [...sticker.normal] }))
+  }));
+}
+
+function diagramStickerColor(cubies, position, normal) {
+  const cubie = cubies.find(item => item.pos.every((n, i) => n === position[i]));
+  const sticker = cubie?.stickers.find(item => item.normal.every((n, i) => n === normal[i]));
+  return sticker ? FACE[sticker.face].color : '#202a36';
+}
+
+function diagramPoint(position, cx, topY, scale) {
+  const [x, y, z] = position;
+  return [
+    cx + (x - z) * scale,
+    topY + (x + z + 2) * scale * 0.52 + (1 - y) * scale * 0.95
+  ];
+}
+
+function diagramPolygon(points, fill) {
+  return '<polygon points="' + points.map(p => p.map(n => n.toFixed(2)).join(',')).join(' ') +
+    '" fill="' + fill + '" stroke="#202a36" stroke-width="1.15" stroke-linejoin="round"/>';
+}
+
+function diagramArrow(from, to, color = '#eb4d78') {
+  const [sx, sy] = from, [ex, ey] = to;
+  const dx = ex - sx, dy = ey - sy;
+  const length = Math.hypot(dx, dy);
+  if (length < 0.5) {
+    const r = 5.3;
+    const d = 'M' + (sx - r) + ' ' + sy + ' A' + r + ' ' + r +
+      ' 0 1 1 ' + (sx + r - 1) + ' ' + (sy - 1);
+    return '<path d="' + d + '" fill="none" stroke="#fff" stroke-width="4.3" stroke-linecap="round"/>' +
+      '<path d="' + d + '" fill="none" stroke="' + color + '" stroke-width="2.7" stroke-linecap="round"/>' +
+      '<path d="M' + (sx + r - 5) + ' ' + (sy - 5) + ' L' + (sx + r + 1) + ' ' + (sy - 1) +
+      ' L' + (sx + r - 6) + ' ' + (sy + 1) + '" fill="none" stroke="' + color +
+      '" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>';
+  }
+  const mx = (sx + ex) / 2;
+  const my = (sy + ey) / 2 - Math.min(9, length * 0.22);
+  const angle = Math.atan2(ey - my, ex - mx);
+  const head = 5.3;
+  const hx1 = ex - head * Math.cos(angle - 0.48);
+  const hy1 = ey - head * Math.sin(angle - 0.48);
+  const hx2 = ex - head * Math.cos(angle + 0.48);
+  const hy2 = ey - head * Math.sin(angle + 0.48);
+  const d = 'M' + sx.toFixed(2) + ' ' + sy.toFixed(2) +
+    ' Q' + mx.toFixed(2) + ' ' + my.toFixed(2) + ' ' + ex.toFixed(2) + ' ' + ey.toFixed(2);
+  return '<path d="' + d + '" fill="none" stroke="#fff" stroke-width="4.7" stroke-linecap="round"/>' +
+    '<path d="' + d + '" fill="none" stroke="' + color + '" stroke-width="2.8" stroke-linecap="round"/>' +
+    '<path d="M' + hx1.toFixed(2) + ' ' + hy1.toFixed(2) + ' L' + ex.toFixed(2) + ' ' + ey.toFixed(2) +
+    ' L' + hx2.toFixed(2) + ' ' + hy2.toFixed(2) + '" fill="none" stroke="' + color +
+    '" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>';
+}
+
+function diagramPieceMatchesFocus(cubie, focus) {
+  const faces = cubie.stickers.map(sticker => sticker.face);
+  const edge = cubie.stickers.length === 2;
+  const corner = cubie.stickers.length === 3;
+  if (focus === 'whiteEdges' || focus === 'whiteCross') return edge && faces.includes('D');
+  if (focus === 'whiteCorners') return corner && faces.includes('D');
+  if (focus === 'middleEdges') return edge && !faces.includes('U') && !faces.includes('D');
+  if (focus === 'yellowCross' || focus === 'yellowEdges') return edge && faces.includes('U');
+  if (focus === 'yellowEdgesAndCorners') return (edge || corner) && faces.includes('U');
+  if (focus === 'yellowCorners') return corner && faces.includes('U');
+  return edge || corner;
+}
+
+function diagramArrows(before, after, focus, cx, topY, scale) {
+  const afterById = new Map(after.map(cubie => [cubie.id, cubie]));
+  const changed = before.filter(cubie => {
+    const next = afterById.get(cubie.id);
+    if (!next || !diagramPieceMatchesFocus(cubie, focus)) return false;
+    const positionChanged = cubie.pos.some((n, i) => n !== next.pos[i]);
+    const orientationChanged = cubie.stickers.some(sticker => {
+      const match = next.stickers.find(item => item.face === sticker.face);
+      return !match || sticker.normal.some((n, i) => n !== match.normal[i]);
+    });
+    const visible = cubie.pos.some(n => n === 1) || next.pos.some(n => n === 1);
+    return visible && (positionChanged || orientationChanged);
+  }).slice(0, 5);
+
+  return changed.map(cubie => {
+    const next = afterById.get(cubie.id);
+    const samePosition = cubie.pos.every((n, i) => n === next.pos[i]);
+    return diagramArrow(
+      diagramPoint(cubie.pos, cx, topY, scale),
+      diagramPoint(samePosition ? cubie.pos : next.pos, cx, topY, scale)
+    );
+  }).join('');
+}
+
+function drawAlgorithmCube(cx, state, arrows = '') {
+  const topY = 20, scale = 20;
+  const pTop = (x, z) => diagramPoint([x, 1, z], cx, topY, scale);
+  const pFront = (x, y) => diagramPoint([x, y, 1], cx, topY, scale);
+  const pRight = (z, y) => diagramPoint([1, y, z], cx, topY, scale);
+  const faces = [];
+
+  for (let row = 0; row < 3; row++) {
+    const z0 = -1 + row * 2 / 3, z1 = -1 + (row + 1) * 2 / 3;
+    for (let col = 0; col < 3; col++) {
+      const x0 = -1 + col * 2 / 3, x1 = -1 + (col + 1) * 2 / 3;
+      const color = diagramStickerColor(state, [(x0 + x1) / 2, 1, (z0 + z1) / 2], [0, 1, 0]);
+      faces.push(diagramPolygon([pTop(x0, z0), pTop(x1, z0), pTop(x1, z1), pTop(x0, z1)], color));
+    }
+  }
+
+  for (let row = 0; row < 3; row++) {
+    const y0 = 1 - row * 2 / 3, y1 = 1 - (row + 1) * 2 / 3;
+    for (let col = 0; col < 3; col++) {
+      const x0 = -1 + col * 2 / 3, x1 = -1 + (col + 1) * 2 / 3;
+      const color = diagramStickerColor(state, [(x0 + x1) / 2, (y0 + y1) / 2, 1], [0, 0, 1]);
+      faces.push(diagramPolygon([pFront(x0, y0), pFront(x1, y0), pFront(x1, y1), pFront(x0, y1)], color));
+    }
+  }
+
+  for (let row = 0; row < 3; row++) {
+    const y0 = 1 - row * 2 / 3, y1 = 1 - (row + 1) * 2 / 3;
+    for (let col = 0; col < 3; col++) {
+      const z0 = 1 - col * 2 / 3, z1 = 1 - (col + 1) * 2 / 3;
+      const color = diagramStickerColor(state, [1, (y0 + y1) / 2, (z0 + z1) / 2], [1, 0, 0]);
+      faces.push(diagramPolygon([pRight(z0, y0), pRight(z1, y0), pRight(z1, y1), pRight(z0, y1)], color));
+    }
+  }
+
+  return '<g>' + faces.join('') + arrows + '</g>';
+}
+
+function algorithmDiagramSvg(variant) {
+  const before = diagramCubeAfter(variant.setup || []);
+  const after = cloneDiagramCube(before);
+  (variant.moves || []).forEach(move => applyDiagramMove(after, move));
+  const scale = 20, topY = 20;
+  const arrowMarkup = diagramArrows(before, after, variant.focus || 'full', 65, topY, scale);
+  const beforeCube = drawAlgorithmCube(65, before, arrowMarkup);
+  const afterCube = drawAlgorithmCube(195, after);
+  const title = String(variant.title || 'algoritmu').replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+  return '<svg class="algorithm-diagram" viewBox="0 0 260 112" role="img" aria-label="Výchozí stav a cílový stav algoritmu ' +
+    title + '" xmlns="http://www.w3.org/2000/svg">' +
+    '<text x="65" y="10" text-anchor="middle" class="diagram-label">PŘED</text>' +
+    '<text x="195" y="10" text-anchor="middle" class="diagram-label">CÍL</text>' +
+    beforeCube +
+    '<path d="M119 64 L139 64 M134 59 L140 64 L134 69" fill="none" stroke="#e9537a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>' +
+    afterCube + '</svg>';
+}
+
+function renderAlgorithmVisual(variant) {
+  const wrap = document.querySelector('#algorithm-visual-wrap');
+  const target = document.querySelector('#algorithm-visual');
+  const visible = Boolean(variant && !variant.infoOnly && variant.moves && variant.moves.length);
+  wrap.hidden = !visible;
+  if (visible) target.innerHTML = algorithmDiagramSvg(variant);
+}
+
+
 function cubeArtworkGroup(stageIndex, concept = null, variation = 0, view = 'standard') {
   const xs = [-1, -1 / 3, 1 / 3, 1];
   const zs = [-1, -1 / 3, 1 / 3, 1];
@@ -798,6 +1017,7 @@ function loadVariant() {
   phaseKicker.textContent = `FÁZE ${stageIndex + 1} / 9`;
   variantTitle.textContent = variant.title;
   variantDescription.textContent = variant.description;
+  renderAlgorithmVisual(variant);
   variantOrientation.textContent = variant.orientation;
   variantTip.textContent = variant.tip;
   const algorithmNote = document.querySelector('#algorithm-note');
