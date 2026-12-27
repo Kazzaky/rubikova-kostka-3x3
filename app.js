@@ -96,71 +96,18 @@ const STAGES = [
   },
   {
     title: 'Žluté hrany ke středům',
-    intro: 'Srovnej boční barvy žlutých hran se středy. Začni opakovatelným prohozením dvou sousedních hran; další postupy jsou doplňkové.',
+    intro: 'Najdi dvě horní hrany, jejichž boční barvy nesouhlasí se středy. Natoč si kostku v ruce tak, aby tyto dvě hrany byly vpředu a vlevo. Potom proveď jeden základní postup.',
     variants: [
       {
         focus: 'yellowEdges',
-        title: 'Základní · vpředu a vlevo',
-        description: 'Dvě hrany, které nesedí, dej do pozic vpředu a vlevo. Správné hrany budou vzadu a vpravo. Osmikrokový postup prohodí přední a levou hranu. V ukázce je vpředu modrá a vlevo oranžová.',
-        orientation: 'Žlutá nahoře · nesprávné hrany vpředu a vlevo · správné vzadu a vpravo. Kostku fyzicky nepřetáčej.',
+        title: 'Základní postup · přední a levá hrana',
+        description: 'Najdi dvě nesrovnané horní hrany. Otoč celou kostku v ruce tak, aby jedna byla vpředu a druhá vlevo. V ukázce je vpředu modrý a vlevo oranžový střed. Pak spusť tento postup.',
+        orientation: 'Žlutá nahoře · nesrovnané hrany vpředu a vlevo. Natoč si kostku v ruce do této polohy.',
         setup: rotateAlgorithmAroundYellow(adjacentEdgeSwapBase, 0),
         moves: rotateAlgorithmAroundYellow(adjacentEdgeSwapBase, 0),
-        camera: 'left',
-        algorithm: 'Základní opakovatelný postup: prohodí dvě sousední horní hrany ve zvoleném pracovním pohledu. Rohy se mohou současně přemístit; jejich správné pozice se kontrolují v následujících fázích.',
-        tip: 'Pokud jsou špatné dvě sousední hrany na jiné straně, vyber odpovídající pracovní pohled. U protilehlých hran nejprve proveď jeden cyklus a potom znovu najdi sousední dvojici.'
-      },
-      {
-        focus: 'yellowEdges',
-        title: 'Základní · vpravo a vpředu',
-        description: 'Stejný osmikrokový postup pro dvojici vpravo a vpředu. Kamera se pouze přesune na druhou stranu kostky; středy zůstávají na svých pevných místech.',
-        orientation: 'Žlutá nahoře · nesprávné hrany vpravo a vpředu · správné vlevo a vzadu.',
-        setup: rotateAlgorithmAroundYellow(adjacentEdgeSwapBase, 1),
-        moves: rotateAlgorithmAroundYellow(adjacentEdgeSwapBase, 1),
-        camera: 'standard',
-        tip: 'Použij tuto orientaci, když právě vpravo a vpředu leží dvě hrany, které si mají vyměnit místa.'
-      },
-      {
-        focus: 'yellowEdges',
-        title: 'Základní · vzadu a vpravo',
-        description: 'Stejný osmikrokový postup pro dvojici vzadu a vpravo. Změní se pouze mapování stran a pohled kamery.',
-        orientation: 'Žlutá nahoře · nesprávné hrany vzadu a vpravo · správné vpředu a vlevo.',
-        setup: rotateAlgorithmAroundYellow(adjacentEdgeSwapBase, 2),
-        moves: rotateAlgorithmAroundYellow(adjacentEdgeSwapBase, 2),
-        camera: 'back-right',
-        tip: 'Fyzickou kostku nepřetáčej. Pracovní strany zvol kamerou; barvy středů se nemění.'
-      },
-      {
-        focus: 'yellowEdges',
-        title: 'Základní · vlevo a vzadu',
-        description: 'Stejný osmikrokový postup pro dvojici vlevo a vzadu. Změní se pouze mapování stran a pohled kamery.',
-        orientation: 'Žlutá nahoře · nesprávné hrany vlevo a vzadu · správné vpravo a vpředu.',
-        setup: rotateAlgorithmAroundYellow(adjacentEdgeSwapBase, 3),
-        moves: rotateAlgorithmAroundYellow(adjacentEdgeSwapBase, 3),
-        camera: 'back-left',
-        tip: 'Použij tuto orientaci, když jsou chybné hrany na levé a zadní straně.'
-      },
-      {
-        focus: 'yellowEdges',
-        title: 'Doplňkově · protočení tří hran',
-        description: 'PDF varianta ponechá jednu správnou hranu vzadu a protočí zbývající tři horní hrany. Je užitečná, když je potřeba cyklicky přesunout tři dílky.',
-        orientation: 'Žlutá nahoře · správná zeleno-žlutá hrana vzadu. Kostku nepřetáčej.',
-        setup: invert(seq(['F2', 'U', 'L', "R'", 'F2', "L'", 'R', 'U', 'F2'])),
-        moves: seq(['F2', 'U', 'L', "R'", 'F2', "L'", 'R', 'U', 'F2']),
-        camera: 'standard',
-        algorithm: 'Doplňkový tříhranový cyklus podle původního PDF. Základní sousední prohození je vhodnější pro první seznámení s fází.',
-        tip: 'Jednu správnou hranu drž vzadu. Po cyklu zkontroluj všechny čtyři boční barvy proti středům.'
-      },
-      {
-        focus: 'yellowEdgesAndCorners',
-        title: 'Doplňkově · protilehlé hrany',
-        diagramSelection: 'yellow-edge-corner-permutation',
-        description: 'T-postup prohodí dvě protilehlé horní hrany a současně dva horní rohy. Je to pokročilejší přímý případ; pro začátečníka je vhodnější opakovat základní sousední postup.',
-        orientation: 'Žlutá nahoře · modrá vpředu · prohozené hrany vlevo a vpravo.',
-        setup: invert(seq(['R', 'U', "R'", "U'", "R'", 'F', 'R2', "U'", "R'", "U'", 'R', 'U', "R'", "F'"])),
-        moves: seq(['R', 'U', "R'", "U'", "R'", 'F', 'R2', "U'", "R'", "U'", 'R', 'U', "R'", "F'"]),
-        camera: 'standard',
-        algorithm: 'Doplňkový T-postup. Prohodí dvě hrany spolu se dvěma rohy; nejde o izolovanou výměnu hran.',
-        tip: 'Po tomto postupu zkontroluj také rohy. Jejich poloha je součástí výměny.'
+        camera: 'right',
+        algorithm: 'Jeden základní opakovatelný postup pro dvě sousední nesrovnané horní hrany. Po jeho provedení znovu zkontroluj boční barvy hran proti středům.',
+        tip: 'Když jsou dvě chybné hrany na jiných sousedních místech, otoč celou kostku v ruce tak, aby se dostaly dopředu a doleva. Není potřeba vybírat jinou variantu algoritmu.'
       }
     ]
   },
@@ -219,17 +166,18 @@ function moveText(move) {
 function moveSymbol(move) { return move.turns === 2 ? '180°' : move.turns === 1 ? '↻' : '↺'; }
 
 function moveGlyphSvg(move, view = { front: 'F', back: 'B', right: 'R', left: 'L', top: 'U', bottom: 'D' }) {
-  // The diagram is camera-relative: front = curved arrow, right/left = columns,
-  // top/bottom = rows. This follows the reference graphic rather than a 3D cube glyph.
+  // Front and back use opposite rotation senses when viewed from the camera side.
   let mode = 'curve';
   let stripe = null;
   let direction = 'cw';
+  let isBackFace = false;
 
   if (move.face === view.front) {
     mode = 'curve';
     direction = move.turns === -1 ? 'ccw' : 'cw';
   } else if (move.face === view.back) {
     mode = 'curve';
+    isBackFace = true;
     direction = move.turns === -1 ? 'cw' : 'ccw';
   } else if (move.face === view.right) {
     mode = 'column';
@@ -257,8 +205,8 @@ function moveGlyphSvg(move, view = { front: 'F', back: 'B', right: 'R', left: 'L
       cells.push(
         '<rect x="' + (x0 + col * cell) + '" y="' + (y0 + row * cell) +
         '" width="' + cell + '" height="' + cell +
-        '" fill="' + (highlighted ? '#bfc3ca' : '#e3e5e8') +
-        '" stroke="#777d86" stroke-width=".75"/>'
+        '" fill="' + (highlighted ? '#aeb8c5' : '#ffffff') +
+        '" stroke="#687485" stroke-width=".85"/>'
       );
     }
   }
@@ -267,8 +215,8 @@ function moveGlyphSvg(move, view = { front: 'F', back: 'B', right: 'R', left: 'L
   let arrow = '';
   if (mode === 'curve') {
     arrow = direction === 'cw'
-      ? '<path d="M13 32 C5 26 6 13 16 8 C24 4 34 8 37 17" fill="none" stroke="' + ink + '" stroke-width="3.3" stroke-linecap="round"/><path d="M30 15 L38 19 L38 10" fill="none" stroke="' + ink + '" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"/>'
-      : '<path d="M35 32 C43 26 42 13 32 8 C24 4 14 8 11 17" fill="none" stroke="' + ink + '" stroke-width="3.3" stroke-linecap="round"/><path d="M18 15 L10 19 L10 10" fill="none" stroke="' + ink + '" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"/>';
+      ? '<path d="M13 32 C5 26 6 13 16 8 C24 4 34 8 37 17" fill="none" stroke="' + ink + '" stroke-width="3.1" stroke-linecap="round"/><path d="M30 15 L38 19 L38 10" fill="none" stroke="' + ink + '" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round"/>'
+      : '<path d="M35 32 C43 26 42 13 32 8 C24 4 14 8 11 17" fill="none" stroke="' + ink + '" stroke-width="3.1" stroke-linecap="round"/><path d="M18 15 L10 19 L10 10" fill="none" stroke="' + ink + '" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round"/>';
   } else {
     let x1, y1, x2, y2, head;
     if (direction === 'up' || direction === 'down') {
@@ -289,15 +237,21 @@ function moveGlyphSvg(move, view = { front: 'F', back: 'B', right: 'R', left: 'L
         : 'M33 ' + (y - 4.5) + ' L41 ' + y + ' L33 ' + (y + 4.5);
     }
     arrow = '<path d="M' + x1 + ' ' + y1 + ' L' + x2 + ' ' + y2 +
-      '" fill="none" stroke="' + ink + '" stroke-width="3.2" stroke-linecap="round"/>' +
-      '<path d="' + head + '" fill="none" stroke="' + ink + '" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>';
+      '" fill="none" stroke="' + ink + '" stroke-width="3" stroke-linecap="round"/>' +
+      '<path d="' + head + '" fill="none" stroke="' + ink + '" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>';
   }
 
   const halfTurn = move.turns === 2
     ? '<g><rect x="28" y="1" width="18" height="9" rx="3" fill="#303d9d"/><text x="37" y="7.5" text-anchor="middle" font-size="5.6" font-weight="800" fill="#fff">180°</text></g>'
     : '';
-  return '<svg viewBox="0 0 48 48" role="img" aria-label="' + moveText(move) +
-    '" xmlns="http://www.w3.org/2000/svg">' + cells.join('') + arrow + halfTurn + '</svg>';
+  const rearMarker = isBackFace
+    ? '<rect x="14" y="44" width="20" height="7" rx="2.5" fill="#303d9d"/><text x="24" y="49.2" text-anchor="middle" font-size="4.3" font-weight="800" letter-spacing=".35" fill="#fff">ZADNÍ</text>'
+    : '';
+  const rearFrame = isBackFace
+    ? '<rect x="3.5" y="3.5" width="41" height="41" rx="1" fill="none" stroke="#303d9d" stroke-width=".8" stroke-dasharray="2 1.5"/>'
+    : '';
+  return '<svg viewBox="0 0 48 52" role="img" aria-label="' + moveText(move) +
+    '" xmlns="http://www.w3.org/2000/svg">' + cells.join('') + rearFrame + arrow + halfTurn + rearMarker + '</svg>';
 }
 
 function moveViewPosition(face, view) {
@@ -501,7 +455,7 @@ function diagramTargetPieces(before, after, focus, selection) {
   });
 }
 
-function drawAlgorithmCube(cx, state, highlightedIds) {
+function drawAlgorithmCube(cx, state, highlightedIds, arrows = '') {
   const topY = 20, scale = 20;
   const pTop = (x, z) => diagramPoint([x, 1, z], cx, topY, scale);
   const pFront = (x, y) => diagramPoint([x, y, 1], cx, topY, scale);
@@ -535,8 +489,76 @@ function drawAlgorithmCube(cx, state, highlightedIds) {
     }
   }
 
-  return '<g>' + faces.join('') + '</g>';
+  return '<g>' + faces.join('') + arrows + '</g>';
 }
+
+
+function diagramArrowHead(tip, from, color = '#e34b7d', size = 3.2) {
+  const dx = tip[0] - from[0], dy = tip[1] - from[1];
+  const length = Math.hypot(dx, dy) || 1;
+  const ux = dx / length, uy = dy / length;
+  const px = -uy, py = ux;
+  const baseX = tip[0] - ux * size;
+  const baseY = tip[1] - uy * size;
+  const half = size * .72;
+  return '<polygon points="' +
+    tip[0].toFixed(2) + ',' + tip[1].toFixed(2) + ' ' +
+    (baseX + px * half).toFixed(2) + ',' + (baseY + py * half).toFixed(2) + ' ' +
+    (baseX - px * half).toFixed(2) + ',' + (baseY - py * half).toFixed(2) +
+    '" fill="' + color + '" stroke="#ffffff" stroke-width=".55" stroke-linejoin="round"/>';
+}
+
+function diagramStraightArrow(from, to, bothDirections = false) {
+  const color = '#e34b7d';
+  const line = '<line x1="' + from[0].toFixed(2) + '" y1="' + from[1].toFixed(2) +
+    '" x2="' + to[0].toFixed(2) + '" y2="' + to[1].toFixed(2) +
+    '" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>' +
+    '<line x1="' + from[0].toFixed(2) + '" y1="' + from[1].toFixed(2) +
+    '" x2="' + to[0].toFixed(2) + '" y2="' + to[1].toFixed(2) +
+    '" stroke="' + color + '" stroke-width="1.35" stroke-linecap="round"/>';
+  const endHead = diagramArrowHead(to, from, color);
+  const startHead = bothDirections ? diagramArrowHead(from, to, color) : '';
+  return line + endHead + startHead;
+}
+
+function diagramMovementArrows(before, after, targets, cx, topY, scale) {
+  const afterById = new Map(after.map(cubie => [cubie.id, cubie]));
+  const handled = new Set();
+  const arrows = [];
+  for (const cubie of targets) {
+    if (handled.has(cubie.id)) continue;
+    const next = afterById.get(cubie.id);
+    if (!next || cubie.pos.every((n, i) => n === next.pos[i])) {
+      handled.add(cubie.id);
+      continue;
+    }
+    const partner = targets.find(other => {
+      if (other.id === cubie.id || handled.has(other.id)) return false;
+      const otherNext = afterById.get(other.id);
+      return otherNext &&
+        other.pos.every((n, i) => n === next.pos[i]) &&
+        otherNext.pos.every((n, i) => n === cubie.pos[i]);
+    });
+    if (partner) {
+      handled.add(cubie.id);
+      handled.add(partner.id);
+      arrows.push(diagramStraightArrow(
+        diagramPoint(cubie.pos, cx, topY, scale),
+        diagramPoint(partner.pos, cx, topY, scale),
+        true
+      ));
+    } else {
+      handled.add(cubie.id);
+      arrows.push(diagramStraightArrow(
+        diagramPoint(cubie.pos, cx, topY, scale),
+        diagramPoint(next.pos, cx, topY, scale),
+        false
+      ));
+    }
+  }
+  return arrows.join('');
+}
+
 
 function algorithmDiagramSvg(variant) {
   const before = diagramCubeAfter(variant.setup || []);
@@ -544,7 +566,8 @@ function algorithmDiagramSvg(variant) {
   (variant.moves || []).forEach(move => applyDiagramMove(after, move));
   const targetPieces = diagramTargetPieces(before, after, variant.focus || 'full', variant.diagramSelection);
   const highlightedIds = new Set(targetPieces.map(cubie => cubie.id));
-  const beforeCube = drawAlgorithmCube(65, before, highlightedIds);
+  const beforeArrows = diagramMovementArrows(before, after, targetPieces, 65, 20, 20);
+  const beforeCube = drawAlgorithmCube(65, before, highlightedIds, beforeArrows);
   const afterCube = drawAlgorithmCube(195, after, highlightedIds);
   const title = String(variant.title || 'algoritmu').replace(/&/g, '&amp;').replace(/"/g, '&quot;');
   return '<svg class="algorithm-diagram" viewBox="0 0 260 112" role="img" aria-label="Výchozí stav a cílový stav algoritmu ' +
@@ -955,7 +978,7 @@ function makeCubeScene(canvas, { hero = false } = {}) {
     const positions = {
       // Slightly more depth than width makes blue/F unambiguously the front face.
       standard: new THREE.Vector3(5.4, 6, 7.2),
-      left: new THREE.Vector3(-7.2, 6, 5.8),
+      right: new THREE.Vector3(6.6, 6, 7.2),
       below: new THREE.Vector3(5.4, -6, 7.2),
       'back-right': new THREE.Vector3(7.2, 6, -5.8),
       'back-left': new THREE.Vector3(-7.2, 6, -5.8),
