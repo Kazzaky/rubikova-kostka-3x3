@@ -223,12 +223,12 @@ function moveGlyphSvg(move) {
     D: { top: 'D', front: 'F', right: 'R', target: 'top', x: 34, y: 18 },
     F: { top: 'U', front: 'F', right: 'R', target: 'front', x: 22, y: 39 },
     B: { top: 'U', front: 'B', right: 'L', target: 'front', x: 22, y: 39 },
-    R: { top: 'U', front: 'R', right: 'B', target: 'right', x: 46, y: 39 },
-    L: { top: 'U', front: 'L', right: 'F', target: 'right', x: 46, y: 39 }
+    R: { top: 'U', front: 'R', right: 'B', target: 'front', x: 22, y: 39 },
+    L: { top: 'U', front: 'L', right: 'F', target: 'front', x: 22, y: 39 }
   }[move.face] || { top: 'U', front: 'F', right: 'R', target: 'front', x: 22, y: 39 };
 
   const faceFill = face => face === move.face ? FACE[face].color : '#e5e9ef';
-  const ink = ['U', 'D'].includes(move.face) ? '#253247' : '#ffffff';
+  const ink = ['U', 'D', 'L'].includes(move.face) ? '#253247' : '#ffffff';
   const arrow = move.turns === -1 ? '↺' : '↻';
   const top = [[34, 5], [57, 17], [34, 29], [11, 17]];
   const front = [[11, 17], [34, 29], [34, 53], [11, 41]];
