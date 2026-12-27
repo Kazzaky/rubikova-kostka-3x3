@@ -22,15 +22,6 @@ python -m http.server 8000
 
 Pak otevři <http://localhost:8000>.
 
-## Publikování na GitHub Pages
-
-V repozitáři je workflow `.github/workflows/deploy.yml`. Po nahrání na větev `main` automaticky nasadí obsah kořene repozitáře na GitHub Pages.
-
-1. Vytvoř nový prázdný veřejný repozitář `rubikova-kostka-3x3` pod účtem `Kazzaky` na <https://github.com/new>. Nepoužívej existující repozitář `gemacast`.
-2. Nahraj obsah této složky přímo do kořene výchozí větve `main` (nikoliv nadřazenou složku `rubikova-kostka-web/`).
-3. V repozitáři otevři **Settings → Pages → Build and deployment** a jako zdroj vyber **GitHub Actions**.
-4. Po úspěšném běhu workflow bude web dostupný na `https://kazzaky.github.io/rubikova-kostka-3x3/`.
-
 ## Hlavní soubory
 
 - `index.html` — struktura a obsah stránky.
