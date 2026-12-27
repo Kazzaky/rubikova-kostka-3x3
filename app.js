@@ -47,7 +47,7 @@ const STAGES = [
       {
         focus: 'whiteEdges',
         title: 'Tři správné hrany · jedna špatně natočená',
-        description: 'Všechny čtyři bílé hrany jsou v horní vrstvě kolem žlutého středu. Tři bílé nálepky míří nahoru. Čtvrtá hrana je vpředu nahoře mezi žlutým a modrým středem; bílá nálepka míří dopředu a oranžová nahoru. Proveď tři tahy: modrou přední stranu otoč o 90° po směru hodinových ručiček, žlutou horní o 90° proti směru a červenou pravou o 90° po směru hodinových ručiček. Hrana se přesune mezi žlutý a červený střed a bílá nálepka bude nahoře.',
+        description: 'Ukázka situace, kdy je potřeba změnit orientaci jedné hrany, ale ostatní místa kolem žlutého středu už jsou obsazená správně.',
         orientation: 'Žlutá nahoře · tři bílé nálepky míří nahoru · špatně natočená bílo-oranžová hrana je vpředu nahoře mezi žlutým a modrým středem.',
         setup: seq(['F', 'D', 'F', 'L2', 'B2', "R'", 'U']),
         moves: seq(['F', "U'", 'R']),
@@ -393,7 +393,7 @@ const CS_STATIC_UI = {
   beforeGoal: 'VÝCHOZÍ STAV / CÍL', moveList: 'Tahy v symbolech', syncSymbols: 'Symboly podle pohledu 3D modelu',
   syncOff: 've výchozím stavu vypnuto', lessonTip: 'TIP', basicsKicker: 'ZÁKLADY', basicsHeading: 'Poznej dílky kostky',
   basicsIntro: 'Středy určují barvy stran. Hrany a rohy se přesouvají.',
-  notationTitle: 'Standardní tahová notace', notationIntro: 'Notace používá písmena pro jednotlivé strany kostky. Zápis vždy vychází z přední strany, kterou sis zvolil: F je právě tato přední strana, U horní, D dolní, R pravá, L levá a B zadní.', notationDirection: 'Směr po nebo proti směru hodinových ručiček se určuje při pohledu kolmo přímo na otáčenou stranu, ne z pohledu na celou kostku.', notationQuarter: 'Bez značky: otočení o 90° po směru hodinových ručiček.', notationPrime: 'Apostrof (′): otočení o 90° proti směru hodinových ručiček.', notationHalf: 'Číslo 2: otočení o 180°. Směr není důležitý.', notationSymbols: 'V ukázkách používáme také šipky na mřížce 3×3: šipka ukazuje směr otočení při pohledu přímo na danou stranu; dvě šipky a označení 180° znamenají půl otáčky.',
+  notationTitle: 'Standardní tahová notace', notationIntro: 'Notace používá písmena pro jednotlivé strany kostky. Zápis vždy vychází z přední strany, kterou sis zvolil: F je právě tato přední strana, U horní, D dolní, R pravá, L levá a B zadní.', notationDirection: 'Směr po nebo proti směru hodinových ručiček se určuje při pohledu kolmo přímo na otáčenou stranu, ne z pohledu na celou kostku.', notationQuarter: 'Bez značky: otočení o 90° po směru hodinových ručiček.', notationPrime: 'Apostrof (′): otočení o 90° proti směru hodinových ručiček.', notationHalf: 'Číslo 2: otočení o 180°. Směr není důležitý.', notationSymbols: 'V ukázkách používáme také šipky na mřížce 3×3: šipka ukazuje směr otočení při pohledu přímo na danou stranu; dvě šipky a označení 180° znamenají půl otáčky.', notationUp: 'horní', notationDown: 'dolní', notationFront: 'přední', notationBack: 'zadní', notationRight: 'pravá', notationLeft: 'levá',
   centerTitle: 'Střed', centerDescription: 'Jedno barevné políčko. Určuje barvu celé strany a při skládání zůstává na místě.',
   edgeTitle: 'Hrana', edgeDescription: 'Dvě barevná políčka. Spojuje dvě strany kostky.',
   cornerTitle: 'Roh', cornerDescription: 'Tři barevná políčka. Setkávají se tu tři strany kostky.',
@@ -424,7 +424,7 @@ const APP_I18N = {
       beforeGoal: 'START / GOAL', moveList: 'Moves in symbols', syncSymbols: 'Symbols follow the 3D view',
       syncOff: 'off by default', lessonTip: 'TIP', basicsKicker: 'BASICS', basicsHeading: 'Get to know the cube pieces',
       basicsIntro: 'Centres define the face colours. Edges and corners move.',
-      notationTitle: 'Standard move notation', notationIntro: 'Notation uses letters for the cube faces. It is based on the chosen front face: F is that front face, U is up, D is down, R is right, L is left and B is back.', notationDirection: 'Clockwise or counter-clockwise is determined while looking straight at the face being turned, perpendicular to it—not from the front view of the whole cube.', notationQuarter: 'No suffix: turn 90° clockwise.', notationPrime: 'Prime (′): turn 90° counter-clockwise.', notationHalf: 'Number 2: turn 180°. The direction does not matter.', notationSymbols: 'Move diagrams also use arrows on a 3×3 grid: the arrow shows the direction when looking directly at that face; two arrows and 180° mean a half-turn.',
+      notationTitle: 'Standard move notation', notationIntro: 'Notation uses letters for the cube faces. It is based on the chosen front face: F is that front face, U is up, D is down, R is right, L is left and B is back.', notationDirection: 'Clockwise or counter-clockwise is determined while looking straight at the face being turned, perpendicular to it—not from the front view of the whole cube.', notationQuarter: 'No suffix: turn 90° clockwise.', notationPrime: 'Prime (′): turn 90° counter-clockwise.', notationHalf: 'Number 2: turn 180°. The direction does not matter.', notationSymbols: 'Move diagrams also use arrows on a 3×3 grid: the arrow shows the direction when looking directly at that face; two arrows and 180° mean a half-turn.', notationUp: 'up', notationDown: 'down', notationFront: 'front', notationBack: 'back', notationRight: 'right', notationLeft: 'left',
       centerTitle: 'Centre', centerDescription: 'One coloured sticker. It defines the colour of the whole face and stays in place while solving.',
       edgeTitle: 'Edge', edgeDescription: 'Two coloured stickers. It connects two faces of the cube.',
       cornerTitle: 'Corner', cornerDescription: 'Three coloured stickers. Three faces of the cube meet at a corner.',
@@ -561,7 +561,7 @@ const APP_I18N = {
       beforeGoal: 'ДО / ЦЕЛЬ', moveList: 'Ходы в символах', syncSymbols: 'Символы по ракурсу 3D-модели',
       syncOff: 'по умолчанию выключено', lessonTip: 'СОВЕТ', basicsKicker: 'ОСНОВЫ', basicsHeading: 'Познакомься с элементами куба',
       basicsIntro: 'Центры задают цвета сторон. Рёбра и углы перемещаются.',
-      notationTitle: 'Стандартная нотация ходов', notationIntro: 'Нотация использует буквы для сторон куба и зависит от выбранной передней стороны: F — передняя, U — верхняя, D — нижняя, R — правая, L — левая, B — задняя.', notationDirection: 'Направление по или против часовой стрелки определяется при взгляде прямо на поворачиваемую сторону, перпендикулярно ей, а не с передней стороны всего куба.', notationQuarter: 'Без знака: поворот на 90° по часовой стрелке.', notationPrime: 'Штрих (′): поворот на 90° против часовой стрелки.', notationHalf: 'Число 2: поворот на 180°. Направление не имеет значения.', notationSymbols: 'На схемах используются стрелки на сетке 3×3: стрелка показывает направление при взгляде прямо на эту сторону; две стрелки и 180° означают половину оборота.',
+      notationTitle: 'Стандартная нотация ходов', notationIntro: 'Нотация использует буквы для сторон куба и зависит от выбранной передней стороны: F — передняя, U — верхняя, D — нижняя, R — правая, L — левая, B — задняя.', notationDirection: 'Направление по или против часовой стрелки определяется при взгляде прямо на поворачиваемую сторону, перпендикулярно ей, а не с передней стороны всего куба.', notationQuarter: 'Без знака: поворот на 90° по часовой стрелке.', notationPrime: 'Штрих (′): поворот на 90° против часовой стрелки.', notationHalf: 'Число 2: поворот на 180°. Направление не имеет значения.', notationSymbols: 'На схемах используются стрелки на сетке 3×3: стрелка показывает направление при взгляде прямо на эту сторону; две стрелки и 180° означают половину оборота.', notationUp: 'верхняя', notationDown: 'нижняя', notationFront: 'передняя', notationBack: 'задняя', notationRight: 'правая', notationLeft: 'левая',
       centerTitle: 'Центр', centerDescription: 'Одна цветная наклейка. Она задаёт цвет всей стороны и остаётся на месте во время сборки.',
       edgeTitle: 'Ребро', edgeDescription: 'Две цветные наклейки. Оно соединяет две стороны куба.',
       cornerTitle: 'Угол', cornerDescription: 'Три цветные наклейки. В углу встречаются три стороны куба.',
@@ -802,6 +802,8 @@ function applyStaticTranslations() {
   setText('.basics-section .section-heading > p', ui.basicsIntro);
   setText('.notation-guide h3', ui.notationTitle);
   setText('.notation-intro', ui.notationIntro);
+  const notationFaces = ['Up','Down','Front','Back','Right','Left'];
+  document.querySelectorAll('.notation-face-grid span').forEach((el, i) => { if (notationFaces[i]) el.textContent = ui['notation' + notationFaces[i]]; });
   setText('.notation-direction', ui.notationDirection);
   setText('.notation-quarter', ui.notationQuarter);
   setText('.notation-prime', ui.notationPrime);
