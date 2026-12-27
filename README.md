@@ -9,7 +9,7 @@ Statická česká webová aplikace pro začátečníky. Kostka je vykreslená po
 - Krokování vpřed/vzad, přehrání celé sekvence, reset a volba rychlosti.
 - Ovládání kamery myší a rychlé pohledy zleva a zespodu.
 - Pevné barevné osy kostky: žlutá nahoře, bílá dole, modrá vpředu, červená vpravo, oranžová vlevo, zelená vzadu.
-- Všechny tahy jsou v uživatelském rozhraní popsané názvem strany a směrem; standardní tahová notace není zobrazena.
+- Tahy jsou popsané názvy stran, grafickými symboly i standardní tahovou notací.
 - Bez serveru, databáze, analytiky nebo ukládání uživatelských dat.
 
 ## Lokální spuštění
@@ -33,3 +33,23 @@ Pak otevři <http://localhost:8000>.
 ## Poznámka k ukázkovým algoritmům
 
 Každá varianta má samostatný výchozí demonstrační stav vytvořený z definované sekvence tahů. Algoritmy a jejich didaktické vysvětlení je vhodné dále ověřovat na fyzické kostce; projekt je připravený na průběžné zpřesňování jednotlivých variant.
+
+## Licence
+
+Vlastní zdrojový kód i vlastní výukový obsah tohoto projektu (HTML, CSS,
+JavaScript, texty, algoritmy, diagramy, ilustrace a dokumentace) jsou licencovány
+pod **CC BY-NC-SA 4.0**. Při sdílení je nutné uvést autora, odkaz na licenci a
+případné změny; odvozená díla je nutné šířit pod stejnou nebo kompatibilní
+licencí. Komerční použití není touto licencí povoleno.
+
+- Úplné znění: https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode
+- Lidsky čitelné shrnutí: https://creativecommons.org/licenses/by-nc-sa/4.0/
+- Přehled externích knihoven a materiálů s jejich vlastními licencemi:
+  [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)
+
+**Pozor:** CC BY-NC-SA 4.0 se nevztahuje na knihovny a další materiály třetích
+stran uvedené v souboru `THIRD-PARTY-NOTICES.md`. Ty zůstávají pod vlastními
+licencemi.
+
+Doporučená atribuce: **„Rubikova kostka 3×3“ by Kazzaky** —
+https://github.com/Kazzaky/rubikova-kostka-3x3.
