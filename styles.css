@@ -116,3 +116,10 @@
 @media(prefers-reduced-motion:reduce){
   .move-symbol-card{transition:none}
 }
+
+
+/* Flat 3x3 move diagrams follow the same proportions as the reference sheet. */
+.move-symbol-art{height:58px}
+.move-symbol-art svg{width:58px;height:58px;overflow:visible}
+.move-now .move-symbol{padding:3px}
+.move-now .move-symbol svg{display:block;width:38px;height:38px}
