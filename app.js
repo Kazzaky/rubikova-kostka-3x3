@@ -899,8 +899,8 @@ function moveGlyphSvg(move, view = { front: 'F', back: 'B', right: 'R', left: 'L
   }
 
   const isDarkTheme = document.documentElement.dataset.theme === 'dark';
-  const ink = isDarkTheme ? '#ffad70' : '#303d9d';
-  const markerFill = isDarkTheme ? '#87472f' : '#303d9d';
+  const ink = isDarkTheme ? '#ff1744' : '#303d9d';
+  const markerFill = isDarkTheme ? '#a20f2d' : '#303d9d';
   let arrow = '';
   if (mode === 'curve') {
     arrow = direction === 'cw'
@@ -2101,6 +2101,7 @@ document.addEventListener('rubikova-theme-change', event => {
   if (theme !== 'light' && theme !== 'dark') return;
   currentTheme = theme;
   updateThemeToggle();
+  refreshMoveSymbols();
 });
 setTheme(currentTheme, false);
 applyStaticTranslations();
