@@ -738,6 +738,10 @@ function applyStaticTranslations() {
   [ui.navStages, ui.navGuide, ui.navBasics].forEach((value, i) => { if (nav[i]) nav[i].textContent = value; });
   document.querySelector('.topnav')?.setAttribute('aria-label', ui.navStages + ' / ' + ui.navGuide + ' / ' + ui.navBasics);
   setInner('.top-link', ui.topLink + ' <span aria-hidden="true">↓</span>');
+  document.querySelectorAll('.brand').forEach(node => node.setAttribute('aria-label', currentLanguage === 'en' ? 'Rubik’s Cube – home' : currentLanguage === 'ru' ? 'Кубик Рубика — на главную' : 'Rubikova kostka – začátek'));
+  document.querySelector('#phase-grid')?.setAttribute('aria-label', currentLanguage === 'en' ? 'Solving stage navigation' : currentLanguage === 'ru' ? 'Навигация по этапам сборки' : 'Navigace fázemi skládání');
+  document.querySelector('#hero-cube')?.setAttribute('aria-label', currentLanguage === 'en' ? 'Fully coloured 3D Rubik’s Cube' : currentLanguage === 'ru' ? 'Цветная 3D-модель кубика Рубика' : 'Plně barevná 3D Rubikova kostka');
+  document.querySelector('#main-cube')?.setAttribute('aria-label', currentLanguage === 'en' ? 'Interactive Rubik’s Cube. Drag to change the view.' : currentLanguage === 'ru' ? 'Интерактивный кубик Рубика. Потяни, чтобы изменить ракурс.' : 'Interaktivní Rubikova kostka. Táhni pro změnu pohledu.');
   setDecoratedText('.eyebrow', ui.eyebrow);
   setInner('.hero h1', ui.heroTitle);
   setText('.hero-lead', ui.heroLead);
