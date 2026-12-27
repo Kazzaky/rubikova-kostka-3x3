@@ -461,3 +461,29 @@
 @media(max-width:1000px){.phase-main-image{width:104px;height:116px}.phase-heading-main{gap:13px}}
 @media(max-width:760px){.phase-heading-main{align-items:center;gap:12px}.phase-main-image{width:88px;height:98px;padding:4px}.workbench-head{align-items:start}}
 @media(max-width:420px){.phase-heading-main{gap:9px}.phase-main-image{width:72px;height:82px;padding:3px}.workbench-head h2{font-size:23px}.workbench-intro{font-size:11px;line-height:1.55}}
+
+
+/* A dedicated, non-overlapping cue shows that the move grid continues below. */
+.move-list-more{
+  height:42px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+  color:#8795a7;
+  font:300 48px/1 'DM Sans',sans-serif;
+  opacity:0;
+  visibility:hidden;
+  transform:translateY(-3px);
+  transition:opacity .2s ease,transform .2s ease,visibility .2s ease;
+  pointer-events:none;
+  user-select:none;
+}
+.move-list-more.is-visible{
+  opacity:.62;
+  visibility:visible;
+  transform:translateY(0);
+}
+.move-list-more[hidden]{display:none}
+:root[data-theme="dark"] .move-list-more{color:#8da0ba}
+@media(prefers-reduced-motion:reduce){.move-list-more{transition:none}}
