@@ -373,3 +373,58 @@
   box-shadow:0 9px 24px rgba(0,0,0,.24);
 }
 :root[data-theme="dark"] .button-primary:hover{background:#416db8}
+
+
+/* Standard move notation stays subtle; face names use the real cube colours. */
+.move-notation{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-width:19px;
+  padding:2px 6px;
+  border:1px solid #e0e6ee;
+  border-radius:5px;
+  background:#f0f3f7;
+  color:#6b7787;
+  font:700 8px/1.2 'DM Sans',sans-serif;
+  letter-spacing:.15px;
+  white-space:nowrap;
+}
+.move-symbol-notation{margin-top:3px}
+.move-notation-inline{
+  margin:0 2px;
+  padding:1px 5px;
+  font-size:10px;
+  vertical-align:2px;
+}
+.move-face-label{font-weight:800}
+.face-u{color:#a98100}
+.face-d{
+  color:#fff;
+  -webkit-text-stroke:.35px #697587;
+  text-shadow:0 0 1px #697587;
+}
+.face-f{color:#2456cd}
+.face-b{color:#12814f}
+.face-r{color:#d93640}
+.face-l{color:#c96a18}
+.move-title-separator{color:#9aa5b3;font-weight:500}
+.move-now strong .move-face-label{font-weight:800}
+.move-now strong .move-notation-inline{font-family:'DM Sans',sans-serif}
+
+:root[data-theme="dark"] .move-notation{
+  border-color:#3a4b61;
+  background:#26364b;
+  color:#bac8da;
+}
+:root[data-theme="dark"] .face-u{color:#f5d84b}
+:root[data-theme="dark"] .face-d{
+  color:#f7f9fc;
+  -webkit-text-stroke:.35px #8795a7;
+  text-shadow:0 0 1px #8795a7;
+}
+:root[data-theme="dark"] .face-f{color:#80aaff}
+:root[data-theme="dark"] .face-b{color:#55d69a}
+:root[data-theme="dark"] .face-r{color:#ff737c}
+:root[data-theme="dark"] .face-l{color:#ffb36b}
+:root[data-theme="dark"] .move-title-separator{color:#8f9db0}
