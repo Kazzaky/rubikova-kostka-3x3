@@ -110,6 +110,7 @@ const STAGES = [
       },
       {
         focus: 'f2lPairs',
+        camera: 'standard',
         diagramSelection: 'f2l-pair-white-up',
         title: 'Spojení dvojice · bílá nálepka nahoru',
         description: 'Bílo-modro-červený roh je v UFR a jeho bílá nálepka míří vzhůru. Odpovídající modro-červená hrana je v UB: modrá nálepka míří nahoru a červená dozadu. Proveď čtyři tahy a vytvoř správně spárovanou dvojici v horní vrstvě.',
@@ -121,6 +122,7 @@ const STAGES = [
       },
       {
         focus: 'f2lPairs',
+        camera: 'standard',
         diagramSelection: 'f2l-pair-white-side',
         title: 'Spojení dvojice · bílá nálepka do strany',
         description: 'Výchozí pozice dílků je stejná jako v předchozí ukázce: roh UFR a odpovídající hrana UB. Tentokrát bílá nálepka rohu míří doprava, k červené straně. Proveď pravý tah, půlotáčku horní strany a vrať pravou stranu.',
@@ -132,6 +134,7 @@ const STAGES = [
       },
       {
         focus: 'f2lPairs',
+        camera: 'standard',
         diagramSelection: 'f2l-pair-white-front',
         title: 'Spojení dvojice · bílá nálepka dopředu',
         description: 'Roh zůstává v UFR a hrana v UB. Bílá nálepka rohu tentokrát míří dopředu k modré straně. Předním spojovacím postupem vytvoř stejnou správně orientovanou dvojici v horní vrstvě.',
@@ -143,6 +146,7 @@ const STAGES = [
       },
       {
         focus: 'f2lPairs',
+        camera: 'standard',
         diagramSelection: 'f2l-pair-extract',
         title: 'Doplňkově · vytáhnutí špatně vloženého rohu a hrany',
         description: 'Bílo-modro-červený roh už leží ve správném předním pravém rohu DFR a modro-červená hrana ve správné pozici FR, ale oba dílky jsou chybně natočené. První pravý tah je vytáhne do horní vrstvy. Další tahy s nimi pracují odděleně a nakonec je vrátí jako správně spárovanou dvojici.',
@@ -159,6 +163,7 @@ const STAGES = [
       },
       {
         focus: 'f2lPairs',
+        camera: 'standard',
         diagramSelection: 'f2l-pair-split',
         title: 'Doplňkově · rozdělení nesprávně spárovaných dílků',
         description: 'Roh je v horní pozici UFR a hrana v horní pozici UF. Jsou vedle sebe, ale modré nálepky nejsou správně srovnané na společné přední straně, takže dvojice není spárovaná. První tah roh od hrany odtáhne; další tahy dílky přeskupí a spojí správně.',
@@ -175,6 +180,7 @@ const STAGES = [
       },
       {
         focus: 'f2lPairs',
+        camera: 'standard',
         diagramSelection: 'f2l-slot-front-right',
         title: 'Vložení spárované dvojice do slotu',
         description: 'Správně spárovaný roh UFL a hrana UF jsou v horní vrstvě vpředu vlevo. Jejich červené nálepky spolu lícují na přední straně. Pro vložení do předního pravého slotu mezi modrý a červený střed použij jeden společný tříkrokový postup.',
