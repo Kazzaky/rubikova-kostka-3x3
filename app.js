@@ -189,7 +189,7 @@ const STAGES = [
   },
   {
     title: 'Žluté hrany ke středům',
-    intro: 'Najdi dvě horní hrany, jejichž boční barvy nesouhlasí se středy. Natoč si kostku v ruce tak, aby tyto dvě hrany byly vpředu a vlevo. Potom proveď jeden základní postup.',
+    intro: 'Cílem této fáze je srovnat boční barvy všech čtyř žlutých hran s odpovídajícími středy. Mohou nastat tři typické varianty rozmístění hran, které najdeš v ukázkách níže. Všechny lze vyřešit opakováním jednoho jednoduchého algoritmu: nastav dvě nesrovnané hrany dopředu a vlevo, proveď algoritmus a zkontroluj výsledek. Pro konkrétní situace jsou v ukázkách také přímější, rychlejší postupy.',
     variants: [
       {
         focus: 'yellowEdges',
@@ -214,16 +214,16 @@ const STAGES = [
         tip: 'Po dokončení zkontroluj všechny čtyři boční barvy horních hran proti středům.'
       },
       {
-        focus: 'yellowEdgesAndCorners',
+        focus: 'yellowOppositeEdgesAndCorners',
         diagramSelection: 'yellow-edge-alignment',
         title: 'Doplňkově · prohození dvou protilehlých hran',
-        description: 'Tento pokročilejší postup prohodí dvě protilehlé horní hrany a současně dva horní rohy. Nejde o izolovanou výměnu hran.',
+        description: 'Tento pokročilejší postup prohodí dvě protilehlé horní hrany a současně dva horní rohy. Nejde tedy jen o výměnu hran. Po tomto algoritmu mohou být rohy na jiných místech; následující fáze je srovná bez ohledu na to, kde se právě nacházejí.',
         orientation: 'Žlutá nahoře · modrá vpředu · prohozené hrany vlevo a vpravo.',
         setup: invert(seq(['R', 'U', "R'", "U'", "R'", 'F', 'R2', "U'", "R'", "U'", 'R', 'U', "R'", "F'"])),
         moves: seq(['R', 'U', "R'", "U'", "R'", 'F', 'R2', "U'", "R'", "U'", 'R', 'U', "R'", "F'"]),
         camera: 'standard',
-        algorithm: 'Doplňkový T-postup. Prohodí dvě hrany spolu se dvěma rohy.',
-        tip: 'Po tomto postupu zkontroluj také rohy, protože jejich výměna je součástí algoritmu.'
+        algorithm: 'Doplňkový T-postup prohodí dvě protilehlé hrany a současně dva rohy. Jejich nové pozice nyní nemusíš řešit: v následující fázi se rohy srovnají bez ohledu na to, kde se po tomto postupu nacházejí.',
+        tip: 'Po tomto postupu není nutné rohy vracet na původní místa. Pokračuj do následující fáze, která je srovná bez ohledu na jejich aktuální pozice.'
       }
     ]
   },
@@ -498,11 +498,11 @@ const APP_I18N = {
       },
       {
         title: 'Align yellow edges with centres',
-        intro: 'Find two top edges whose side colours do not match their centres. Hold the cube so these two edges are at the front and left. Then perform the basic sequence.',
+        intro: 'The goal of this stage is to align the side colours of all four yellow edges with their matching centres. Three typical edge-position patterns can occur; they are shown in the examples below. All three can be solved by repeating one simple algorithm: place the two misaligned edges at the front and left, perform the algorithm, and check the result. The examples also include more direct, faster sequences for specific situations.',
         variants: [
           TRANSLATION_VARIANT('Basic sequence · front and left edges', 'Find two misaligned edges on the top layer. Rotate the whole cube in your hands so one is at the front and the other on the left. In the example, the blue centre is at the front and the orange centre is on the left. Then play this sequence.', 'Yellow on top · misaligned edges at the front and left. Rotate the cube in your hands into this position.', 'Repeat this same algorithm until all four top edges match their side centres. Only the way you hold the cube changes, not the algorithm.', 'This basic algorithm works in all cases. Rotate the whole cube in your hands so the two edges that need to swap are at the front and left, then perform the sequence. Check the top edges again; reposition the cube and repeat the algorithm as needed.'),
           TRANSLATION_VARIANT('Supplementary · cycle three edges', 'An advanced three-edge cycle. Keep one correctly aligned top edge at the back; the remaining three edges move in a cycle.', 'Yellow on top · keep one correctly aligned top edge at the back.', 'Afterwards, check all four side colours of the top edges against the centres.', 'Supplementary three-edge cycle from the learning reference.'),
-          TRANSLATION_VARIANT('Supplementary · swap two opposite edges', 'This advanced sequence swaps two opposite top edges and also swaps two top corners. It is not an edge-only swap.', 'Yellow on top · blue in front · swapped edges on the left and right.', 'Check the corners afterwards too, because their swap is part of this algorithm.', 'Supplementary T-permutation. It swaps two edges together with two corners.')
+          TRANSLATION_VARIANT('Supplementary · swap two opposite edges', 'This advanced sequence swaps two opposite top edges and also swaps two top corners. It is therefore not an edge-only swap. The corners may end up in different positions; the next stage will put them right regardless of where they are after this sequence.', 'Yellow on top · blue in front · swapped edges on the left and right.', 'You do not need to put the corners back after this sequence. Continue to the next stage, which will place them correctly regardless of their current positions.', 'This supplementary T-permutation swaps two opposite edges and two corners. Their new positions do not need to be handled here; the next stage will resolve the corners wherever they are.')
         ]
       },
       {
@@ -641,11 +641,11 @@ const APP_I18N = {
       },
       {
         title: 'Совмещение жёлтых рёбер с центрами',
-        intro: 'Найди два верхних ребра, боковые цвета которых не совпадают с центрами. Поверни весь куб в руках так, чтобы эти два ребра оказались спереди и слева. Затем выполни основной алгоритм.',
+        intro: 'Цель этого этапа — совместить боковые цвета всех четырёх жёлтых рёбер с соответствующими центрами. Возможны три типичных варианта расположения рёбер; они показаны в примерах ниже. Все три можно решить повторением одного простого алгоритма: расположи два несовмещённых ребра спереди и слева, выполни алгоритм и проверь результат. В примерах также приведены более прямые и быстрые последовательности для отдельных ситуаций.',
         variants: [
           TRANSLATION_VARIANT('Основная последовательность · переднее и левое ребро', 'Найди два несовмещённых ребра верхнего слоя. Поверни весь куб в руках так, чтобы одно оказалось спереди, а другое слева. В примере спереди синий центр, слева оранжевый. Затем запусти последовательность.', 'Жёлтый сверху · несовмещённые рёбра спереди и слева. Поверни куб в руках в это положение.', 'Повторяй этот алгоритм, пока все четыре верхних ребра не совпадут с боковыми центрами. Меняется только положение куба в руках, а не сам алгоритм.', 'Этот базовый алгоритм подходит для всех случаев. Поверни весь куб в руках так, чтобы рёбра, которые нужно поменять местами, оказались спереди и слева, и выполни последовательность. Затем снова проверь верхние рёбра; при необходимости измени положение куба и повтори алгоритм.'),
           TRANSLATION_VARIANT('Дополнительно · цикл трёх рёбер', 'Продвинутый цикл для трёх рёбер. Оставь одно правильно совмещённое верхнее ребро сзади; остальные три ребра переместятся по циклу.', 'Жёлтый сверху · одно правильно совмещённое верхнее ребро сзади.', 'После выполнения проверь боковые цвета всех четырёх верхних рёбер относительно центров.', 'Дополнительный цикл трёх рёбер из учебного материала.'),
-          TRANSLATION_VARIANT('Дополнительно · обмен двух противоположных рёбер', 'Этот продвинутый алгоритм меняет местами два противоположных верхних ребра и одновременно два верхних угла. Это не изолированный обмен рёбер.', 'Жёлтый сверху · синий спереди · меняемые рёбра слева и справа.', 'После этого алгоритма проверь также углы, поскольку их перестановка является частью последовательности.', 'Дополнительная T-перестановка. Она меняет местами два ребра вместе с двумя углами.')
+          TRANSLATION_VARIANT('Дополнительно · обмен двух противоположных рёбер', 'Этот продвинутый алгоритм меняет местами два противоположных верхних ребра и одновременно два верхних угла. Это не только обмен рёбер. После алгоритма углы могут оказаться на других местах; следующий этап расставит их правильно независимо от их нового положения.', 'Жёлтый сверху · синий спереди · меняемые рёбра слева и справа.', 'После этого алгоритма не нужно возвращать углы на прежние места. Переходи к следующему этапу: там углы будут расставлены правильно независимо от их текущих позиций.', 'Эта дополнительная T-перестановка меняет местами два противоположных ребра и одновременно два угла. Их новые позиции не нужно исправлять здесь — следующий этап разберётся с углами независимо от того, где они оказались.')
         ]
       },
       {
@@ -1756,6 +1756,12 @@ function makeCubeScene(canvas, { hero = false } = {}) {
       if (focus === 'yellowCross') highlight = stickers.length === 2 && stickers.includes('yellow');
       if (focus === 'yellowEdges') highlight = stickers.length === 2 && stickers.includes('yellow');
       if (focus === 'yellowEdgesAndCorners') highlight = stickers.includes('yellow') && (stickers.length === 2 || stickers.length === 3);
+      if (focus === 'yellowOppositeEdgesAndCorners') {
+        const home = c.userData.initial;
+        const isSwappedEdge = stickers.length === 2 && home.y === 1 && home.z === 0 && Math.abs(home.x) === 1;
+        const isSwappedCorner = stickers.length === 3 && home.x === 1 && home.y === 1 && Math.abs(home.z) === 1;
+        highlight = isSwappedEdge || isSwappedCorner;
+      }
       if (focus === 'yellowCorners') highlight = stickers.length === 3 && stickers.includes('yellow');
       c.userData.materials.forEach((mat, index) => {
         if (c.userData.faceStickerIndexes[index]) {
