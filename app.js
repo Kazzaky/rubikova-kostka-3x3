@@ -1944,6 +1944,8 @@ function loadVariant() {
   stepIndex = 0;
   phaseTitle.textContent = displayStage.title;
   phaseIntro.textContent = displayStage.intro;
+  const phaseImage = document.querySelector('#phase-main-image');
+  if (phaseImage) phaseImage.innerHTML = cubeSvgMarkup(stageIndex);
   phaseKicker.textContent = `${i18nText('phaseNumber')} ${stageIndex + 1} / 9`;
   variantTitle.textContent = variant.title;
   variantDescription.textContent = variant.description;
