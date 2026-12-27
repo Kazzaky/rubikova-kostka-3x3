@@ -379,7 +379,7 @@ function cloneDiagramCube(cubies) {
 }
 
 function diagramStickerColor(cubies, position, normal) {
-  const gridPosition = position.map(n => Math.round(n * 1.5));
+  const gridPosition = position.map(n => Math.abs(n) > 0.999 ? Math.round(n) : Math.round(n * 1.5));
   const cubie = cubies.find(item => item.pos.every((n, i) => n === gridPosition[i]));
   const sticker = cubie?.stickers.find(item => item.normal.every((n, i) => n === normal[i]));
   return sticker ? FACE[sticker.face].color : '#202a36';
