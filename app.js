@@ -72,12 +72,12 @@ const STAGES = [
   },
   {
     title: 'Bílé rohy',
-    intro: 'Najdi bílý roh a nejprve otáčej žlutou horní stranou tak, aby se cílový roh dostal přímo nad svůj odpovídající spodní slot. Potom podle směru bílé nálepky zvol příslušný algoritmus. Stejně postupuj u všech čtyř rohů.',
+    intro: 'Najdi bílý roh a nejprve otáčej žlutou horní stranou tak, aby cílový roh ležel přímo naproti svému spodnímu slotu (nad ním). Potom podle směru bílé nálepky zvol příslušný algoritmus. Stejně postupuj u všech čtyř rohů.',
     variants: [
       {
         focus: 'whiteCorners',
         title: 'Bílá nálepka vpravo',
-        description: 'Otoč žlutou horní stranou tak, aby cílový roh byl přímo nad slotem, kam patří, a přesuň jej na pracovní pozici vpředu-vpravo nahoře. Bílá nálepka míří doprava. Proveď vkládací čtyřtahový postup; podle potřeby ho zopakuj.',
+        description: 'Otoč žlutou horní stranou tak, aby cílový roh ležel přímo naproti svému spodnímu slotu (nad ním), na pracovní pozici vpředu-vpravo nahoře. Bílá nálepka míří doprava. Proveď vkládací čtyřtahový postup; podle potřeby ho zopakuj.',
         orientation: 'Žlutá nahoře · bílá dole · modrá vpředu · červená vpravo.',
         setup: invert(seq(['R', 'U', "R'", "U'"])),
         moves: seq(['R', 'U', "R'", "U'"]),
@@ -87,7 +87,7 @@ const STAGES = [
         focus: 'whiteCorners',
         diagramSelection: 'white-corner-left',
         title: 'Bílá nálepka vlevo',
-        description: 'Otoč žlutou horní stranou tak, aby cílový roh byl přímo nad slotem, kam patří, a přesuň jej na pracovní pozici vpředu-vlevo nahoře. Bílá nálepka míří doleva. Použij zrcadlový čtyřtahový postup z levé strany.',
+        description: 'Otoč žlutou horní stranou tak, aby cílový roh ležel přímo naproti svému spodnímu slotu (nad ním), na pracovní pozici vpředu-vlevo nahoře. Bílá nálepka míří doleva. Použij zrcadlový čtyřtahový postup z levé strany.',
         orientation: 'Žlutá nahoře · bílá nálepka cílového rohu míří vlevo · roh vpředu-vlevo nahoře.',
         setup: invert(seq(["L'", "U'", 'L', 'U'])),
         moves: seq(["L'", "U'", 'L', 'U']),
@@ -97,7 +97,7 @@ const STAGES = [
         focus: 'whiteCorners',
         diagramSelection: 'white-corner-top-right-three',
         title: 'Bílá nálepka nahoře (3× vpravo)',
-        description: 'Otoč žlutou horní stranou tak, aby cílový roh byl přímo nad slotem, kam patří, na pracovní pozici vpředu-vpravo nahoře. Bílá nálepka míří vzhůru. Proveď třikrát za sebou stejný čtyřtahový postup jako u bílé nálepky vpravo.',
+        description: 'Otoč žlutou horní stranou tak, aby cílový roh ležel přímo naproti svému spodnímu slotu (nad ním), na pracovní pozici vpředu-vpravo nahoře. Bílá nálepka míří vzhůru. Proveď třikrát za sebou stejný čtyřtahový postup jako u bílé nálepky vpravo.',
         orientation: 'Žlutá nahoře · bílá nálepka cílového rohu míří nahoru · roh vpředu-vpravo nahoře.',
         setup: invert(seq(repeat(['R', 'U', "R'", "U'"], 3))),
         moves: seq(repeat(['R', 'U', "R'", "U'"], 3)),
@@ -106,7 +106,7 @@ const STAGES = [
       {
         focus: 'whiteCorners',
         title: 'Doplňkově · bílá nálepka nahoře (přímo)',
-        description: 'Otoč žlutou horní stranou tak, aby cílový roh byl přímo nad slotem, kam patří. Bílá nálepka míří vzhůru. Tento přímý postup vyvede roh z horní vrstvy a vloží ho do správného spodního rohu.',
+        description: 'Otoč žlutou horní stranou tak, aby cílový roh ležel přímo naproti svému spodnímu slotu (nad ním). Bílá nálepka míří vzhůru. Tento přímý postup vyvede roh z horní vrstvy a vloží ho do správného spodního rohu.',
         orientation: 'Žlutá nahoře · bílá dole · modrá vpředu · červená vpravo.',
         setup: invert(seq(['R', 'U2', "R'", "U'", 'R', 'U', "R'"])),
         moves: seq(['R', 'U2', "R'", "U'", 'R', 'U', "R'"]),
@@ -134,7 +134,7 @@ const STAGES = [
         orientation: 'Žlutá nahoře · žlutá přímka vodorovně zleva doprava · modrá vpředu.',
         setup: invert(seq(['F', 'R', 'U', "R'", "U'", "F'"])),
         moves: seq(['F', 'R', 'U', "R'", "U'", "F'"]),
-        tip: 'Toto je hlavní algoritmus fáze. Nauč se ho; použiješ ho také v dalších dvou doplňkových variantách.'
+        tip: 'Toto je základní algoritmus fáze. Nauč se ho; použiješ ho také v dalších dvou základních variantách pro tvar L a tečku.'
       },
       {
         focus: 'yellowCross',
