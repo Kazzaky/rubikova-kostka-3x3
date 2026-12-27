@@ -98,14 +98,13 @@ const STAGES = [
       },
       {
         focus: 'yellowEdges',
-        infoOnly: true,
-        title: 'Když nesedí jen dvě hrany',
-        description: 'Samostatná výměna jediné dvojice hran při zachování všech ostatních dílků není na platné kostce 3×3 možná. Pokud vypadají špatně jen dvě, zkontroluj také rohy: výměna hran musí mít odpovídající změnu parity rohů.',
-        orientation: 'Žlutá nahoře · středy určují cílovou barvu každé hrany.',
-        setup: [],
-        moves: [],
-        algorithm: 'PDF uvádí cyklus tří hran s jednou správnou hranou vzadu. Samotná výměna dvou hran by musela být doprovázena odpovídající změnou rohů; jejich pozice se kontrolují ve fázích 7–8.',
-        tip: 'Nezaměňuj dvě špatně zarovnané hrany za samostatný algoritmus pro jejich výměnu. Na platné kostce se musí zachovat parita hran a rohů.'
+        title: 'Prohození dvou protilehlých hran',
+        description: 'Tento doplňkový případ ukazuje prohozenou levou a pravou horní hranu. T-postup je vymění a současně prohodí dva horní rohy na pravé straně.',
+        orientation: 'Žlutá nahoře · modrá vpředu · prohozené hrany vlevo a vpravo.',
+        setup: invert(seq(['R', 'U', "R'", "U'", "R'", 'F', 'R2', "U'", "R'", "U'", 'R', 'U', "R'", "F'"])),
+        moves: seq(['R', 'U', "R'", "U'", "R'", 'F', 'R2', "U'", "R'", "U'", 'R', 'U', "R'", "F'"]),
+        algorithm: 'Doplňkový T-postup mimo PDF: vymění levou a pravou horní hranu a současně prohodí dva horní rohy vpředu-vpravo a vzadu-vpravo. Nejde o izolovanou výměnu dvou hran.',
+        tip: 'Po T-postupu znovu zkontroluj rohy. Tato varianta řeší současně hrany i jejich paritně svázanou výměnu rohů.'
       }
     ]
   },
