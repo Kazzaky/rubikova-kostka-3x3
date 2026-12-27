@@ -1173,6 +1173,27 @@ function makeCubeScene(canvas, { hero = false } = {}) {
       });
     });
   }
+  function settleMotion(motion) {
+    if (!motion || activeMotion !== motion) return false;
+    if (motion.frameId) cancelAnimationFrame(motion.frameId);
+    motion.pivot.quaternion.setFromAxisAngle(motion.axis, motion.targetAngle);
+    motion.pivot.updateMatrixWorld(true);
+    motion.selected.forEach(c => {
+      const worldPos = c.getWorldPosition(new THREE.Vector3());
+      const worldQuat = c.getWorldQuaternion(new THREE.Quaternion());
+      motion.pivot.remove(c);
+      cubeRoot.add(c);
+      c.position.set(Math.round(worldPos.x), Math.round(worldPos.y), Math.round(worldPos.z));
+      c.quaternion.copy(snapQuat(worldQuat));
+    });
+    scene.remove(motion.pivot);
+    activeMotion = null;
+    motion.resolve(true);
+    return true;
+  }
+  function finishAnimation() {
+    return settleMotion(activeMotion);
+  }
   function animate(move, duration = 580) {
     if (!move) return Promise.resolve(false);
     cancelAnimation();
@@ -1188,7 +1209,7 @@ function makeCubeScene(canvas, { hero = false } = {}) {
     const total = Math.max(80, Number(duration) || 580);
 
     return new Promise(resolve => {
-      const motion = { pivot, selected, startPositions, startQuaternions, frameId: 0, resolve };
+      const motion = { pivot, selected, startPositions, startQuaternions, axis, targetAngle, frameId: 0, resolve };
       activeMotion = motion;
       function frame(now) {
         if (activeMotion !== motion) return;
@@ -1199,18 +1220,7 @@ function makeCubeScene(canvas, { hero = false } = {}) {
           motion.frameId = requestAnimationFrame(frame);
           return;
         }
-        pivot.updateMatrixWorld(true);
-        selected.forEach(c => {
-          const worldPos = c.getWorldPosition(new THREE.Vector3());
-          const worldQuat = c.getWorldQuaternion(new THREE.Quaternion());
-          pivot.remove(c);
-          cubeRoot.add(c);
-          c.position.set(Math.round(worldPos.x), Math.round(worldPos.y), Math.round(worldPos.z));
-          c.quaternion.copy(snapQuat(worldQuat));
-        });
-        scene.remove(pivot);
-        activeMotion = null;
-        resolve(true);
+        settleMotion(motion);
       }
       motion.frameId = requestAnimationFrame(frame);
     });
@@ -1270,7 +1280,7 @@ function makeCubeScene(canvas, { hero = false } = {}) {
     renderer.render(scene, camera);
   }
   render();
-  return { reset, cancelAnimation, rotateInstant, animate, setCamera, getViewFaces, applyFocus, controls, renderer, scene, camera, cubies };
+  return { reset, cancelAnimation, finishAnimation, rotateInstant, animate, setCamera, getViewFaces, applyFocus, controls, renderer, scene, camera, cubies };
 }
 
 const hero3d = makeCubeScene(document.querySelector('#hero-cube'), { hero: true });
@@ -1315,7 +1325,7 @@ function loadVariant() {
   animatingMoveIndex = -1;
   cube3d.reset();
   cube3d.applyFocus(variant.focus || 'full', variant.keepCenters !== false);
-  const phaseCamera = variant.camera || (stageIndex === 1 || stageIndex === 2 ? 'below' : 'standard');
+  const phaseCamera = variant.camera || (stageIndex === 1 ? 'below' : 'standard');
   cube3d.setCamera(phaseCamera);
   document.querySelectorAll('.camera-button').forEach(button => {
     button.classList.toggle('active', button.dataset.camera === phaseCamera);
