@@ -1,55 +1,49 @@
-# Rubikova kostka 3×3 — interaktivní 3D průvodce
+# Rubik's Cube 3×3 — Interactive 3D Guide
 
-Statická česká webová aplikace pro začátečníky. Kostka je vykreslená pomocí Three.js/WebGL, tahy se přehrávají animovaně a jednotlivé fáze mají samostatné ukázkové situace.
+A static web application for beginners. The cube is rendered with Three.js/WebGL, moves are animated, and each solving stage includes its own example situations.
 
-## Funkce
+## Features
 
-- 9 fází skládání a přepínání variant.
-- 3D model 3×3×3 s animovaným otáčením jednotlivých vrstev.
-- Krokování vpřed/vzad, přehrání celé sekvence, reset a volba rychlosti.
-- Ovládání kamery myší a rychlé pohledy zleva a zespodu.
-- Pevné barevné osy kostky: žlutá nahoře, bílá dole, modrá vpředu, červená vpravo, oranžová vlevo, zelená vzadu.
-- Tahy jsou popsané názvy stran, grafickými symboly i standardní tahovou notací.
-- Bez serveru, databáze, analytiky nebo ukládání uživatelských dat.
+- 9 solving stages with selectable variants.
+- 3×3×3 3D model with animated layer rotations.
+- Step forward and backward through moves, play the full sequence, reset, and adjust playback speed.
+- Mouse-controlled camera with quick left-side and bottom views.
+- Fixed cube colour orientation: yellow on top, white on the bottom, blue in front, red on the right, orange on the left, and green at the back.
+- Moves are described using face names, visual symbols, and standard move notation.
+- No server, database, analytics, or storage of user data.
 
-## Lokální spuštění
+## Running locally
 
-Aplikace používá ES moduly a načítá Three.js a OrbitControls z jsDelivr. Spusť ji přes lokální HTTP server (neotevírej `index.html` přímo jako `file://`). Například:
+The application uses ES modules and loads Three.js and OrbitControls from jsDelivr. Run it through a local HTTP server (do not open `index.html` directly using `file://`). For example:
 
 ```bash
 python -m http.server 8000
 ```
 
-Pak otevři <http://localhost:8000>.
+Then open <http://localhost:8000>.
 
-## Hlavní soubory
+## Main files
 
-- `index.html` — struktura a obsah stránky.
-- `styles.css` — responzivní vzhled.
-- `app.js` — datové fáze, model kostky, animace a ovládání.
-- `.github/workflows/deploy.yml` — automatické publikování.
-- `POKRACOVANI_V_NOVEM_CHATU.md` — předávací kontext pro další úpravy.
+- `index.html` — page structure and content.
+- `styles.css` — responsive styling.
+- `app.js` — solving-stage data, cube model, animations, and controls.
+- `.github/workflows/deploy.yml` — automatic deployment.
+- `POKRACOVANI_V_NOVEM_CHATU.md` — handoff notes for future development.
 
-## Poznámka k ukázkovým algoritmům
+## Note about the example algorithms
 
-Každá varianta má samostatný výchozí demonstrační stav vytvořený z definované sekvence tahů. Algoritmy a jejich didaktické vysvětlení je vhodné dále ověřovat na fyzické kostce; projekt je připravený na průběžné zpřesňování jednotlivých variant.
+Each variant has its own initial demonstration state, generated from a defined sequence of moves. The algorithms and their instructional explanations should be further tested on a physical cube; the project is designed to allow individual variants to be refined over time.
 
-## Licence
+## License
 
-Vlastní zdrojový kód i vlastní výukový obsah tohoto projektu (HTML, CSS,
-JavaScript, texty, algoritmy, diagramy, ilustrace a dokumentace) jsou licencovány
-pod **CC BY-NC-SA 4.0**. Při sdílení je nutné uvést autora, odkaz na licenci a
-případné změny; odvozená díla je nutné šířit pod stejnou nebo kompatibilní
-licencí. Komerční použití není touto licencí povoleno.
+The project's original source code and educational content (HTML, CSS, JavaScript, text, algorithms, diagrams, illustrations, and documentation) are licensed under **CC BY-NC-SA 4.0**. When sharing the material, you must give appropriate credit, provide a link to the license, and indicate any changes. Adapted material must be distributed under the same or a compatible license. Commercial use is not permitted under this license.
 
-- Úplné znění: https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode
-- Lidsky čitelné shrnutí: https://creativecommons.org/licenses/by-nc-sa/4.0/
-- Přehled externích knihoven a materiálů s jejich vlastními licencemi:
+- Legal code: https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode
+- Human-readable summary: https://creativecommons.org/licenses/by-nc-sa/4.0/
+- Overview of external libraries and materials, each covered by its own license:
   [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)
 
-**Pozor:** CC BY-NC-SA 4.0 se nevztahuje na knihovny a další materiály třetích
-stran uvedené v souboru `THIRD-PARTY-NOTICES.md`. Ty zůstávají pod vlastními
-licencemi.
+**Important:** CC BY-NC-SA 4.0 does not apply to third-party libraries and other materials listed in `THIRD-PARTY-NOTICES.md`. Those materials remain under their respective licenses.
 
-Doporučená atribuce: **„Rubikova kostka 3×3“ by Kazzaky** —
+Suggested attribution: **“Rubik's Cube 3×3” by Kazzaky** —
 https://github.com/Kazzaky/rubikova-kostka-3x3.
