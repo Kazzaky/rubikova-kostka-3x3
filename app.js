@@ -397,7 +397,7 @@ const CS_STATIC_UI = {
   centerTitle: 'Střed', centerDescription: 'Jedno barevné políčko. Určuje barvu celé strany a při skládání zůstává na místě.',
   edgeTitle: 'Hrana', edgeDescription: 'Dvě barevná políčka. Spojuje dvě strany kostky.',
   cornerTitle: 'Roh', cornerDescription: 'Tři barevná políčka. Setkávají se tu tři strany kostky.',
-  footerText: 'Interaktivní průvodce skládáním Rubikovy kostky 3×3.', backTop: 'Zpět nahoru',
+  footerText: 'Interaktivní průvodce skládáním Rubikovy kostky 3×3.', footerLicense: 'Licence CC BY-NC-SA 4.0', footerThirdParty: 'Použité knihovny', backTop: 'Zpět nahoru',
   language: 'Jazyk stránky', switchToLight: 'Světlý režim', switchToDark: 'Tmavý režim', pageTitle: 'Rubikova kostka 3×3 — interaktivní 3D průvodce', metaDescription: 'Interaktivní 3D návod pro začátečníky: naučte se složit Rubikovu kostku 3×3 krok za krokem.',
   ...BASE_UI
 };
@@ -428,7 +428,7 @@ const APP_I18N = {
       centerTitle: 'Centre', centerDescription: 'One coloured sticker. It defines the colour of the whole face and stays in place while solving.',
       edgeTitle: 'Edge', edgeDescription: 'Two coloured stickers. It connects two faces of the cube.',
       cornerTitle: 'Corner', cornerDescription: 'Three coloured stickers. Three faces of the cube meet at a corner.',
-      footerText: 'Interactive guide to solving a 3×3 Rubik’s Cube.', backTop: 'Back to top',
+      footerText: 'Interactive guide to solving a 3×3 Rubik’s Cube.', footerLicense: 'CC BY-NC-SA 4.0 license', footerThirdParty: 'Third-party notices', backTop: 'Back to top',
       language: 'Page language', switchToLight: 'Light mode', switchToDark: 'Dark mode', pageTitle: 'Rubik’s Cube 3×3 — interactive 3D guide', metaDescription: 'An interactive 3D beginner guide to solving a 3×3 Rubik’s Cube step by step.',
       pause: 'Pozastavit', playing: 'PLAYING', animationError: 'The animation could not finish. Reset the move and try again.',
       information: 'INFO', done: 'DONE', inProgress: 'IN PROGRESS', ready: 'READY', noAlgorithm: 'No algorithm',
@@ -565,7 +565,7 @@ const APP_I18N = {
       centerTitle: 'Центр', centerDescription: 'Одна цветная наклейка. Она задаёт цвет всей стороны и остаётся на месте во время сборки.',
       edgeTitle: 'Ребро', edgeDescription: 'Две цветные наклейки. Оно соединяет две стороны куба.',
       cornerTitle: 'Угол', cornerDescription: 'Три цветные наклейки. В углу встречаются три стороны куба.',
-      footerText: 'Интерактивная инструкция по сборке кубика Рубика 3×3.', backTop: 'Наверх',
+      footerText: 'Интерактивная инструкция по сборке кубика Рубика 3×3.', footerLicense: 'Лицензия CC BY-NC-SA 4.0', footerThirdParty: 'Сторонние библиотеки', backTop: 'Наверх',
       language: 'Язык страницы', switchToLight: 'Светлая тема', switchToDark: 'Тёмная тема', pageTitle: 'Кубик Рубика 3×3 — интерактивная 3D-инструкция', metaDescription: 'Интерактивная 3D-инструкция для начинающих по сборке кубика Рубика 3×3 шаг за шагом.',
       pause: 'Пауза', playing: 'ВОСПРОИЗВЕДЕНИЕ',
       animationError: 'Не удалось завершить анимацию. Сбрось ход и попробуй снова.',
@@ -823,6 +823,8 @@ function applyStaticTranslations() {
     }
   });
   setText('.footer > p', ui.footerText);
+  setText('.footer-license', ui.footerLicense);
+  setText('.footer-third-party', ui.footerThirdParty);
   setText('.footer > a:last-child', ui.backTop + ' ↑');
   const languageLabel = document.querySelector('.language-picker');
   if (languageLabel) languageLabel.title = ui.language;
