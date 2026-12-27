@@ -388,7 +388,7 @@ const CS_STATIC_UI = {
   edgeTitle: 'Hrana', edgeDescription: 'Dvě barevná políčka. Spojuje dvě strany kostky.',
   cornerTitle: 'Roh', cornerDescription: 'Tři barevná políčka. Setkávají se tu tři strany kostky.',
   footerText: 'Interaktivní průvodce skládáním Rubikovy kostky 3×3.', backTop: 'Zpět nahoru',
-  language: 'Jazyk stránky',
+  language: 'Jazyk stránky', pageTitle: 'Rubikova kostka 3×3 — interaktivní 3D průvodce', metaDescription: 'Interaktivní 3D návod pro začátečníky: naučte se složit Rubikovu kostku 3×3 krok za krokem.',
   ...BASE_UI
 };
 
@@ -418,7 +418,7 @@ const APP_I18N = {
       edgeTitle: 'Edge', edgeDescription: 'Two coloured stickers. It connects two faces of the cube.',
       cornerTitle: 'Corner', cornerDescription: 'Three coloured stickers. Three faces of the cube meet at a corner.',
       footerText: 'Interactive guide to solving a 3×3 Rubik’s Cube.', backTop: 'Back to top',
-      language: 'Page language',
+      language: 'Page language', pageTitle: 'Rubik’s Cube 3×3 — interactive 3D guide', metaDescription: 'An interactive 3D beginner guide to solving a 3×3 Rubik’s Cube step by step.',
       pause: 'Pozastavit', playing: 'PLAYING', animationError: 'The animation could not finish. Reset the move and try again.',
       information: 'INFO', done: 'DONE', inProgress: 'IN PROGRESS', ready: 'READY', noAlgorithm: 'No algorithm',
       infoPhase: 'Information', demoDone: 'Sequence complete', prepared: 'Ready', chooseAndPlay: 'Choose a move and play the animation.',
@@ -553,7 +553,7 @@ const APP_I18N = {
       edgeTitle: 'Ребро', edgeDescription: 'Две цветные наклейки. Оно соединяет две стороны куба.',
       cornerTitle: 'Угол', cornerDescription: 'Три цветные наклейки. В углу встречаются три стороны куба.',
       footerText: 'Интерактивная инструкция по сборке кубика Рубика 3×3.', backTop: 'Наверх',
-      language: 'Язык страницы',
+      language: 'Язык страницы', pageTitle: 'Кубик Рубика 3×3 — интерактивная 3D-инструкция', metaDescription: 'Интерактивная 3D-инструкция для начинающих по сборке кубика Рубика 3×3 шаг за шагом.',
       pause: 'Пауза', playing: 'ВОСПРОИЗВЕДЕНИЕ',
       animationError: 'Не удалось завершить анимацию. Сбрось ход и попробуй снова.',
       information: 'ИНФОРМАЦИЯ', done: 'ГОТОВО', inProgress: 'В ПРОЦЕССЕ', ready: 'ГОТОВО К СТАРТУ',
