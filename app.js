@@ -100,11 +100,11 @@ const STAGES = [
         focus: 'yellowEdges',
         infoOnly: true,
         title: 'Když nesedí jen dvě hrany',
-        description: 'Samostatná výměna jediné dvojice hran není na platné kostce 3×3 možná. Pokud vypadají špatně jen dvě, zkontroluj také polohu rohů a to, zda jsou hrany opravdu zarovnané podle středů.',
+        description: 'Samostatná výměna jediné dvojice hran při zachování všech ostatních dílků není na platné kostce 3×3 možná. Pokud vypadají špatně jen dvě, zkontroluj také rohy: výměna hran musí mít odpovídající změnu parity rohů.',
         orientation: 'Žlutá nahoře · středy určují cílovou barvu každé hrany.',
         setup: [],
         moves: [],
-        algorithm: 'Tato metoda používá cyklus tří hran s jednou správnou hranou vzadu. Rohy se kontrolují a permutují v následujících fázích.',
+        algorithm: 'PDF uvádí cyklus tří hran s jednou správnou hranou vzadu. Samotná výměna dvou hran by musela být doprovázena odpovídající změnou rohů; jejich pozice se kontrolují ve fázích 7–8.',
         tip: 'Nezaměňuj dvě špatně zarovnané hrany za samostatný algoritmus pro jejich výměnu. Na platné kostce se musí zachovat parita hran a rohů.'
       }
     ]
@@ -326,6 +326,7 @@ const sequenceCount = document.querySelector('#sequence-count');
 const sequencePercent = document.querySelector('#sequence-percent');
 const sequenceProgress = document.querySelector('#sequence-progress');
 const moveCountSmall = document.querySelector('#move-count-small');
+const moveListTitle = document.querySelector('.lesson-list-head h4');
 const playButton = document.querySelector('#play-button');
 const lessonStatus = document.querySelector('#lesson-status');
 const progressLabel = document.querySelector('#progress-label');
@@ -622,7 +623,8 @@ function loadVariant() {
   playButton.disabled = infoOnly || currentMoves.length === 0;
   document.querySelector('#next-button').disabled = infoOnly || currentMoves.length === 0;
   document.querySelector('#previous-button').disabled = infoOnly || currentMoves.length === 0;
-  moveCountSmall.textContent = `${currentMoves.length} ${currentMoves.length === 1 ? 'TAH' : 'TAHŮ'}`;
+  moveListTitle.textContent = infoOnly ? 'Co zkontrolovat' : 'Jednotlivé tahy';
+  moveCountSmall.textContent = infoOnly ? 'KONTROLA' : `${currentMoves.length} ${currentMoves.length === 1 ? 'TAH' : 'TAHŮ'}`;
   renderMoveList();
   updateMoveDisplay();
   renderPhaseCards();
@@ -676,9 +678,10 @@ function renderMoveList() {
 }
 function updateMoveDisplay() {
   const count = currentMoves.length;
+  const infoOnly = STAGES[stageIndex].variants[variantIndex].infoOnly === true;
   const pct = count ? Math.round(stepIndex / count * 100) : 0;
-  sequenceCount.textContent = `${stepIndex} / ${count} tahů`;
-  sequencePercent.textContent = `${pct} %`;
+  sequenceCount.textContent = infoOnly ? 'Bez algoritmu' : `${stepIndex} / ${count} tahů`;
+  sequencePercent.textContent = infoOnly ? '—' : `${pct} %`;
   sequenceProgress.style.width = `${pct}%`;
   const active = currentMoves[stepIndex];
   if (active) {
@@ -691,7 +694,6 @@ function updateMoveDisplay() {
     moveSubtitle.textContent = infoOnly ? 'V této fázi se kontroluje stav kostky, neprovádí se algoritmus.' : count ? 'Můžeš si přehrát postup znovu.' : 'Vyber tah a spusť animaci.';
     moveSymbolEl.textContent = infoOnly ? 'i' : '✓';
   }
-  const infoOnly = STAGES[stageIndex].variants[variantIndex].infoOnly === true;
   lessonStatus.textContent = infoOnly ? 'INFORMACE' : stepIndex === count ? 'DOKONČENO' : stepIndex ? 'ROZEHRÁNO' : 'PŘIPRAVENO';
   renderMoveList();
 }
