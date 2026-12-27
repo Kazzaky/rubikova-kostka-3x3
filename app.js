@@ -162,8 +162,10 @@ function cubeArtworkGroup(stageIndex, concept = null, variation = 0, view = 'sta
   const top = (x, z) => [62 + (x - z) * 29, 8 + (x + z + 2) * 15];
   const front = (x, y) => [62 + (x - 1) * 29, 8 + (x + 3) * 15 + (1 - y) * 28];
   const right = (z, y) => [62 + (1 - z) * 29, 8 + (z + 3) * 15 + (1 - y) * 28];
-  const frontBelow = (x, y) => [62 + (x - 1) * 29, 53 + 15 * x + (y + 1) * 28];
-  const rightBelow = (z, y) => [62 + (1 - z) * 29, 53 + 15 * z + (y + 1) * 28];
+  // In the underside view, the white D face is the upper diamond in the drawing.
+  // Its adjoining +Z and +X faces use the same shared edge coordinates as the top view.
+  const frontBelow = (x, y) => front(x, y);
+  const rightBelow = (z, y) => right(z, y);
   const polygon = (points, fill) =>
     '<polygon points="' + points.map(p => p.map(n => n.toFixed(2)).join(',')).join(' ') +
     '" fill="' + fill + '" stroke="#263746" stroke-width="1.15" stroke-linejoin="round"/>';
