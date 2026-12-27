@@ -359,7 +359,9 @@ const BASE_UI = {
   phaseOf: 'z',
   phaseNumber: 'FÁZE',
   moveRunning: 'Provádí se tah',
-  moveReturning: 'Vrací se tah'
+  moveReturning: 'Vrací se tah',
+  checkingList: 'Co zkontrolovat',
+  checking: 'KONTROLA'
 };
 
 const CS_STATIC_UI = {
@@ -424,7 +426,7 @@ const APP_I18N = {
       stepLabel: 'Move', moveLabel: 'MOVE', movesLabel: 'MOVES', halfTurn: 'Half turn · 180°', clockwise: '90° · clockwise', counterClockwise: '90° · counter-clockwise',
       frontInView: 'front in view', backInView: 'back in view', rightInView: 'right in view', leftInView: 'left in view', topInView: 'top in view', bottomInView: 'bottom in view',
       rear: 'BACK', resetToast: 'The animation could not finish. Reset the move and try again.', selectMove: 'Choose a move and play the animation.',
-      phaseWord: 'Stage', phaseOf: 'of', phaseNumber: 'STAGE', moveRunning: 'Playing move', moveReturning: 'Reversing move'
+      phaseWord: 'Stage', phaseOf: 'of', phaseNumber: 'STAGE', moveRunning: 'Playing move', moveReturning: 'Reversing move', checkingList: 'What to check', checking: 'CHECK'
     },
     faces: {
       U: { side: 'yellow face', position: 'on top' }, D: { side: 'white face', position: 'on the bottom' },
@@ -565,7 +567,7 @@ const APP_I18N = {
       leftInView: 'слева в ракурсе', topInView: 'сверху в ракурсе', bottomInView: 'снизу в ракурсе',
       rear: 'ЗАДНЯЯ', resetToast: 'Не удалось завершить анимацию. Сбрось ход и попробуй снова.',
       selectMove: 'Выбери ход и запусти анимацию.', phaseWord: 'Этап', phaseOf: 'из', phaseNumber: 'ЭТАП',
-      moveRunning: 'Выполняется ход', moveReturning: 'Возвращается ход'
+      moveRunning: 'Выполняется ход', moveReturning: 'Возвращается ход', checkingList: 'Что проверить', checking: 'ПРОВЕРКА'
     },
     faces: {
       U: { side: 'жёлтая сторона', position: 'сверху' }, D: { side: 'белая сторона', position: 'снизу' },
@@ -676,6 +678,7 @@ try {
 } catch (_) {}
 
 function i18nText(key) {
+  if (currentLanguage === 'cs') return CS_STATIC_UI[key] || BASE_UI[key] || key;
   return (APP_I18N[currentLanguage] && APP_I18N[currentLanguage].ui[key]) || BASE_UI[key] || key;
 }
 function localizedStage(index) {
@@ -795,6 +798,10 @@ function applyStaticTranslations() {
   setText('.footer > a:last-child', ui.backTop + ' ↑');
   const languageLabel = document.querySelector('.language-picker');
   if (languageLabel) languageLabel.title = ui.language;
+  document.querySelector('#language-select')?.setAttribute('aria-label', ui.language);
+  document.title = ui.pageTitle || (currentLanguage === 'en' ? 'Rubik’s Cube 3×3 — interactive 3D guide' : currentLanguage === 'ru' ? 'Кубик Рубика 3×3 — интерактивная 3D-инструкция' : 'Rubikova kostka 3×3 — interaktivní 3D průvodce');
+  const metaDescription = document.querySelector('meta[name="description"]');
+  if (metaDescription) metaDescription.content = ui.metaDescription || (currentLanguage === 'en' ? 'An interactive 3D beginner guide to solving a 3×3 Rubik’s Cube step by step.' : currentLanguage === 'ru' ? 'Интерактивная 3D-инструкция для начинающих по сборке кубика Рубика 3×3.' : 'Interaktivní 3D návod pro začátečníky: naučte se složit Rubikovu kostku 3×3 krok za krokem.');
 }
 
 function setLanguage(language) {
