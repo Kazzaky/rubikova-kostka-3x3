@@ -895,6 +895,8 @@ function moveText(move, view = getMoveSymbolView()) {
 }
 function moveSymbol(move) { return move.turns === 2 ? '180°' : move.turns === 1 ? '↻' : '↺'; }
 
+let moveGlyphCounter = 0;
+
 function moveGlyphSvg(move, view = { front: 'F', back: 'B', right: 'R', left: 'L', top: 'U', bottom: 'D' }) {
   // Front and back use opposite rotation senses when viewed from the camera side.
   let mode = 'curve';
@@ -945,10 +947,16 @@ function moveGlyphSvg(move, view = { front: 'F', back: 'B', right: 'R', left: 'L
   const ink = isDarkTheme ? '#ff1744' : '#303d9d';
   const markerFill = isDarkTheme ? '#a20f2d' : '#303d9d';
   let arrow = '';
+  let halfTurnPath = '';
+  let arrowStrokeWidth = '3';
   if (mode === 'curve') {
+    halfTurnPath = direction === 'cw'
+      ? 'M13 32 C5 26 6 13 16 8 C24 4 34 8 37 17'
+      : 'M35 32 C43 26 42 13 32 8 C24 4 14 8 11 17';
+    arrowStrokeWidth = '3.1';
     arrow = direction === 'cw'
-      ? '<path d="M13 32 C5 26 6 13 16 8 C24 4 34 8 37 17" fill="none" stroke="' + ink + '" stroke-width="3.1" stroke-linecap="round"/><path d="M30 15 L38 19 L38 10" fill="none" stroke="' + ink + '" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round"/>'
-      : '<path d="M35 32 C43 26 42 13 32 8 C24 4 14 8 11 17" fill="none" stroke="' + ink + '" stroke-width="3.1" stroke-linecap="round"/><path d="M18 15 L10 19 L10 10" fill="none" stroke="' + ink + '" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round"/>';
+      ? '<path d="' + halfTurnPath + '" fill="none" stroke="' + ink + '" stroke-width="3.1" stroke-linecap="round"/><path d="M30 15 L38 19 L38 10" fill="none" stroke="' + ink + '" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round"/>'
+      : '<path d="' + halfTurnPath + '" fill="none" stroke="' + ink + '" stroke-width="3.1" stroke-linecap="round"/><path d="M18 15 L10 19 L10 10" fill="none" stroke="' + ink + '" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round"/>';
   } else {
     let x1, y1, x2, y2, head;
     if (direction === 'up' || direction === 'down') {
@@ -968,14 +976,21 @@ function moveGlyphSvg(move, view = { front: 'F', back: 'B', right: 'R', left: 'L
         ? 'M15 ' + (y - 4.5) + ' L7 ' + y + ' L15 ' + (y + 4.5)
         : 'M33 ' + (y - 4.5) + ' L41 ' + y + ' L33 ' + (y + 4.5);
     }
-    arrow = '<path d="M' + x1 + ' ' + y1 + ' L' + x2 + ' ' + y2 +
+    halfTurnPath = 'M' + x1 + ' ' + y1 + ' L' + x2 + ' ' + y2;
+    arrow = '<path d="' + halfTurnPath +
       '" fill="none" stroke="' + ink + '" stroke-width="3" stroke-linecap="round"/>' +
       '<path d="' + head + '" fill="none" stroke="' + ink + '" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>';
   }
 
-  // A half turn is shown with two parallel arrows and a prominent 180° label.
+  // A half turn has one path with a triangular arrowhead at both ends.
+  const markerId = 'move-half-turn-' + (++moveGlyphCounter);
   const displayedArrow = move.turns === 2
-    ? '<g transform="translate(-5 2) scale(.78 .88)">' + arrow + '</g><g transform="translate(5 2) scale(.78 .88)">' + arrow + '</g>'
+    ? '<defs>' +
+        '<marker id="' + markerId + '-start" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M8 0 L0 4 L8 8 Z" fill="' + ink + '"/></marker>' +
+        '<marker id="' + markerId + '-end" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="' + ink + '"/></marker>' +
+      '</defs>' +
+      '<path d="' + halfTurnPath + '" fill="none" stroke="' + ink + '" stroke-width="' + arrowStrokeWidth +
+      '" stroke-linecap="round" marker-start="url(#' + markerId + '-start)" marker-end="url(#' + markerId + '-end)"/>'
     : arrow;
   const halfTurn = move.turns === 2
     ? '<g><rect x="23" y="0" width="24" height="13" rx="3.5" fill="' + markerFill + '"/><text x="35" y="9.8" text-anchor="middle" font-size="8.2" font-weight="900" fill="#fff">180°</text></g>'
