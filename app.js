@@ -217,39 +217,97 @@ function moveText(move) {
 }
 function moveSymbol(move) { return move.turns === 2 ? '180°' : move.turns === 1 ? '↻' : '↺'; }
 
-function moveGlyphSvg(move) {
-  const view = {
-    U: { top: 'U', front: 'F', right: 'R', target: 'top', x: 34, y: 18 },
-    D: { top: 'D', front: 'F', right: 'R', target: 'top', x: 34, y: 18 },
-    F: { top: 'U', front: 'F', right: 'R', target: 'front', x: 22, y: 39 },
-    B: { top: 'U', front: 'B', right: 'L', target: 'front', x: 22, y: 39 },
-    R: { top: 'U', front: 'R', right: 'B', target: 'front', x: 22, y: 39 },
-    L: { top: 'U', front: 'L', right: 'F', target: 'front', x: 22, y: 39 }
-  }[move.face] || { top: 'U', front: 'F', right: 'R', target: 'front', x: 22, y: 39 };
+function moveGlyphSvg(move, view = { front: 'F', back: 'B', right: 'R', left: 'L', top: 'U', bottom: 'D' }) {
+  // The diagram is camera-relative: front = curved arrow, right/left = columns,
+  // top/bottom = rows. This follows the reference graphic rather than a 3D cube glyph.
+  let mode = 'curve';
+  let stripe = null;
+  let direction = 'cw';
 
-  const faceFill = face => face === move.face ? FACE[face].color : '#e5e9ef';
-  const ink = ['U', 'D', 'L'].includes(move.face) ? '#253247' : '#ffffff';
-  const arrow = move.turns === -1 ? '↺' : '↻';
-  const top = [[34, 5], [57, 17], [34, 29], [11, 17]];
-  const front = [[11, 17], [34, 29], [34, 53], [11, 41]];
-  const right = [[34, 29], [57, 17], [57, 41], [34, 53]];
-  const polygon = (points, fill) =>
-    '<polygon points="' + points.map(p => p.join(',')).join(' ') +
-    '" fill="' + fill + '" stroke="#293548" stroke-width="1.6" stroke-linejoin="round"/>';
-  const badge = move.turns === 2
-    ? '<g><rect x="42" y="1" width="25" height="12" rx="4" fill="#243248"/><text x="54.5" y="9.5" text-anchor="middle" font-size="7" font-weight="800" fill="#fff">180°</text></g>'
+  if (move.face === view.front) {
+    mode = 'curve';
+    direction = move.turns === -1 ? 'ccw' : 'cw';
+  } else if (move.face === view.back) {
+    mode = 'curve';
+    direction = move.turns === -1 ? 'cw' : 'ccw';
+  } else if (move.face === view.right) {
+    mode = 'column';
+    stripe = 2;
+    direction = move.turns === -1 ? 'down' : 'up';
+  } else if (move.face === view.left) {
+    mode = 'column';
+    stripe = 0;
+    direction = move.turns === -1 ? 'up' : 'down';
+  } else if (move.face === view.top) {
+    mode = 'row';
+    stripe = 0;
+    direction = move.turns === -1 ? 'right' : 'left';
+  } else if (move.face === view.bottom) {
+    mode = 'row';
+    stripe = 2;
+    direction = move.turns === -1 ? 'left' : 'right';
+  }
+
+  const x0 = 6, y0 = 6, cell = 12;
+  const cells = [];
+  for (let row = 0; row < 3; row++) {
+    for (let col = 0; col < 3; col++) {
+      const highlighted = (mode === 'column' && col === stripe) || (mode === 'row' && row === stripe);
+      cells.push(
+        '<rect x="' + (x0 + col * cell) + '" y="' + (y0 + row * cell) +
+        '" width="' + cell + '" height="' + cell +
+        '" fill="' + (highlighted ? '#bfc3ca' : '#e3e5e8') +
+        '" stroke="#777d86" stroke-width=".75"/>'
+      );
+    }
+  }
+
+  const ink = '#303d9d';
+  let arrow = '';
+  if (mode === 'curve') {
+    arrow = direction === 'cw'
+      ? '<path d="M13 32 C5 26 6 13 16 8 C24 4 34 8 37 17" fill="none" stroke="' + ink + '" stroke-width="3.3" stroke-linecap="round"/><path d="M30 15 L38 19 L38 10" fill="none" stroke="' + ink + '" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"/>'
+      : '<path d="M35 32 C43 26 42 13 32 8 C24 4 14 8 11 17" fill="none" stroke="' + ink + '" stroke-width="3.3" stroke-linecap="round"/><path d="M18 15 L10 19 L10 10" fill="none" stroke="' + ink + '" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"/>';
+  } else {
+    let x1, y1, x2, y2, head;
+    if (direction === 'up' || direction === 'down') {
+      const x = x0 + stripe * cell + cell / 2;
+      x1 = x; x2 = x;
+      y1 = direction === 'up' ? 39 : 9;
+      y2 = direction === 'up' ? 9 : 39;
+      head = direction === 'up'
+        ? 'M' + (x - 4.5) + ' 15 L' + x + ' 8 L' + (x + 4.5) + ' 15'
+        : 'M' + (x - 4.5) + ' 33 L' + x + ' 40 L' + (x + 4.5) + ' 33';
+    } else {
+      const y = y0 + stripe * cell + cell / 2;
+      y1 = y; y2 = y;
+      x1 = direction === 'left' ? 41 : 7;
+      x2 = direction === 'left' ? 7 : 41;
+      head = direction === 'left'
+        ? 'M15 ' + (y - 4.5) + ' L7 ' + y + ' L15 ' + (y + 4.5)
+        : 'M33 ' + (y - 4.5) + ' L41 ' + y + ' L33 ' + (y + 4.5);
+    }
+    arrow = '<path d="M' + x1 + ' ' + y1 + ' L' + x2 + ' ' + y2 +
+      '" fill="none" stroke="' + ink + '" stroke-width="3.2" stroke-linecap="round"/>' +
+      '<path d="' + head + '" fill="none" stroke="' + ink + '" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>';
+  }
+
+  const halfTurn = move.turns === 2
+    ? '<g><rect x="28" y="1" width="18" height="9" rx="3" fill="#303d9d"/><text x="37" y="7.5" text-anchor="middle" font-size="5.6" font-weight="800" fill="#fff">180°</text></g>'
     : '';
-  return '<svg viewBox="0 0 68 58" role="img" aria-label="' + moveText(move) +
-    '" xmlns="http://www.w3.org/2000/svg">' +
-    polygon(top, faceFill(view.top)) +
-    polygon(front, faceFill(view.front)) +
-    polygon(right, faceFill(view.right)) +
-    '<text x="' + view.x + '" y="' + (view.y + 5) +
-    '" text-anchor="middle" font-size="17" font-weight="800" fill="' + ink +
-    '" stroke="rgba(0,0,0,.12)" stroke-width=".35" paint-order="stroke">' + arrow + '</text>' +
-    badge + '</svg>';
+  return '<svg viewBox="0 0 48 48" role="img" aria-label="' + moveText(move) +
+    '" xmlns="http://www.w3.org/2000/svg">' + cells.join('') + arrow + halfTurn + '</svg>';
 }
 
+function moveViewPosition(face, view) {
+  if (face === view.front) return 'vpředu v pohledu';
+  if (face === view.back) return 'vzadu v pohledu';
+  if (face === view.right) return 'vpravo v pohledu';
+  if (face === view.left) return 'vlevo v pohledu';
+  if (face === view.top) return 'nahoře v pohledu';
+  if (face === view.bottom) return 'dole v pohledu';
+  return FACE[face].position;
+}
 
 
 function cubeArtworkGroup(stageIndex, concept = null, variation = 0, view = 'standard') {
@@ -655,6 +713,31 @@ function makeCubeScene(canvas, { hero = false } = {}) {
     controls.target.set(0, 0, 0);
     controls.update();
   }
+  function getViewFaces() {
+    camera.updateMatrixWorld(true);
+    const cameraQuaternion = camera.getWorldQuaternion(new THREE.Quaternion());
+    const cameraRight = new THREE.Vector3(1, 0, 0).applyQuaternion(cameraQuaternion).normalize();
+    const cameraUp = new THREE.Vector3(0, 1, 0).applyQuaternion(cameraQuaternion).normalize();
+    const towardCamera = camera.position.clone().normalize();
+    const opposite = { U: 'D', D: 'U', F: 'B', B: 'F', R: 'L', L: 'R' };
+    const priority = ['F', 'R', 'U', 'B', 'L', 'D'];
+    const bestFace = (direction, candidates) => candidates.reduce((best, face) => {
+      if (!best) return face;
+      const score = FACE[face].axis.dot(direction);
+      const bestScore = FACE[best].axis.dot(direction);
+      return score > bestScore + 1e-6 ? face : best;
+    }, null);
+    const front = bestFace(towardCamera, priority);
+    const back = opposite[front];
+    const remaining = priority.filter(face => face !== front && face !== back);
+    const right = bestFace(cameraRight, remaining);
+    const left = opposite[right];
+    const vertical = remaining.filter(face => face !== right && face !== left);
+    const top = bestFace(cameraUp, vertical);
+    const bottom = opposite[top];
+    return { front, back, right, left, top, bottom };
+  }
+
   function resize() {
     const w = Math.max(1, canvas.clientWidth);
     const h = Math.max(1, canvas.clientHeight);
@@ -673,11 +756,16 @@ function makeCubeScene(canvas, { hero = false } = {}) {
     renderer.render(scene, camera);
   }
   render();
-  return { reset, cancelAnimation, rotateInstant, animate, setCamera, applyFocus, controls, renderer, scene, camera, cubies };
+  return { reset, cancelAnimation, rotateInstant, animate, setCamera, getViewFaces, applyFocus, controls, renderer, scene, camera, cubies };
 }
 
 const hero3d = makeCubeScene(document.querySelector('#hero-cube'), { hero: true });
 const cube3d = makeCubeScene(document.querySelector('#main-cube'));
+cube3d.controls.addEventListener('change', () => {
+  renderMoveList();
+  const activeMove = currentMoves[animatingMoveIndex >= 0 ? animatingMoveIndex : stepIndex];
+  if (activeMove) moveSymbolEl.innerHTML = moveGlyphSvg(activeMove, cube3d.getViewFaces());
+});
 
 function stopPlayback() {
   running = false;
@@ -719,7 +807,7 @@ function loadVariant() {
   playButton.disabled = infoOnly || currentMoves.length === 0;
   document.querySelector('#next-button').disabled = infoOnly || currentMoves.length === 0;
   document.querySelector('#previous-button').disabled = infoOnly || currentMoves.length === 0;
-  moveListTitle.textContent = infoOnly ? 'Co zkontrolovat' : 'Jednotlivé tahy';
+  moveListTitle.textContent = infoOnly ? 'Co zkontrolovat' : 'Tahy podle pohledu';
   moveCountSmall.textContent = infoOnly ? 'KONTROLA' : `${currentMoves.length} ${currentMoves.length === 1 ? 'TAH' : 'TAHŮ'}`;
   renderMoveList();
   updateMoveDisplay();
@@ -756,6 +844,7 @@ function populateVariantSelect() {
 }
 function renderMoveList() {
   moveList.innerHTML = '';
+  const view = cube3d.getViewFaces();
   currentMoves.forEach((move, i) => {
     const group = currentGroups.find(item => item.start === i);
     if (group) {
@@ -772,9 +861,9 @@ function renderMoveList() {
     if (isPlaying) row.setAttribute('aria-current', 'step');
     row.innerHTML =
       '<span class="move-symbol-number">' + (i + 1) + '</span>' +
-      '<span class="move-symbol-art">' + moveGlyphSvg(move) + '</span>' +
+      '<span class="move-symbol-art">' + moveGlyphSvg(move, view) + '</span>' +
       '<span class="move-symbol-face">' + FACE[move.face].side + '</span>' +
-      '<span class="move-symbol-position">' + FACE[move.face].position + '</span>' +
+      '<span class="move-symbol-position">' + moveViewPosition(move.face, view) + '</span>' +
       '<span class="move-symbol-turn">' +
         (move.turns === 2 ? 'Půl otáčky · 180°' : move.turns === 1 ? '90° · po směru' : '90° · proti směru') +
       '</span>' +
@@ -795,7 +884,7 @@ function updateMoveDisplay() {
   if (active) {
     moveTitle.textContent = moveText(active);
     moveSubtitle.textContent = `Tah ${stepIndex + 1} z ${count}`;
-    moveSymbolEl.textContent = moveSymbol(active);
+    moveSymbolEl.innerHTML = moveGlyphSvg(active, cube3d.getViewFaces());
   } else {
     const infoOnly = STAGES[stageIndex].variants[variantIndex].infoOnly === true;
     moveTitle.textContent = infoOnly ? 'Informativní fáze' : count ? 'Ukázka dokončena' : 'Připraveno';
@@ -814,7 +903,7 @@ async function playOne() {
   const move = currentMoves[stepIndex];
   moveTitle.textContent = moveText(move);
   moveSubtitle.textContent = `Provádí se tah ${stepIndex + 1} z ${currentMoves.length}`;
-  moveSymbolEl.textContent = moveSymbol(move);
+  moveSymbolEl.innerHTML = moveGlyphSvg(move, cube3d.getViewFaces());
   const duration = 560 * Number(document.querySelector('#speed-select').value || 1);
   try {
     const completed = await cube3d.animate(move, duration);
