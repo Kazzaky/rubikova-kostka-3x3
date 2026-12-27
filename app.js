@@ -1317,6 +1317,7 @@ function stopPlayback() {
 }
 function loadVariant() {
   stopPlayback();
+  queuedStepDirections.length = 0;
   moveGeneration++;
   cube3d.cancelAnimation();
   activeAnimation = false;
@@ -1483,7 +1484,7 @@ async function drainStepQueue() {
       if (activeStepPromise) await activeStepPromise;
       if (!queuedStepDirections.length) break;
       const direction = queuedStepDirections.shift();
-      if (direction > 0 && stepIndex >= currentMoves.length) await jumpTo(0, false);
+      if (direction > 0 && stepIndex >= currentMoves.length) await jumpTo(0, true);
       if (direction < 0 && stepIndex <= 0) continue;
       const task = playOne(direction);
       activeStepPromise = task;
