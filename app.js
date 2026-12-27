@@ -1034,7 +1034,6 @@ function makeCubeScene(canvas, { hero = false } = {}) {
       // Slightly more depth than width makes blue/F unambiguously the front face.
       standard: new THREE.Vector3(5.4, 6, 7.2),
       below: new THREE.Vector3(5.4, -6, 7.2),
-      reset: new THREE.Vector3(5.4, 6, 7.2)
     };
     const target = positions[preset] || positions.standard;
     camera.position.copy(target);
