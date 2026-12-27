@@ -378,11 +378,12 @@ function cloneDiagramCube(cubies) {
   }));
 }
 
-function diagramStickerColor(cubies, position, normal) {
+function diagramStickerColor(cubies, position, normal, highlightedIds) {
   const gridPosition = position.map(n => Math.abs(n) > 0.999 ? Math.round(n) : Math.round(n * 1.5));
   const cubie = cubies.find(item => item.pos.every((n, i) => n === gridPosition[i]));
-  const sticker = cubie?.stickers.find(item => item.normal.every((n, i) => n === normal[i]));
-  return sticker ? FACE[sticker.face].color : '#202a36';
+  if (!cubie || !highlightedIds.has(cubie.id)) return '#dfe3e8';
+  const sticker = cubie.stickers.find(item => item.normal.every((n, i) => n === normal[i]));
+  return sticker ? FACE[sticker.face].color : '#dfe3e8';
 }
 
 function diagramPoint(position, cx, topY, scale) {
@@ -398,37 +399,6 @@ function diagramPolygon(points, fill) {
     '" fill="' + fill + '" stroke="#202a36" stroke-width="1.15" stroke-linejoin="round"/>';
 }
 
-function diagramArrow(from, to, color = '#eb4d78') {
-  const [sx, sy] = from, [ex, ey] = to;
-  const dx = ex - sx, dy = ey - sy;
-  const length = Math.hypot(dx, dy);
-  if (length < 0.5) {
-    const r = 5.3;
-    const d = 'M' + (sx - r) + ' ' + sy + ' A' + r + ' ' + r +
-      ' 0 1 1 ' + (sx + r - 1) + ' ' + (sy - 1);
-    return '<path d="' + d + '" fill="none" stroke="#fff" stroke-width="4.3" stroke-linecap="round"/>' +
-      '<path d="' + d + '" fill="none" stroke="' + color + '" stroke-width="2.7" stroke-linecap="round"/>' +
-      '<path d="M' + (sx + r - 5) + ' ' + (sy - 5) + ' L' + (sx + r + 1) + ' ' + (sy - 1) +
-      ' L' + (sx + r - 6) + ' ' + (sy + 1) + '" fill="none" stroke="' + color +
-      '" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>';
-  }
-  const mx = (sx + ex) / 2;
-  const my = (sy + ey) / 2 - Math.min(9, length * 0.22);
-  const angle = Math.atan2(ey - my, ex - mx);
-  const head = 5.3;
-  const hx1 = ex - head * Math.cos(angle - 0.48);
-  const hy1 = ey - head * Math.sin(angle - 0.48);
-  const hx2 = ex - head * Math.cos(angle + 0.48);
-  const hy2 = ey - head * Math.sin(angle + 0.48);
-  const d = 'M' + sx.toFixed(2) + ' ' + sy.toFixed(2) +
-    ' Q' + mx.toFixed(2) + ' ' + my.toFixed(2) + ' ' + ex.toFixed(2) + ' ' + ey.toFixed(2);
-  return '<path d="' + d + '" fill="none" stroke="#fff" stroke-width="4.7" stroke-linecap="round"/>' +
-    '<path d="' + d + '" fill="none" stroke="' + color + '" stroke-width="2.8" stroke-linecap="round"/>' +
-    '<path d="M' + hx1.toFixed(2) + ' ' + hy1.toFixed(2) + ' L' + ex.toFixed(2) + ' ' + ey.toFixed(2) +
-    ' L' + hx2.toFixed(2) + ' ' + hy2.toFixed(2) + '" fill="none" stroke="' + color +
-    '" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>';
-}
-
 function diagramPieceMatchesFocus(cubie, focus) {
   const faces = cubie.stickers.map(sticker => sticker.face);
   const edge = cubie.stickers.length === 2;
@@ -442,9 +412,9 @@ function diagramPieceMatchesFocus(cubie, focus) {
   return edge || corner;
 }
 
-function diagramArrows(before, after, focus, cx, topY, scale) {
+function diagramChangedPieces(before, after, focus) {
   const afterById = new Map(after.map(cubie => [cubie.id, cubie]));
-  const changed = before.filter(cubie => {
+  return before.filter(cubie => {
     const next = afterById.get(cubie.id);
     if (!next || !diagramPieceMatchesFocus(cubie, focus)) return false;
     const positionChanged = cubie.pos.some((n, i) => n !== next.pos[i]);
@@ -454,19 +424,35 @@ function diagramArrows(before, after, focus, cx, topY, scale) {
     });
     const visible = cubie.pos.some(n => n === 1) || next.pos.some(n => n === 1);
     return visible && (positionChanged || orientationChanged);
-  }).slice(0, 5);
-
-  return changed.map(cubie => {
-    const next = afterById.get(cubie.id);
-    const samePosition = cubie.pos.every((n, i) => n === next.pos[i]);
-    return diagramArrow(
-      diagramPoint(cubie.pos, cx, topY, scale),
-      diagramPoint(samePosition ? cubie.pos : next.pos, cx, topY, scale)
-    );
-  }).join('');
+  });
 }
 
-function drawAlgorithmCube(cx, state, arrows = '') {
+// A curved loop around each affected piece communicates a turn, not a straight translation.
+function diagramTurnArc(position, cx, topY, scale, index = 0, color = '#eb4d78') {
+  const point = diagramPoint(position, cx, topY, scale);
+  const x = point[0] + (index % 2 ? 1.3 : -1.3);
+  const y = point[1] + (index % 3 - 1) * 1.1;
+  const sx = x - 5.8, sy = y + 3.8;
+  const c1x = x - 11.5, c1y = y - 7.2;
+  const c2x = x + 10.2, c2y = y - 10.5;
+  const ex = x + 5.2, ey = y - 1.4;
+  const angle = Math.atan2(ey - c2y, ex - c2x);
+  const head = 4.7;
+  const hx1 = ex - head * Math.cos(angle - 0.52);
+  const hy1 = ey - head * Math.sin(angle - 0.52);
+  const hx2 = ex - head * Math.cos(angle + 0.52);
+  const hy2 = ey - head * Math.sin(angle + 0.52);
+  const d = 'M' + sx.toFixed(2) + ' ' + sy.toFixed(2) +
+    ' C' + c1x.toFixed(2) + ' ' + c1y.toFixed(2) + ' ' +
+    c2x.toFixed(2) + ' ' + c2y.toFixed(2) + ' ' + ex.toFixed(2) + ' ' + ey.toFixed(2);
+  return '<path d="' + d + '" fill="none" stroke="#fff" stroke-width="4.6" stroke-linecap="round"/>' +
+    '<path d="' + d + '" fill="none" stroke="' + color + '" stroke-width="2.8" stroke-linecap="round"/>' +
+    '<path d="M' + hx1.toFixed(2) + ' ' + hy1.toFixed(2) + ' L' + ex.toFixed(2) + ' ' + ey.toFixed(2) +
+    ' L' + hx2.toFixed(2) + ' ' + hy2.toFixed(2) + '" fill="none" stroke="' + color +
+    '" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>';
+}
+
+function drawAlgorithmCube(cx, state, highlightedIds, arrows = '') {
   const topY = 20, scale = 20;
   const pTop = (x, z) => diagramPoint([x, 1, z], cx, topY, scale);
   const pFront = (x, y) => diagramPoint([x, y, 1], cx, topY, scale);
@@ -477,7 +463,7 @@ function drawAlgorithmCube(cx, state, arrows = '') {
     const z0 = -1 + row * 2 / 3, z1 = -1 + (row + 1) * 2 / 3;
     for (let col = 0; col < 3; col++) {
       const x0 = -1 + col * 2 / 3, x1 = -1 + (col + 1) * 2 / 3;
-      const color = diagramStickerColor(state, [(x0 + x1) / 2, 1, (z0 + z1) / 2], [0, 1, 0]);
+      const color = diagramStickerColor(state, [(x0 + x1) / 2, 1, (z0 + z1) / 2], [0, 1, 0], highlightedIds);
       faces.push(diagramPolygon([pTop(x0, z0), pTop(x1, z0), pTop(x1, z1), pTop(x0, z1)], color));
     }
   }
@@ -486,7 +472,7 @@ function drawAlgorithmCube(cx, state, arrows = '') {
     const y0 = 1 - row * 2 / 3, y1 = 1 - (row + 1) * 2 / 3;
     for (let col = 0; col < 3; col++) {
       const x0 = -1 + col * 2 / 3, x1 = -1 + (col + 1) * 2 / 3;
-      const color = diagramStickerColor(state, [(x0 + x1) / 2, (y0 + y1) / 2, 1], [0, 0, 1]);
+      const color = diagramStickerColor(state, [(x0 + x1) / 2, (y0 + y1) / 2, 1], [0, 0, 1], highlightedIds);
       faces.push(diagramPolygon([pFront(x0, y0), pFront(x1, y0), pFront(x1, y1), pFront(x0, y1)], color));
     }
   }
@@ -495,7 +481,7 @@ function drawAlgorithmCube(cx, state, arrows = '') {
     const y0 = 1 - row * 2 / 3, y1 = 1 - (row + 1) * 2 / 3;
     for (let col = 0; col < 3; col++) {
       const z0 = 1 - col * 2 / 3, z1 = 1 - (col + 1) * 2 / 3;
-      const color = diagramStickerColor(state, [1, (y0 + y1) / 2, (z0 + z1) / 2], [1, 0, 0]);
+      const color = diagramStickerColor(state, [1, (y0 + y1) / 2, (z0 + z1) / 2], [1, 0, 0], highlightedIds);
       faces.push(diagramPolygon([pRight(z0, y0), pRight(z1, y0), pRight(z1, y1), pRight(z0, y1)], color));
     }
   }
@@ -507,10 +493,14 @@ function algorithmDiagramSvg(variant) {
   const before = diagramCubeAfter(variant.setup || []);
   const after = cloneDiagramCube(before);
   (variant.moves || []).forEach(move => applyDiagramMove(after, move));
+  const changedPieces = diagramChangedPieces(before, after, variant.focus || 'full');
+  const highlightedIds = new Set(changedPieces.map(cubie => cubie.id));
   const scale = 20, topY = 20;
-  const arrowMarkup = diagramArrows(before, after, variant.focus || 'full', 65, topY, scale);
-  const beforeCube = drawAlgorithmCube(65, before, arrowMarkup);
-  const afterCube = drawAlgorithmCube(195, after);
+  const turnArcs = changedPieces.map((cubie, index) =>
+    diagramTurnArc(cubie.pos, 65, topY, scale, index)
+  ).join('');
+  const beforeCube = drawAlgorithmCube(65, before, highlightedIds, turnArcs);
+  const afterCube = drawAlgorithmCube(195, after, highlightedIds);
   const title = String(variant.title || 'algoritmu').replace(/&/g, '&amp;').replace(/"/g, '&quot;');
   return '<svg class="algorithm-diagram" viewBox="0 0 260 112" role="img" aria-label="Výchozí stav a cílový stav algoritmu ' +
     title + '" xmlns="http://www.w3.org/2000/svg">' +
@@ -739,7 +729,7 @@ function makeCubeScene(canvas, { hero = false } = {}) {
   const scene = new THREE.Scene();
   scene.background = null;
   const camera = new THREE.PerspectiveCamera(33, 1, 0.1, 100);
-  camera.position.set(6, 6, 6);
+  camera.position.set(5.4, 6, 7.2);
   camera.lookAt(0, 0, 0);
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -920,12 +910,13 @@ function makeCubeScene(canvas, { hero = false } = {}) {
   }
   function setCamera(preset) {
     const positions = {
-      standard: new THREE.Vector3(6, 6, 6),
-      left: new THREE.Vector3(-6, 6, 6),
-      below: new THREE.Vector3(6, -6, 6),
-      'back-right': new THREE.Vector3(6, 6, -6),
-      'back-left': new THREE.Vector3(-6, 6, -6),
-      reset: new THREE.Vector3(6, 6, 6)
+      // Slightly more depth than width makes blue/F unambiguously the front face.
+      standard: new THREE.Vector3(5.4, 6, 7.2),
+      left: new THREE.Vector3(-7.2, 6, 5.8),
+      below: new THREE.Vector3(5.4, -6, 7.2),
+      'back-right': new THREE.Vector3(7.2, 6, -5.8),
+      'back-left': new THREE.Vector3(-7.2, 6, -5.8),
+      reset: new THREE.Vector3(5.4, 6, 7.2)
     };
     const target = positions[preset] || positions.standard;
     camera.position.copy(target);
@@ -981,11 +972,26 @@ function makeCubeScene(canvas, { hero = false } = {}) {
 
 const hero3d = makeCubeScene(document.querySelector('#hero-cube'), { hero: true });
 const cube3d = makeCubeScene(document.querySelector('#main-cube'));
-cube3d.controls.addEventListener('change', () => {
+const syncMoveViewToggle = document.querySelector('#sync-move-view');
+const FIXED_SYMBOL_VIEW = { front: 'F', back: 'B', right: 'R', left: 'L', top: 'U', bottom: 'D' };
+
+function getMoveSymbolView() {
+  return syncMoveViewToggle.checked ? cube3d.getViewFaces() : FIXED_SYMBOL_VIEW;
+}
+
+function refreshMoveSymbols() {
   renderMoveList();
-  const activeMove = currentMoves[animatingMoveIndex >= 0 ? animatingMoveIndex : stepIndex];
-  if (activeMove) moveSymbolEl.innerHTML = moveGlyphSvg(activeMove, cube3d.getViewFaces());
+  const activeIndex = animatingMoveIndex >= 0 ? animatingMoveIndex : stepIndex;
+  const activeMove = currentMoves[activeIndex];
+  if (activeMove) moveSymbolEl.innerHTML = moveGlyphSvg(activeMove, getMoveSymbolView());
+}
+
+cube3d.controls.addEventListener('change', () => {
+  if (!syncMoveViewToggle.checked) return;
+  refreshMoveSymbols();
 });
+
+syncMoveViewToggle.addEventListener('change', refreshMoveSymbols);
 
 function stopPlayback() {
   running = false;
@@ -1065,7 +1071,7 @@ function populateVariantSelect() {
 }
 function renderMoveList() {
   moveList.innerHTML = '';
-  const view = cube3d.getViewFaces();
+  const view = getMoveSymbolView();
   currentMoves.forEach((move, i) => {
     const group = currentGroups.find(item => item.start === i);
     if (group) {
@@ -1105,7 +1111,7 @@ function updateMoveDisplay() {
   if (active) {
     moveTitle.textContent = moveText(active);
     moveSubtitle.textContent = `Tah ${stepIndex + 1} z ${count}`;
-    moveSymbolEl.innerHTML = moveGlyphSvg(active, cube3d.getViewFaces());
+    moveSymbolEl.innerHTML = moveGlyphSvg(active, getMoveSymbolView());
   } else {
     const infoOnly = STAGES[stageIndex].variants[variantIndex].infoOnly === true;
     moveTitle.textContent = infoOnly ? 'Informativní fáze' : count ? 'Ukázka dokončena' : 'Připraveno';
@@ -1124,7 +1130,7 @@ async function playOne() {
   const move = currentMoves[stepIndex];
   moveTitle.textContent = moveText(move);
   moveSubtitle.textContent = `Provádí se tah ${stepIndex + 1} z ${currentMoves.length}`;
-  moveSymbolEl.innerHTML = moveGlyphSvg(move, cube3d.getViewFaces());
+  moveSymbolEl.innerHTML = moveGlyphSvg(move, getMoveSymbolView());
   const duration = 560 * Number(document.querySelector('#speed-select').value || 1);
   try {
     const completed = await cube3d.animate(move, duration);
