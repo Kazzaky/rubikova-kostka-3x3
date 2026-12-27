@@ -317,7 +317,468 @@ const STAGES = [
   }
 ];
 
-const moveFaceName = (face) => FACE[face].side;
+
+const TRANSLATION_VARIANT = (title, description, orientation, tip, algorithm, moveGroups) => {
+  const item = { title, description, orientation, tip };
+  if (algorithm) item.algorithm = algorithm;
+  if (moveGroups) item.moveGroups = moveGroups;
+  return item;
+};
+
+const BASE_UI = {
+  pause: 'Pozastavit',
+  playing: 'PŘEHRÁVÁNÍ',
+  animationError: 'Animaci se nepodařilo dokončit. Zkus tah resetovat.',
+  information: 'INFORMACE',
+  done: 'DOKONČENO',
+  inProgress: 'ROZEHRÁNO',
+  ready: 'PŘIPRAVENO',
+  noAlgorithm: 'Bez algoritmu',
+  infoPhase: 'Informativní fáze',
+  demoDone: 'Ukázka dokončena',
+  prepared: 'Připraveno',
+  chooseAndPlay: 'Vyber tah a spusť animaci.',
+  checkingOnly: 'V této fázi se kontroluje stav kostky, neprovádí se algoritmus.',
+  playAgain: 'Můžeš si přehrát postup znovu.',
+  stepLabel: 'Tah',
+  moveLabel: 'TAH',
+  movesLabel: 'TAHŮ',
+  halfTurn: 'Půl otáčky · 180°',
+  clockwise: '90° · po směru',
+  counterClockwise: '90° · proti směru',
+  frontInView: 'vpředu v pohledu',
+  backInView: 'vzadu v pohledu',
+  rightInView: 'vpravo v pohledu',
+  leftInView: 'vlevo v pohledu',
+  topInView: 'nahoře v pohledu',
+  bottomInView: 'dole v pohledu',
+  rear: 'ZADNÍ',
+  resetToast: 'Animace se nepodařila dokončit. Zkus tah resetovat.',
+  selectMove: 'Vyber tah a spusť animaci.',
+  phaseWord: 'Fáze',
+  phaseOf: 'z',
+  phaseNumber: 'FÁZE',
+  moveRunning: 'Provádí se tah',
+  moveReturning: 'Vrací se tah'
+};
+
+const APP_I18N = {
+  en: {
+    ui: {
+      navStages: 'Solving stages', navGuide: '3D guide', navBasics: 'Basics', topLink: 'Explore stages',
+      eyebrow: 'INTERACTIVE BEGINNER GUIDE', heroTitle: 'Solve your first<br><em>Rubik’s Cube.</em>',
+      heroLead: 'Nine clear stages. Play every move in an animated 3D model and inspect the cube from every side.',
+      heroAction: 'Start solving', heroNote: 'No move notation. Just colours, arrows and movement.',
+      orientationAria: 'Fixed cube orientation', yellowTop: 'Yellow on top', blueFront: 'Blue in front', redRight: 'Red on the right',
+      heroCaption: '3D MODEL · DRAG TO ROTATE', introKicker: 'HOW IT WORKS', introHeading: 'Learn by moving, not memorising.',
+      introText: 'Choose a stage, select a situation and play the moves slowly. The cube keeps the same orientation: yellow on top, white on the bottom, blue in front and red on the right. You can freely rotate the camera around the cube.',
+      phaseKicker: 'YOUR PROGRESS', phaseHeading: 'Solving stages', progressTemplate: 'Stage {n} of 9',
+      variantLabel: 'SAMPLE SITUATION', viewerLabel: 'LIVE 3D MODEL', cameraLabel: 'Camera view',
+      cameraStandard: 'Default', cameraBelow: 'From below', cameraStandardTitle: 'View from above, front and right',
+      cameraBelowTitle: 'Camera underneath – white face', viewportHint: 'DRAG TO CHANGE VIEW',
+      cubeTop: 'TOP · YELLOW', cubeBottom: 'BOTTOM · WHITE', cubeFront: 'FRONT · BLUE', cubeRight: 'RIGHT · RED',
+      currentMove: 'CURRENT MOVE', readySubtitle: 'Choose a move and play the animation.',
+      resetTitle: 'Reset sample position', previousTitle: 'Previous move', nextTitle: 'Next move',
+      play: 'Play sequence', speed: 'SPEED', slow: 'Slow', normal: 'Normal', fast: 'Fast',
+      doingNow: 'WHAT YOU ARE DOING', orientation: 'CUBE ORIENTATION', algorithmOverview: 'ALGORITHM OVERVIEW',
+      beforeGoal: 'START / GOAL', moveList: 'Moves in symbols', syncSymbols: 'Symbols follow the 3D view',
+      syncOff: 'off by default', lessonTip: 'TIP', basicsKicker: 'BASICS', basicsHeading: 'Get to know the cube pieces',
+      basicsIntro: 'Centres define the face colours. Edges and corners move.',
+      centerTitle: 'Centre', centerDescription: 'One coloured sticker. It defines the colour of the whole face and stays in place while solving.',
+      edgeTitle: 'Edge', edgeDescription: 'Two coloured stickers. It connects two faces of the cube.',
+      cornerTitle: 'Corner', cornerDescription: 'Three coloured stickers. Three faces of the cube meet at a corner.',
+      footerText: 'Interactive guide to solving a 3×3 Rubik’s Cube.', backTop: 'Back to top',
+      language: 'Page language',
+      ...BASE_UI
+    },
+    faces: {
+      U: { side: 'yellow face', position: 'on top' }, D: { side: 'white face', position: 'on the bottom' },
+      F: { side: 'blue face', position: 'in front' }, B: { side: 'green face', position: 'at the back' },
+      R: { side: 'red face', position: 'on the right' }, L: { side: 'orange face', position: 'on the left' }
+    },
+    stages: [
+      {
+        title: 'White daisy',
+        intro: 'Place four white edges around the yellow centre. Ignore the second colour of each edge for now. If the spot where you want to move a white sticker is already occupied by another white edge, turn the yellow top face first to free a spot.',
+        variants: [
+          TRANSLATION_VARIANT('White sticker on the bottom', 'Find a white edge on the bottom face. Turn its neighbouring side face by 180° to move the white sticker to the top, beside the yellow centre.', 'Yellow on top · white on the bottom · blue in front · red on the right.', 'A half-turn moves the white sticker from the bottom face to the top.'),
+          TRANSLATION_VARIANT('White sticker on a side', 'The sample edge has its white sticker facing the front. Turn the red right face so the white sticker moves to the top.', 'Yellow on top · white on the bottom · blue in front · red on the right.', 'Do not rotate the cube itself. Follow the white sticker on the edge between the blue and red faces.')
+        ]
+      },
+      {
+        title: 'White cross',
+        intro: 'After making the white daisy, align each edge one at a time: turn the yellow top face until the side colour of the selected edge matches the centre of the same colour. Then turn the matching side face by 180° to move the edge down. Repeat for all four edges.',
+        variants: [
+          TRANSLATION_VARIANT('Full sequence · four edges', 'The starting position has all four white edges around the yellow centre. In normal solving, align one edge at a time: turn the yellow top face until the edge’s side colour is above the centre of the same colour. Then turn that side face by 180° to move the edge down. Repeat with the remaining edges. The animation shows one example pass.', 'Yellow on top · four white edges around the yellow centre, with their side colours deliberately misaligned.', 'Align each white edge separately: turn the yellow top face until its second colour matches the side centre, then turn that side face by 180°. Repeat for all four edges.', 'Align each white edge individually. Turn the yellow top face until its second colour lines up with the side centre, then rotate that side face by 180°. Repeat for all four edges.', [
+            '1 / 5 · align the edges with the yellow face',
+            '2 / 5 · blue-white edge',
+            '3 / 5 · red-white edge',
+            '4 / 5 · green-white edge',
+            '5 / 5 · orange-white edge'
+          ])
+        ]
+      },
+      {
+        title: 'White corners',
+        intro: 'Find a white corner and first turn the yellow top face so the target corner is directly opposite its matching bottom slot (above it). Then choose the algorithm according to the direction of the white sticker. Repeat for all four corners.',
+        variants: [
+          TRANSLATION_VARIANT('White sticker on the right', 'Turn the yellow top face so the target corner is directly opposite its bottom slot (above it), in the working position at the upper-front-right. The white sticker faces right. Perform the four-move insertion sequence; repeat it if needed.', 'Yellow on top · white on the bottom · blue in front · red on the right.', 'Repeating the sequence rotates the corner into place, between its three matching centres.'),
+          TRANSLATION_VARIANT('White sticker on the left', 'Turn the yellow top face so the target corner is directly opposite its bottom slot (above it), in the upper-front-left working position. The white sticker faces left. Use the mirrored four-move sequence from the left side.', 'Yellow on top · the target corner’s white sticker faces left · corner at the upper-front-left.', 'When complete, the white sticker faces down and the corner sits between its three matching centres.'),
+          TRANSLATION_VARIANT('White sticker on top (3× right-side sequence)', 'Turn the yellow top face so the target corner is directly opposite its bottom slot (above it), in the upper-front-right working position. The white sticker faces up. Perform the same four-move sequence as for the white sticker on the right three times in a row.', 'Yellow on top · the target corner’s white sticker faces up · corner at the upper-front-right.', 'Repeat the full four-move sequence three times without interruption. The white sticker will face down at the end.'),
+          TRANSLATION_VARIANT('Supplementary · white sticker on top (direct)', 'Turn the yellow top face so the target corner is directly opposite its bottom slot (above it). The white sticker faces up. This direct sequence brings the corner out of the top layer and inserts it into the correct bottom corner.', 'Yellow on top · white on the bottom · blue in front · red on the right.', 'Use this option when the target corner’s white sticker points straight up.')
+        ]
+      },
+      {
+        title: 'Second-layer edges',
+        intro: 'Choose a top-layer edge without a yellow sticker and align its front colour with the centre of the same colour. For the initial top-layer adjustment, turn the yellow face in the direction opposite to the edge’s second colour. Then choose the right or left insertion according to that second colour.',
+        variants: [
+          TRANSLATION_VARIANT('Insert to the right', 'The edge’s second colour belongs with the red centre. Align the edge above the blue centre, then insert it to the right.', 'Yellow on top · white on the bottom · blue in front · red on the right.', 'When first setting up the top layer, turn the yellow face in the direction opposite to the edge’s second colour. Then perform the right insertion.', 'Leave edges with a yellow sticker in the top layer; they belong to the last layer.'),
+          TRANSLATION_VARIANT('Insert to the left', 'The edge’s second colour belongs with the orange centre. Align the edge above the blue centre, then insert it to the left.', 'Yellow on top · white on the bottom · blue in front · orange on the left.', 'When first setting up the top layer, turn the yellow face in the direction opposite to the edge’s second colour. Then perform the left insertion.', 'Leave edges with a yellow sticker in the top layer; they belong to the last layer.')
+        ]
+      },
+      {
+        title: 'Yellow cross',
+        intro: 'Start with the simplest pattern: turn the dot into an L, the L into a line, and the line into the yellow cross. These three variants are the basic steps and follow one another.',
+        variants: [
+          TRANSLATION_VARIANT('Basic · Line → cross', 'Hold the two yellow edges opposite each other in a horizontal line from left to right on the yellow face. Perform the basic six-move sequence to make the yellow cross.', 'Yellow on top · horizontal yellow line from left to right · blue in front.', 'This is the basic algorithm for the stage. Learn it; you will also use it in the two basic L-shape and dot variants.'),
+          TRANSLATION_VARIANT('Basic · L shape → line', 'Hold the yellow edges in the L shape shown in the illustration. Use the basic line algorithm. The result will be a line, not yet the full cross.', 'Yellow on top · two yellow edges in an L at the back and left · blue in front.', 'Once the line appears, repeat the basic Line → cross algorithm without changing the setup.'),
+          TRANSLATION_VARIANT('Basic · Dot → L shape', 'Start with a dot. Perform the basic line algorithm and then turn the yellow top face by 180°. This places the new L shape in the correct position for the next repetition.', 'Yellow on top · no yellow edge sticker currently faces the top · blue in front.', 'The L shape is now in the correct starting position. Use L → line, then repeat the same algorithm once more to make the cross.'),
+          TRANSLATION_VARIANT('Supplementary · L shape (direct method)', 'A direct option when the yellow face already has an L in the correct position. This supplementary algorithm creates the full cross in one sequence.', 'Yellow on top · yellow edges in an L at the back and left · blue in front.', 'This is an alternative direct sequence. The basic method is to learn the line algorithm and repeat it.'),
+          TRANSLATION_VARIANT('Supplementary · Dot (direct method)', 'A longer direct sequence from a dot to the full yellow cross. It is included as an alternative; the beginner method is to make an L first and then repeat the basic algorithm.', 'Yellow on top · no yellow edge sticker faces the top · blue in front.', 'Keep this direct sequence as an alternative. For the main method, use the first three basic steps that build on the same learned algorithm.')
+        ]
+      },
+      {
+        title: 'Align yellow edges with centres',
+        intro: 'Find two top edges whose side colours do not match their centres. Hold the cube so these two edges are at the front and left. Then perform the basic sequence.',
+        variants: [
+          TRANSLATION_VARIANT('Basic sequence · front and left edges', 'Find two misaligned edges on the top layer. Rotate the whole cube in your hands so one is at the front and the other on the left. In the example, the blue centre is at the front and the orange centre is on the left. Then play this sequence.', 'Yellow on top · misaligned edges at the front and left. Rotate the cube in your hands into this position.', 'Repeat this same algorithm until all four top edges match their side centres. Only the way you hold the cube changes, not the algorithm.', 'This basic algorithm works in all cases. Rotate the whole cube in your hands so the two edges that need to swap are at the front and left, then perform the sequence. Check the top edges again; reposition the cube and repeat the algorithm as needed.'),
+          TRANSLATION_VARIANT('Supplementary · cycle three edges', 'An advanced three-edge cycle. Keep one correctly aligned top edge at the back; the remaining three edges move in a cycle.', 'Yellow on top · keep one correctly aligned top edge at the back.', 'Afterwards, check all four side colours of the top edges against the centres.', 'Supplementary three-edge cycle from the learning reference.'),
+          TRANSLATION_VARIANT('Supplementary · swap two opposite edges', 'This advanced sequence swaps two opposite top edges and also swaps two top corners. It is not an edge-only swap.', 'Yellow on top · blue in front · swapped edges on the left and right.', 'Check the corners afterwards too, because their swap is part of this algorithm.', 'Supplementary T-permutation. It swaps two edges together with two corners.')
+        ]
+      },
+      {
+        title: 'Correct corner positions',
+        intro: 'Check whether each yellow corner sits between the three centres that match its colours. The yellow sticker does not need to face up yet.',
+        variants: [
+          TRANSLATION_VARIANT('How to recognise a correctly placed corner', 'Compare the three colours of each yellow corner with the three adjacent centres. A corner is correctly placed even if its yellow sticker faces sideways.', 'Yellow on top · the camera angle may change, but the cube keeps the same physical orientation.', 'The correct position is determined by the corner’s three colours and the adjacent centres. Yellow-sticker orientation is fixed in stage 9.', 'This is a checking stage, not an algorithm. If no corner is correct, use the cycle in stage 8. If all four are correct, continue to stage 9.')
+        ]
+      },
+      {
+        title: 'Permute yellow corners',
+        intro: 'If one corner is correctly placed, leave it in place and use the cycle on the other three corners. If no corner is correct, perform the algorithm anyway and check again. Sometimes the cycle needs to be repeated.',
+        variants: [
+          TRANSLATION_VARIANT('Cycle three corners', 'If one corner is correctly placed, hold it at the upper-front-right and perform the cycle. If no corner is correct, run the same algorithm from any position, then check whether one corner is now in the correct place. Repeat the algorithm if needed.', 'Yellow on top · white on the bottom · blue in front · red on the right.', 'When finished, all four corners are in their correct positions. Their orientation is fixed in the final stage.', 'One cycle moves three corners and leaves one in place. If no corner is correct, perform the cycle and check the result; depending on the new position of the correctly placed corner, you may need to repeat it.')
+        ]
+      },
+      {
+        title: 'Orient yellow corners',
+        intro: 'Every corner is in its correct position. Turn each one so its yellow sticker faces up. Do not rotate the whole cube.',
+        variants: [
+          TRANSLATION_VARIANT('Yellow sticker on the right', 'Bring the incorrectly oriented corner to the upper-front-right position. Perform the same four-move sequence twice in a row. Each repetition is separated in the move list.', 'Yellow on top · white on the bottom · blue in front · red on the right.', 'Always complete all four moves of each repetition. The corner temporarily moves down.'),
+          TRANSLATION_VARIANT('Yellow sticker in front', 'Perform the same four-move sequence four times in a row until the yellow sticker faces up. Each repetition is separated in the move list.', 'Yellow on top · white on the bottom · blue in front · red on the right.', 'Never skip the last move of the four-move cycle. It restores the surrounding pieces for the next step.'),
+          TRANSLATION_VARIANT('Two incorrectly oriented corners', 'The starting position has two yellow corners in their correct positions, but their yellow stickers face sideways. First correct the first corner with the four-move cycle. Then turn the yellow top layer to bring the second incorrectly oriented corner to the working position, and repeat the same cycle.', 'Yellow on top · two corners are incorrectly oriented · all other pieces are solved.', 'Complete every four-move cycle. Turn the yellow top layer only between the two corner corrections, then restore its alignment at the end.', 'Perform the four-move cycle twice on the first incorrectly oriented corner. Turn the yellow top layer to bring the second incorrect corner to the working position, then perform the cycle four times. Finally, realign the top layer.', [
+            'First corner · repetition 1 / 2',
+            'First corner · repetition 2 / 2',
+            'Turn the yellow top layer towards the second corner',
+            'Second corner · repetition 1 / 4',
+            'Second corner · repetition 2 / 4',
+            'Second corner · repetition 3 / 4',
+            'Second corner · repetition 4 / 4',
+            'Realign the yellow top layer'
+          ]),
+          TRANSLATION_VARIANT('Yellow sticker on top', 'This corner is finished. Do not rotate it again. Turn only the yellow top layer until the next corner with a side-facing yellow sticker reaches the upper-front-right position.', 'Yellow on top · white on the bottom · blue in front · red on the right. Do not rotate the cube.', 'There is no separate algorithm in this variant. It only moves the next incorrectly oriented corner to the same working position.', 'Yellow on top means this corner is finished. Turn only the top layer and use the Yellow sticker on the right or Yellow sticker in front variant on the next corner.')
+        ]
+      }
+    ]
+  },
+  ru: {
+    ui: {
+      navStages: 'Этапы сборки', navGuide: '3D-инструкция', navBasics: 'Основы', topLink: 'Посмотреть этапы',
+      eyebrow: 'ИНТЕРАКТИВНАЯ ИНСТРУКЦИЯ ДЛЯ НАЧИНАЮЩИХ', heroTitle: 'Собери свой первый<br><em>кубик Рубика.</em>',
+      heroLead: 'Девять понятных этапов. Каждый ход можно посмотреть в анимированной 3D-модели и осмотреть куб со всех сторон.',
+      heroAction: 'Начать сборку', heroNote: 'Без буквенной нотации. Только цвета, стрелки и движения.',
+      orientationAria: 'Постоянная ориентация куба', yellowTop: 'Жёлтый сверху', blueFront: 'Синий спереди', redRight: 'Красный справа',
+      heroCaption: '3D-МОДЕЛЬ · ПОВОРАЧИВАЙ МЫШЬЮ', introKicker: 'КАК ЭТО РАБОТАЕТ', introHeading: 'Учись движением, а не зубрёжкой.',
+      introText: 'Выбери этап и ситуацию, затем медленно воспроизводи ходы. Ориентация куба остаётся неизменной: жёлтый сверху, белый снизу, синий спереди, красный справа. Камеру можно свободно вращать вокруг куба.',
+      phaseKicker: 'ТВОЙ ПРОГРЕСС', phaseHeading: 'Этапы сборки', progressTemplate: 'Этап {n} из 9',
+      variantLabel: 'ПРИМЕР СИТУАЦИИ', viewerLabel: 'ЖИВАЯ 3D-МОДЕЛЬ', cameraLabel: 'Ракурс камеры',
+      cameraStandard: 'Основной', cameraBelow: 'Снизу', cameraStandardTitle: 'Вид сверху, спереди и справа',
+      cameraBelowTitle: 'Камера снизу — белая сторона', viewportHint: 'ПОТЯНИ, ЧТОБЫ ИЗМЕНИТЬ РАКУРС',
+      cubeTop: 'ВЕРХ · ЖЁЛТЫЙ', cubeBottom: 'НИЗ · БЕЛЫЙ', cubeFront: 'ПЕРЕД · СИНИЙ', cubeRight: 'ПРАВО · КРАСНЫЙ',
+      currentMove: 'ТЕКУЩИЙ ХОД', readySubtitle: 'Выбери ход и запусти анимацию.',
+      resetTitle: 'Вернуть исходное положение примера', previousTitle: 'Предыдущий ход', nextTitle: 'Следующий ход',
+      play: 'Воспроизвести шаги', speed: 'СКОРОСТЬ', slow: 'Медленно', normal: 'Обычно', fast: 'Быстро',
+      doingNow: 'ЧТО ТЫ ДЕЛАЕШЬ', orientation: 'ОРИЕНТАЦИЯ КУБА', algorithmOverview: 'ОБЗОР АЛГОРИТМА',
+      beforeGoal: 'ДО / ЦЕЛЬ', moveList: 'Ходы в символах', syncSymbols: 'Символы по ракурсу 3D-модели',
+      syncOff: 'по умолчанию выключено', lessonTip: 'СОВЕТ', basicsKicker: 'ОСНОВЫ', basicsHeading: 'Познакомься с элементами куба',
+      basicsIntro: 'Центры задают цвета сторон. Рёбра и углы перемещаются.',
+      centerTitle: 'Центр', centerDescription: 'Одна цветная наклейка. Она задаёт цвет всей стороны и остаётся на месте во время сборки.',
+      edgeTitle: 'Ребро', edgeDescription: 'Две цветные наклейки. Оно соединяет две стороны куба.',
+      cornerTitle: 'Угол', cornerDescription: 'Три цветные наклейки. В углу встречаются три стороны куба.',
+      footerText: 'Интерактивная инструкция по сборке кубика Рубика 3×3.', backTop: 'Наверх',
+      language: 'Язык страницы',
+      pause: 'Пауза', playing: 'ВОСПРОИЗВЕДЕНИЕ',
+      animationError: 'Не удалось завершить анимацию. Сбрось ход и попробуй снова.',
+      information: 'ИНФОРМАЦИЯ', done: 'ГОТОВО', inProgress: 'В ПРОЦЕССЕ', ready: 'ГОТОВО К СТАРТУ',
+      noAlgorithm: 'Без алгоритма', infoPhase: 'Информационный этап', demoDone: 'Пример завершён',
+      prepared: 'Готово', chooseAndPlay: 'Выбери ход и запусти анимацию.',
+      checkingOnly: 'На этом этапе проверяется состояние куба, алгоритм не выполняется.',
+      playAgain: 'Можно воспроизвести последовательность ещё раз.',
+      stepLabel: 'Ход', moveLabel: 'ХОД', movesLabel: 'ХОДОВ',
+      halfTurn: 'Поворот на 180°', clockwise: '90° · по часовой', counterClockwise: '90° · против часовой',
+      frontInView: 'спереди в ракурсе', backInView: 'сзади в ракурсе', rightInView: 'справа в ракурсе',
+      leftInView: 'слева в ракурсе', topInView: 'сверху в ракурсе', bottomInView: 'снизу в ракурсе',
+      rear: 'ЗАДНЯЯ', resetToast: 'Не удалось завершить анимацию. Сбрось ход и попробуй снова.',
+      selectMove: 'Выбери ход и запусти анимацию.', phaseWord: 'Этап', phaseOf: 'из', phaseNumber: 'ЭТАП',
+      moveRunning: 'Выполняется ход', moveReturning: 'Возвращается ход'
+    },
+    faces: {
+      U: { side: 'жёлтая сторона', position: 'сверху' }, D: { side: 'белая сторона', position: 'снизу' },
+      F: { side: 'синяя сторона', position: 'спереди' }, B: { side: 'зелёная сторона', position: 'сзади' },
+      R: { side: 'красная сторона', position: 'справа' }, L: { side: 'оранжевая сторона', position: 'слева' }
+    },
+    stages: [
+      {
+        title: 'Белая ромашка',
+        intro: 'Расположи четыре белых ребра вокруг жёлтого центра. Пока не обращай внимания на второй цвет каждого ребра. Если место, куда нужно перенести белую наклейку, уже занято другим белым ребром, сначала поверни верхнюю жёлтую сторону, чтобы освободить место.',
+        variants: [
+          TRANSLATION_VARIANT('Белая наклейка снизу', 'Найди белое ребро на нижней стороне. Поверни соседнюю боковую сторону на 180°, чтобы перенести белую наклейку наверх, к жёлтому центру.', 'Жёлтый сверху · белый снизу · синий спереди · красный справа.', 'При повороте на 180° белая наклейка с нижней стороны перейдёт на верхнюю.'),
+          TRANSLATION_VARIANT('Белая наклейка сбоку', 'В примере белая наклейка ребра обращена вперёд. Поверни красную правую сторону, чтобы перенести белую наклейку наверх.', 'Жёлтый сверху · белый снизу · синий спереди · красный справа.', 'Не вращай сам куб. Следи за белой наклейкой на ребре между синей и красной сторонами.')
+        ]
+      },
+      {
+        title: 'Белый крест',
+        intro: 'После создания белой ромашки выравнивай каждое ребро отдельно: поворачивай верхнюю жёлтую сторону, пока боковой цвет выбранного ребра не совпадёт с центром такого же цвета. Затем поверни соответствующую боковую сторону на 180° и опусти ребро вниз. Повтори для всех четырёх рёбер.',
+        variants: [
+          TRANSLATION_VARIANT('Полная последовательность · четыре ребра', 'В исходном положении все четыре белых ребра находятся вокруг жёлтого центра. При обычной сборке выравнивай по одному ребру: поворачивай верхнюю жёлтую сторону, пока боковой цвет ребра не окажется над центром такого же цвета. Затем поверни эту боковую сторону на 180° и опусти ребро вниз. Повтори для остальных рёбер. Анимация показывает один пример.', 'Жёлтый сверху · четыре белых ребра вокруг жёлтого центра, их боковые цвета намеренно не совпадают с центрами.', 'Выравнивай каждое белое ребро отдельно: поворачивай верхнюю жёлтую сторону, пока второй цвет не совпадёт с боковым центром, затем поверни эту сторону на 180°. Повтори для всех четырёх рёбер.', 'Выравнивай каждое белое ребро по отдельности. Поворачивай верхнюю жёлтую сторону, пока второй цвет не совпадёт с боковым центром, затем поверни эту боковую сторону на 180°. Повтори для всех четырёх рёбер.', [
+            '1 / 5 · выровняй рёбра жёлтой стороной',
+            '2 / 5 · сине-белое ребро',
+            '3 / 5 · красно-белое ребро',
+            '4 / 5 · зелёно-белое ребро',
+            '5 / 5 · оранжево-белое ребро'
+          ])
+        ]
+      },
+      {
+        title: 'Белые углы',
+        intro: 'Найди белый угол и сначала поворачивай верхнюю жёлтую сторону так, чтобы нужный угол оказался прямо напротив своего нижнего слота (над ним). Затем выбери алгоритм по направлению белой наклейки. Повтори для всех четырёх углов.',
+        variants: [
+          TRANSLATION_VARIANT('Белая наклейка справа', 'Поверни верхнюю жёлтую сторону так, чтобы нужный угол оказался прямо напротив своего нижнего слота (над ним), в рабочей позиции сверху спереди справа. Белая наклейка направлена вправо. Выполни алгоритм из четырёх ходов; при необходимости повтори его.', 'Жёлтый сверху · белый снизу · синий спереди · красный справа.', 'Повторение последовательности повернёт угол и установит его между тремя соответствующими центрами.'),
+          TRANSLATION_VARIANT('Белая наклейка слева', 'Поверни верхнюю жёлтую сторону так, чтобы нужный угол оказался прямо напротив своего нижнего слота (над ним), в рабочей позиции сверху спереди слева. Белая наклейка направлена влево. Используй зеркальную последовательность из четырёх ходов с левой стороны.', 'Жёлтый сверху · белая наклейка целевого угла направлена влево · угол сверху спереди слева.', 'В конце белая наклейка будет направлена вниз, а угол окажется между тремя нужными центрами.'),
+          TRANSLATION_VARIANT('Белая наклейка сверху (3× справа)', 'Поверни верхнюю жёлтую сторону так, чтобы нужный угол оказался прямо напротив своего нижнего слота (над ним), в рабочей позиции сверху спереди справа. Белая наклейка направлена вверх. Трижды подряд выполни ту же последовательность из четырёх ходов, что и для белой наклейки справа.', 'Жёлтый сверху · белая наклейка целевого угла направлена вверх · угол сверху спереди справа.', 'Повтори всю последовательность из четырёх ходов три раза без остановки. В конце белая наклейка будет направлена вниз.'),
+          TRANSLATION_VARIANT('Дополнительно · белая наклейка сверху (напрямую)', 'Поверни верхнюю жёлтую сторону так, чтобы нужный угол оказался прямо напротив своего нижнего слота (над ним). Белая наклейка направлена вверх. Эта прямая последовательность выведет угол из верхнего слоя и установит его в правильный нижний угол.', 'Жёлтый сверху · белый снизу · синий спереди · красный справа.', 'Используй этот вариант, когда белая наклейка целевого угла направлена прямо вверх.')
+        ]
+      },
+      {
+        title: 'Рёбра второго слоя',
+        intro: 'Выбери ребро верхнего слоя без жёлтой наклейки и совмести его передний цвет с центром такого же цвета. При первоначальной настройке верхнего слоя поворачивай жёлтую сторону в направлении, противоположном второму цвету ребра. Затем выбери вставку вправо или влево по этому второму цвету.',
+        variants: [
+          TRANSLATION_VARIANT('Вставка вправо', 'Второй цвет ребра соответствует красному центру. Совмести ребро над синим центром и вставь его вправо.', 'Жёлтый сверху · белый снизу · синий спереди · красный справа.', 'При первой настройке верхнего слоя поверни жёлтую сторону в направлении, противоположном второму цвету ребра. Затем выполни вставку вправо.', 'Оставь рёбра с жёлтой наклейкой в верхнем слое — они относятся к последнему слою.'),
+          TRANSLATION_VARIANT('Вставка влево', 'Второй цвет ребра соответствует оранжевому центру. Совмести ребро над синим центром и вставь его влево.', 'Жёлтый сверху · белый снизу · синий спереди · оранжевый слева.', 'При первой настройке верхнего слоя поверни жёлтую сторону в направлении, противоположном второму цвету ребра. Затем выполни вставку влево.', 'Оставь рёбра с жёлтой наклейкой в верхнем слое — они относятся к последнему слою.')
+        ]
+      },
+      {
+        title: 'Жёлтый крест',
+        intro: 'Начинай с самого простого рисунка: из точки сделай уголок L, из L — линию, а из линии — жёлтый крест. Эти три варианта являются основными шагами и выполняются последовательно.',
+        variants: [
+          TRANSLATION_VARIANT('Основной · Линия → крест', 'На жёлтой стороне удерживай два противоположных жёлтых ребра в горизонтальной линии слева направо. Выполни базовую последовательность из шести ходов, чтобы получить жёлтый крест.', 'Жёлтый сверху · горизонтальная жёлтая линия слева направо · синий спереди.', 'Это основной алгоритм этапа. Выучи его — он понадобится и в двух следующих основных вариантах для L и точки.'),
+          TRANSLATION_VARIANT('Основной · Форма L → линия', 'Расположи жёлтые рёбра в форме L, как на иллюстрации. Используй базовый алгоритм для линии. В результате получится линия, но ещё не полный крест.', 'Жёлтый сверху · два жёлтых ребра в форме L сзади и слева · синий спереди.', 'Когда появится линия, повтори алгоритм «Линия → крест», не меняя положение.'),
+          TRANSLATION_VARIANT('Основной · Точка → форма L', 'Начни с точки. Выполни базовый алгоритм для линии, затем поверни верхнюю жёлтую сторону на 180°. Новая форма L окажется в правильном положении для следующего повторения.', 'Жёлтый сверху · пока ни одна жёлтая наклейка ребра не направлена вверх · синий спереди.', 'Теперь форма L находится в правильном исходном положении. Примени L → линия, затем повтори тот же алгоритм ещё раз для получения креста.'),
+          TRANSLATION_VARIANT('Дополнительно · форма L (прямой способ)', 'Прямой вариант для случая, когда на жёлтой стороне уже есть L в правильном положении. Этот дополнительный алгоритм сразу создаёт полный крест.', 'Жёлтый сверху · жёлтые рёбра в форме L сзади и слева · синий спереди.', 'Это альтернативная прямая последовательность. Основной способ — выучить алгоритм для линии и повторять его.'),
+          TRANSLATION_VARIANT('Дополнительно · точка (прямой способ)', 'Более длинная прямая последовательность от точки до полного жёлтого креста. Она приведена как альтернатива; для начинающих лучше сначала получить L и затем повторять базовый алгоритм.', 'Жёлтый сверху · ни одна жёлтая наклейка ребра не направлена вверх · синий спереди.', 'Оставь эту последовательность как альтернативу. Основной способ — первые три шага, основанные на одном изученном алгоритме.')
+        ]
+      },
+      {
+        title: 'Совмещение жёлтых рёбер с центрами',
+        intro: 'Найди два верхних ребра, боковые цвета которых не совпадают с центрами. Поверни весь куб в руках так, чтобы эти два ребра оказались спереди и слева. Затем выполни основной алгоритм.',
+        variants: [
+          TRANSLATION_VARIANT('Основная последовательность · переднее и левое ребро', 'Найди два несовмещённых ребра верхнего слоя. Поверни весь куб в руках так, чтобы одно оказалось спереди, а другое слева. В примере спереди синий центр, слева оранжевый. Затем запусти последовательность.', 'Жёлтый сверху · несовмещённые рёбра спереди и слева. Поверни куб в руках в это положение.', 'Повторяй этот алгоритм, пока все четыре верхних ребра не совпадут с боковыми центрами. Меняется только положение куба в руках, а не сам алгоритм.', 'Этот базовый алгоритм подходит для всех случаев. Поверни весь куб в руках так, чтобы рёбра, которые нужно поменять местами, оказались спереди и слева, и выполни последовательность. Затем снова проверь верхние рёбра; при необходимости измени положение куба и повтори алгоритм.'),
+          TRANSLATION_VARIANT('Дополнительно · цикл трёх рёбер', 'Продвинутый цикл для трёх рёбер. Оставь одно правильно совмещённое верхнее ребро сзади; остальные три ребра переместятся по циклу.', 'Жёлтый сверху · одно правильно совмещённое верхнее ребро сзади.', 'После выполнения проверь боковые цвета всех четырёх верхних рёбер относительно центров.', 'Дополнительный цикл трёх рёбер из учебного материала.'),
+          TRANSLATION_VARIANT('Дополнительно · обмен двух противоположных рёбер', 'Этот продвинутый алгоритм меняет местами два противоположных верхних ребра и одновременно два верхних угла. Это не изолированный обмен рёбер.', 'Жёлтый сверху · синий спереди · меняемые рёбра слева и справа.', 'После этого алгоритма проверь также углы, поскольку их перестановка является частью последовательности.', 'Дополнительная T-перестановка. Она меняет местами два ребра вместе с двумя углами.')
+        ]
+      },
+      {
+        title: 'Правильные позиции углов',
+        intro: 'Проверь, находится ли каждый жёлтый угол между тремя центрами соответствующих цветов. Жёлтая наклейка пока не обязана смотреть вверх.',
+        variants: [
+          TRANSLATION_VARIANT('Как распознать угол на правильном месте', 'Сравни три цвета каждого жёлтого угла с тремя соседними центрами. Угол находится на правильном месте, даже если его жёлтая наклейка направлена в сторону.', 'Жёлтый сверху · угол камеры можно менять, но физическая ориентация куба остаётся неизменной.', 'Правильное место определяется тремя цветами угла и соседними центрами. Направление жёлтой наклейки исправляется только на этапе 9.', 'Это этап проверки, а не алгоритм. Если ни один угол не стоит правильно, используй цикл на этапе 8. Если все четыре правильны, переходи к этапу 9.')
+        ]
+      },
+      {
+        title: 'Перестановка жёлтых углов',
+        intro: 'Если один угол стоит правильно, оставь его на месте и используй цикл для остальных трёх углов. Если ни один угол не стоит правильно, всё равно выполни алгоритм и проверь состояние снова. Иногда цикл нужно повторить.',
+        variants: [
+          TRANSLATION_VARIANT('Цикл трёх углов', 'Если один угол стоит правильно, удерживай его сверху спереди справа и выполни цикл. Если ни один угол не стоит правильно, запусти тот же алгоритм из любого положения, затем проверь, появился ли правильно стоящий угол. При необходимости повтори алгоритм.', 'Жёлтый сверху · белый снизу · синий спереди · красный справа.', 'После завершения все четыре угла будут на правильных местах. Их ориентация исправляется на последнем этапе.', 'Один цикл перемещает три угла, оставляя один на месте. Если ни один угол не стоит правильно, выполни цикл и проверь результат; в зависимости от нового положения правильного угла алгоритм может понадобиться повторить.')
+        ]
+      },
+      {
+        title: 'Ориентация жёлтых углов',
+        intro: 'Каждый угол находится на своём месте. Поверни его так, чтобы жёлтая наклейка смотрела вверх. Не поворачивай весь куб.',
+        variants: [
+          TRANSLATION_VARIANT('Жёлтая наклейка справа', 'Перемести неправильно ориентированный угол в позицию сверху спереди справа. Выполни одну и ту же последовательность из четырёх ходов два раза подряд. Каждое повторение отделено в списке ходов.', 'Жёлтый сверху · белый снизу · синий спереди · красный справа.', 'Всегда выполняй все четыре хода каждого повторения. Во время последовательности угол временно перемещается вниз.'),
+          TRANSLATION_VARIANT('Жёлтая наклейка спереди', 'Выполни одну и ту же последовательность из четырёх ходов четыре раза подряд, пока жёлтая наклейка не будет смотреть вверх. Каждое повторение отделено в списке ходов.', 'Жёлтый сверху · белый снизу · синий спереди · красный справа.', 'Не пропускай последний ход четырёхходового цикла. Он возвращает окружающие элементы в состояние для следующего шага.'),
+          TRANSLATION_VARIANT('Два неправильно ориентированных угла', 'В исходном состоянии два жёлтых угла находятся на правильных местах, но их жёлтые наклейки направлены в стороны. Сначала исправь первый угол четырёхходовым циклом. Затем поверни верхний жёлтый слой, чтобы второй неправильно ориентированный угол оказался в рабочей позиции, и повтори тот же цикл.', 'Жёлтый сверху · два угла ориентированы неправильно · все остальные элементы собраны.', 'Завершай каждый четырёхходовой цикл полностью. Поворачивай верхний жёлтый слой только между исправлением углов и в конце верни его в исходное выравнивание.', 'Для первого неправильно ориентированного угла выполни четырёхходовой цикл дважды. Поверни верхний жёлтый слой, чтобы второй неправильный угол оказался в рабочей позиции, и выполни цикл четыре раза. В конце выровняй верхний слой.', [
+            'Первый угол · повторение 1 / 2',
+            'Первый угол · повторение 2 / 2',
+            'Поверни верхний жёлтый слой ко второму углу',
+            'Второй угол · повторение 1 / 4',
+            'Второй угол · повторение 2 / 4',
+            'Второй угол · повторение 3 / 4',
+            'Второй угол · повторение 4 / 4',
+            'Выровняй верхний жёлтый слой'
+          ]),
+          TRANSLATION_VARIANT('Жёлтая наклейка сверху', 'Этот угол готов. Не поворачивай его снова. Поворачивай только верхний жёлтый слой, пока следующий угол с боковой жёлтой наклейкой не окажется сверху спереди справа.', 'Жёлтый сверху · белый снизу · синий спереди · красный справа. Не поворачивай куб.', 'В этом варианте нет отдельного алгоритма. Он только перемещает следующий неправильно ориентированный угол в ту же рабочую позицию.', 'Жёлтая наклейка сверху означает, что угол готов. Поверни только верхний слой и используй для следующего угла вариант «Жёлтая наклейка справа» или «Жёлтая наклейка спереди».')
+        ]
+      }
+    ]
+  }
+};
+
+let currentLanguage = 'cs';
+try {
+  const savedLanguage = window.localStorage.getItem('rubikova-kostka-language');
+  if (savedLanguage === 'en' || savedLanguage === 'ru') currentLanguage = savedLanguage;
+} catch (_) {}
+
+function i18nText(key) {
+  return (APP_I18N[currentLanguage] && APP_I18N[currentLanguage].ui[key]) || BASE_UI[key] || key;
+}
+function localizedStage(index) {
+  const base = STAGES[index];
+  const localized = APP_I18N[currentLanguage] && APP_I18N[currentLanguage].stages[index];
+  if (!localized) return base;
+  return {
+    ...base,
+    ...localized,
+    variants: base.variants.map((variant, variantIndex) => ({
+      ...variant,
+      ...(localized.variants[variantIndex] || {})
+    }))
+  };
+}
+function localizedFace(face) {
+  return (APP_I18N[currentLanguage] && APP_I18N[currentLanguage].faces[face]) || FACE[face];
+}
+function moveCountLabel(count) {
+  if (currentLanguage === 'en') return count === 1 ? '1 MOVE' : count + ' MOVES';
+  if (currentLanguage === 'ru') {
+    const n10 = count % 10, n100 = count % 100;
+    const word = n10 === 1 && n100 !== 11 ? 'ХОД' : n10 >= 2 && n10 <= 4 && (n100 < 12 || n100 > 14) ? 'ХОДА' : 'ХОДОВ';
+    return count + ' ' + word;
+  }
+  return count === 1 ? '1 TAH' : count + ' TAHŮ';
+}
+function moveProgressLabel(done, total) {
+  if (currentLanguage === 'en') return done + ' / ' + total + ' moves';
+  if (currentLanguage === 'ru') return done + ' / ' + total + ' ходов';
+  return done + ' / ' + total + ' tahů';
+}
+
+function setText(selector, value) {
+  const node = document.querySelector(selector);
+  if (node) node.textContent = value;
+}
+function setInner(selector, value) {
+  const node = document.querySelector(selector);
+  if (node) node.innerHTML = value;
+}
+function setDecoratedText(selector, value) {
+  const node = document.querySelector(selector);
+  if (!node) return;
+  const decoration = node.querySelector('.swatch, .live-dot');
+  if (!decoration) { node.textContent = value; return; }
+  [...node.childNodes].forEach(child => {
+    if (child !== decoration) child.remove();
+  });
+  node.append(document.createTextNode(value));
+}
+function applyStaticTranslations() {
+  const ui = currentLanguage === 'cs' ? null : APP_I18N[currentLanguage].ui;
+  if (!ui) {
+    document.documentElement.lang = 'cs';
+    document.querySelector('#language-select').value = 'cs';
+    return;
+  }
+  document.documentElement.lang = currentLanguage;
+  document.querySelector('#language-select').value = currentLanguage;
+  const nav = document.querySelectorAll('.topnav a');
+  [ui.navStages, ui.navGuide, ui.navBasics].forEach((value, i) => { if (nav[i]) nav[i].textContent = value; });
+  setText('.topnav', ui.navStages);
+  document.querySelector('.topnav')?.setAttribute('aria-label', ui.navStages + ' / ' + ui.navGuide + ' / ' + ui.navBasics);
+  setInner('.top-link', ui.topLink + ' <span aria-hidden="true">↓</span>');
+  setText('.eyebrow', ui.eyebrow);
+  setInner('.hero h1', ui.heroTitle);
+  setText('.hero-lead', ui.heroLead);
+  setInner('.button-primary', ui.heroAction + ' <span>↓</span>');
+  setText('.hero-note', ui.heroNote);
+  document.querySelector('.orientation-strip')?.setAttribute('aria-label', ui.orientationAria);
+  const orient = document.querySelectorAll('.orientation-strip span');
+  [ui.yellowTop, ui.blueFront, ui.redRight].forEach((value, i) => { if (orient[i]) orient[i].lastChild.textContent = value; });
+  setInner('.hero-caption', '<span class="live-dot"></span>' + ui.heroCaption);
+  setDecoratedText('.chip-top', ui.yellowTop);
+  setDecoratedText('.chip-right', ui.redRight);
+  setDecoratedText('.chip-front', ui.blueFront);
+  setText('.intro-band .section-kicker', ui.introKicker);
+  setText('.intro-band h2', ui.introHeading);
+  setText('.intro-band p', ui.introText);
+  setText('.phase-section .section-kicker', ui.phaseKicker);
+  setText('.section-heading h2', ui.phaseHeading);
+  setText('.variant-picker label', ui.variantLabel);
+  setText('.viewer-label', ui.viewerLabel);
+  document.querySelector('.camera-buttons')?.setAttribute('aria-label', ui.cameraLabel);
+  const cameras = document.querySelectorAll('.camera-button');
+  if (cameras[0]) { cameras[0].textContent = ui.cameraStandard; cameras[0].title = ui.cameraStandardTitle; }
+  if (cameras[1]) { cameras[1].textContent = ui.cameraBelow; cameras[1].title = ui.cameraBelowTitle; }
+  setText('.viewport-hint', ui.viewportHint);
+  const cubeOrientation = document.querySelectorAll('.cube-orientation span');
+  [ui.cubeTop, ui.cubeBottom, ui.cubeFront, ui.cubeRight].forEach((value, i) => { if (cubeOrientation[i]) cubeOrientation[i].lastChild.textContent = value; });
+  setText('.move-now .section-kicker', ui.currentMove);
+  document.querySelector('#reset-button').title = ui.resetTitle;
+  document.querySelector('#previous-button').title = ui.previousTitle;
+  document.querySelector('#next-button').title = ui.nextTitle;
+  setText('.speed-control span', ui.speed);
+  const speedOptions = document.querySelectorAll('#speed-select option');
+  [ui.slow, ui.normal, ui.fast].forEach((value, i) => { if (speedOptions[i]) speedOptions[i].textContent = value; });
+  setText('.lesson-top .section-kicker', ui.doingNow);
+  setText('.callout-label', ui.orientation);
+  setText('.algorithm-visual-heading span', ui.algorithmOverview);
+  setText('.algorithm-visual-heading small', ui.beforeGoal);
+  setText('.lesson-list-head h4', ui.moveList);
+  setText('.move-symbol-sync > span:last-child', ui.syncSymbols);
+  setText('.move-symbol-sync-note', ui.syncOff);
+  setText('.basics-section .section-kicker', ui.basicsKicker);
+  setText('.basics-section h2', ui.basicsHeading);
+  setText('.basics-section .section-heading > p', ui.basicsIntro);
+  const concepts = document.querySelectorAll('.concept-card');
+  const conceptData = [
+    [ui.centerTitle, ui.centerDescription],
+    [ui.edgeTitle, ui.edgeDescription],
+    [ui.cornerTitle, ui.cornerDescription]
+  ];
+  concepts.forEach((card, i) => {
+    if (conceptData[i]) {
+      const title = card.querySelector('h3'), desc = card.querySelector('p');
+      if (title) title.textContent = conceptData[i][0];
+      if (desc) desc.textContent = conceptData[i][1];
+    }
+  });
+  setText('.footer > p', ui.footerText);
+  setText('.footer > a:last-child', ui.backTop + ' ↑');
+  const languageLabel = document.querySelector('.language-picker');
+  if (languageLabel) languageLabel.title = ui.language;
+}
+
+function setLanguage(language) {
+  if (language !== 'cs' && language !== 'en' && language !== 'ru') return;
+  if (language === currentLanguage) return;
+  currentLanguage = language;
+  try { window.localStorage.setItem('rubikova-kostka-language', currentLanguage); } catch (_) {}
+  applyStaticTranslations();
+  populateVariantSelect();
+  loadVariant();
+}
+
+const moveFaceName = (face) => localizedFace(face).side;
 function moveText(move) {
   const face = FACE[move.face];
   const turn = move.turns === 2 ? '180°' : move.turns === 1 ? '90° · po směru' : '90° · proti směru';
