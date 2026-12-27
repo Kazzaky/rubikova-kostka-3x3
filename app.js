@@ -814,6 +814,8 @@ function cubeArtworkGroup(stageIndex, concept = null, variation = 0, view = 'sta
         [['D', 2, 2, colors.D], ['F', 2, 2, colors.F], ['R', 2, 0, colors.R]]
       ];
       const match = corners[variation].find(item => item[0] === face && item[1] === row && item[2] === col);
+      // In the explanatory corner artwork, the orange and white outer stickers are intentionally neutral.
+      if (match && (face === 'L' || face === 'D')) return gray;
       return match ? match[3] : gray;
     }
 
