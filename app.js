@@ -240,7 +240,7 @@ function cubeArtworkGroup(stageIndex, concept = null, variation = 0, view = 'sta
 
     if ((stageIndex === 6 || stageIndex === 7) && isCornerCell(row, col) && face === 'U') return colors.U;
     if ((stageIndex === 6 || stageIndex === 7) &&
-        ((face === 'F' || face === 'R') && row === 0 && (col === 0 || col === 2)) return colors[face];
+        ((face === 'F' || face === 'R') && row === 0 && (col === 0 || col === 2))) return colors[face];
 
     if (stageIndex === 8) {
       // Final target: yellow center and four correctly oriented U corners only.
