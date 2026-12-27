@@ -2090,7 +2090,12 @@ document.querySelectorAll('.concept-art[data-concept]').forEach(el => {
   el.innerHTML = conceptArtSvg(el.dataset.concept);
 });
 document.querySelector('#language-select').addEventListener('change', event => setLanguage(event.target.value));
-document.querySelector('#theme-toggle').addEventListener('click', () => setTheme(currentTheme === 'dark' ? 'light' : 'dark'));
+document.addEventListener('rubikova-theme-change', event => {
+  const theme = event.detail?.theme;
+  if (theme !== 'light' && theme !== 'dark') return;
+  currentTheme = theme;
+  updateThemeToggle();
+});
 setTheme(currentTheme, false);
 applyStaticTranslations();
 populateVariantSelect();
