@@ -365,3 +365,11 @@
 @media(max-width:420px){
   .top-link{display:none}
 }
+
+:root[data-theme="dark"] .section-heading>p{color:#a7b5c7}
+:root[data-theme="dark"] .button-primary{
+  background:#315a9e;
+  color:#fff;
+  box-shadow:0 9px 24px rgba(0,0,0,.24);
+}
+:root[data-theme="dark"] .button-primary:hover{background:#416db8}
