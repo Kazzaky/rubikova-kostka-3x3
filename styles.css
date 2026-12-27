@@ -450,3 +450,14 @@
 .footer-links a{font-size:10px;color:#89939f}
 .footer-links a:hover{color:var(--blue)}
 @media(max-width:760px){.footer{padding:18px 0;gap:12px;align-items:flex-start;flex-wrap:wrap}.footer-links{order:3;flex-basis:100%}}
+
+
+/* Reuse the phase overview artwork beside the active phase introduction. */
+.workbench-head{align-items:center}
+.phase-heading-main{display:flex;align-items:center;gap:18px;flex:1;min-width:0}
+.phase-heading-copy{min-width:0;flex:1}
+.phase-main-image{width:116px;height:128px;flex:none;display:grid;place-items:center;border:1px solid var(--line);border-radius:15px;background:#f8fafc;padding:7px;overflow:hidden}
+.phase-main-image svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 5px 5px rgba(18,34,55,.10))}
+@media(max-width:1000px){.phase-main-image{width:104px;height:116px}.phase-heading-main{gap:13px}}
+@media(max-width:760px){.phase-heading-main{align-items:center;gap:12px}.phase-main-image{width:88px;height:98px;padding:4px}.workbench-head{align-items:start}}
+@media(max-width:420px){.phase-heading-main{gap:9px}.phase-main-image{width:72px;height:82px;padding:3px}.workbench-head h2{font-size:23px}.workbench-intro{font-size:11px;line-height:1.55}}
