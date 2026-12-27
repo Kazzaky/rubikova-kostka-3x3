@@ -829,7 +829,7 @@ function setTheme(theme, persist = true) {
   currentTheme = theme === 'light' ? 'light' : 'dark';
   document.documentElement.dataset.theme = currentTheme;
   if (persist) {
-    try { window.localStorage.setItem('rubikova-kostka-theme', currentTheme); } catch (_) {}
+    try { window.localStorage.setItem('rubikova-kostka-theme-v2', currentTheme); } catch (_) {}
   }
   updateThemeToggle();
 }
