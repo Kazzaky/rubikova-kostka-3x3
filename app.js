@@ -155,7 +155,7 @@ function moveSymbol(move) { return move.turns === 2 ? '180°' : move.turns === 1
 
 function cubeArtworkGroup(stageIndex, concept = null, variation = 0, view = 'standard') {
   const xs = [-1, -1 / 3, 1 / 3, 1];
-  const zs = [-1, -1 / 3, 1 / 3, -1];
+  const zs = [-1, -1 / 3, 1 / 3, 1];
   const depth = [1, 1 / 3, -1 / 3, -1];
   const ys = [1, 1 / 3, -1 / 3, -1];
   const gray = '#dce3eb';
