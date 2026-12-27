@@ -52,7 +52,7 @@ const STAGES = [
           { start: 2, label: '3 / 4 · zeleno-bílá hrana' },
           { start: 3, label: '4 / 4 · oranžovo-bílá hrana' }
         ],
-        algorithm: 'Opakované pravidlo: srovnej boční barvu bílé hrany se stejně barevným středem → otoč odpovídající boční stranu o 180°.',
+        algorithm: 'Opakované pravidlo: srovnej boční barvu bílé hrany se stejně barevným středem (v této ukázce už jsou všechny čtyři srovnané) → otoč odpovídající boční stranu o 180°.',
         tip: 'Krátký algoritmus se opakuje pro každou ze čtyř hran. Čtyři animované kroky ukazují celý postup za sebou.'
       }
     ]
