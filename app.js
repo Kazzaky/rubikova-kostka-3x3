@@ -388,7 +388,7 @@ const CS_STATIC_UI = {
   edgeTitle: 'Hrana', edgeDescription: 'Dvě barevná políčka. Spojuje dvě strany kostky.',
   cornerTitle: 'Roh', cornerDescription: 'Tři barevná políčka. Setkávají se tu tři strany kostky.',
   footerText: 'Interaktivní průvodce skládáním Rubikovy kostky 3×3.', backTop: 'Zpět nahoru',
-  language: 'Jazyk stránky', pageTitle: 'Rubikova kostka 3×3 — interaktivní 3D průvodce', metaDescription: 'Interaktivní 3D návod pro začátečníky: naučte se složit Rubikovu kostku 3×3 krok za krokem.',
+  language: 'Jazyk stránky', switchToLight: 'Světlý režim', switchToDark: 'Tmavý režim', pageTitle: 'Rubikova kostka 3×3 — interaktivní 3D průvodce', metaDescription: 'Interaktivní 3D návod pro začátečníky: naučte se složit Rubikovu kostku 3×3 krok za krokem.',
   ...BASE_UI
 };
 
@@ -418,7 +418,7 @@ const APP_I18N = {
       edgeTitle: 'Edge', edgeDescription: 'Two coloured stickers. It connects two faces of the cube.',
       cornerTitle: 'Corner', cornerDescription: 'Three coloured stickers. Three faces of the cube meet at a corner.',
       footerText: 'Interactive guide to solving a 3×3 Rubik’s Cube.', backTop: 'Back to top',
-      language: 'Page language', pageTitle: 'Rubik’s Cube 3×3 — interactive 3D guide', metaDescription: 'An interactive 3D beginner guide to solving a 3×3 Rubik’s Cube step by step.',
+      language: 'Page language', switchToLight: 'Light mode', switchToDark: 'Dark mode', pageTitle: 'Rubik’s Cube 3×3 — interactive 3D guide', metaDescription: 'An interactive 3D beginner guide to solving a 3×3 Rubik’s Cube step by step.',
       pause: 'Pozastavit', playing: 'PLAYING', animationError: 'The animation could not finish. Reset the move and try again.',
       information: 'INFO', done: 'DONE', inProgress: 'IN PROGRESS', ready: 'READY', noAlgorithm: 'No algorithm',
       infoPhase: 'Information', demoDone: 'Sequence complete', prepared: 'Ready', chooseAndPlay: 'Choose a move and play the animation.',
@@ -553,7 +553,7 @@ const APP_I18N = {
       edgeTitle: 'Ребро', edgeDescription: 'Две цветные наклейки. Оно соединяет две стороны куба.',
       cornerTitle: 'Угол', cornerDescription: 'Три цветные наклейки. В углу встречаются три стороны куба.',
       footerText: 'Интерактивная инструкция по сборке кубика Рубика 3×3.', backTop: 'Наверх',
-      language: 'Язык страницы', pageTitle: 'Кубик Рубика 3×3 — интерактивная 3D-инструкция', metaDescription: 'Интерактивная 3D-инструкция для начинающих по сборке кубика Рубика 3×3 шаг за шагом.',
+      language: 'Язык страницы', switchToLight: 'Светлая тема', switchToDark: 'Тёмная тема', pageTitle: 'Кубик Рубика 3×3 — интерактивная 3D-инструкция', metaDescription: 'Интерактивная 3D-инструкция для начинающих по сборке кубика Рубика 3×3 шаг за шагом.',
       pause: 'Пауза', playing: 'ВОСПРОИЗВЕДЕНИЕ',
       animationError: 'Не удалось завершить анимацию. Сбрось ход и попробуй снова.',
       information: 'ИНФОРМАЦИЯ', done: 'ГОТОВО', inProgress: 'В ПРОЦЕССЕ', ready: 'ГОТОВО К СТАРТУ',
@@ -672,6 +672,7 @@ const APP_I18N = {
 };
 
 let currentLanguage = 'cs';
+let currentTheme = document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
 try {
   const savedLanguage = window.localStorage.getItem('rubikova-kostka-language');
   if (savedLanguage === 'en' || savedLanguage === 'ru') currentLanguage = savedLanguage;
@@ -803,9 +804,34 @@ function applyStaticTranslations() {
   const languageLabel = document.querySelector('.language-picker');
   if (languageLabel) languageLabel.title = ui.language;
   document.querySelector('#language-select')?.setAttribute('aria-label', ui.language);
+  updateThemeToggle();
   document.title = ui.pageTitle || (currentLanguage === 'en' ? 'Rubik’s Cube 3×3 — interactive 3D guide' : currentLanguage === 'ru' ? 'Кубик Рубика 3×3 — интерактивная 3D-инструкция' : 'Rubikova kostka 3×3 — interaktivní 3D průvodce');
   const metaDescription = document.querySelector('meta[name="description"]');
   if (metaDescription) metaDescription.content = ui.metaDescription || (currentLanguage === 'en' ? 'An interactive 3D beginner guide to solving a 3×3 Rubik’s Cube step by step.' : currentLanguage === 'ru' ? 'Интерактивная 3D-инструкция для начинающих по сборке кубика Рубика 3×3.' : 'Interaktivní 3D návod pro začátečníky: naučte se složit Rubikovu kostku 3×3 krok za krokem.');
+}
+
+
+function updateThemeToggle() {
+  const button = document.querySelector('#theme-toggle');
+  if (!button) return;
+  const label = i18nText(currentTheme === 'dark' ? 'switchToLight' : 'switchToDark');
+  const labelNode = button.querySelector('.theme-toggle-label');
+  const iconNode = button.querySelector('.theme-toggle-icon');
+  if (labelNode) labelNode.textContent = label;
+  if (iconNode) iconNode.textContent = currentTheme === 'dark' ? '☼' : '☾';
+  button.title = label;
+  button.setAttribute('aria-label', label);
+  const themeColor = document.querySelector('meta[name="theme-color"]');
+  if (themeColor) themeColor.content = currentTheme === 'dark' ? '#0b111a' : '#101722';
+}
+
+function setTheme(theme, persist = true) {
+  currentTheme = theme === 'light' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = currentTheme;
+  if (persist) {
+    try { window.localStorage.setItem('rubikova-kostka-theme', currentTheme); } catch (_) {}
+  }
+  updateThemeToggle();
 }
 
 function setLanguage(language) {
@@ -2064,6 +2090,8 @@ document.querySelectorAll('.concept-art[data-concept]').forEach(el => {
   el.innerHTML = conceptArtSvg(el.dataset.concept);
 });
 document.querySelector('#language-select').addEventListener('change', event => setLanguage(event.target.value));
+document.querySelector('#theme-toggle').addEventListener('click', () => setTheme(currentTheme === 'dark' ? 'light' : 'dark'));
+setTheme(currentTheme, false);
 applyStaticTranslations();
 populateVariantSelect();
 loadVariant();
