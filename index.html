@@ -12,15 +12,59 @@
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <script>
     (() => {
-      let theme = 'dark';
-      try {
-        const saved = localStorage.getItem('rubikova-kostka-theme');
-        if (saved === 'light' || saved === 'dark') theme = saved;
-      } catch (_) {}
-      document.documentElement.dataset.theme = theme;
+      const storageKey = 'rubikova-kostka-theme';
+      const root = document.documentElement;
+      const readTheme = () => {
+        try {
+          const saved = localStorage.getItem(storageKey);
+          if (saved === 'light' || saved === 'dark') return saved;
+        } catch (_) {}
+        return 'dark';
+      };
+      const labels = {
+        cs: { light: 'Světlý režim', dark: 'Tmavý režim' },
+        en: { light: 'Light mode', dark: 'Dark mode' },
+        ru: { light: 'Светлая тема', dark: 'Тёмная тема' }
+      };
+      const updateButton = () => {
+        const button = document.getElementById('theme-toggle');
+        if (!button) return;
+        const lang = document.getElementById('language-select')?.value || root.lang || 'cs';
+        const label = labels[lang] || labels.cs;
+        const isDark = root.dataset.theme === 'dark';
+        const text = isDark ? label.light : label.dark;
+        const labelNode = button.querySelector('.theme-toggle-label');
+        const iconNode = button.querySelector('.theme-toggle-icon');
+        if (labelNode) labelNode.textContent = text;
+        if (iconNode) iconNode.textContent = isDark ? '☼' : '☾';
+        button.title = text;
+        button.setAttribute('aria-label', text);
+        const themeColor = document.querySelector('meta[name="theme-color"]');
+        if (themeColor) themeColor.content = isDark ? '#0b111a' : '#101722';
+      };
+      const applyTheme = (theme, persist = true) => {
+        root.dataset.theme = theme === 'light' ? 'light' : 'dark';
+        if (persist) {
+          try { localStorage.setItem(storageKey, root.dataset.theme); } catch (_) {}
+        }
+        updateButton();
+        document.dispatchEvent(new CustomEvent('rubikova-theme-change', {
+          detail: { theme: root.dataset.theme }
+        }));
+      };
+
+      root.dataset.theme = readTheme();
+      document.addEventListener('DOMContentLoaded', () => {
+        updateButton();
+        const button = document.getElementById('theme-toggle');
+        if (button) button.addEventListener('click', () => {
+          applyTheme(root.dataset.theme === 'dark' ? 'light' : 'dark');
+        });
+        document.getElementById('language-select')?.addEventListener('change', updateButton);
+      });
     })();
   </script>
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=darkfix-1">
   <script type="importmap">
     {
       "imports": {
@@ -154,6 +198,6 @@
     <footer class="footer"><a class="brand" href="#top"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>kostka<span class="brand-light">/3×3</span></span></a><p>Interaktivní průvodce skládáním Rubikovy kostky 3×3.</p><a href="#top">Zpět nahoru ↑</a></footer>
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script type="module" src="app.js"></script>
+  <script type="module" src="app.js?v=darkfix-1"></script>
 </body>
 </html>
