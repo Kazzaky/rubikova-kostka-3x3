@@ -47,12 +47,12 @@ const STAGES = [
       {
         focus: 'whiteEdges',
         title: 'Tři správné hrany · jedna špatně natočená',
-        description: 'Všechny čtyři bílé hrany už jsou kolem žlutého středu. Tři bílé nálepky míří nahoru, ale čtvrtá je na horní pravé hraně a míří doprava na červenou stranu. Proveď tři tahy: pravou červenou stranu otoč o 90° po směru hodinových ručiček, horní žlutou o 90° proti směru a zadní zelenou o 90° po směru hodinových ručiček.',
-        orientation: 'Žlutá nahoře · tři bílé nálepky míří nahoru · čtvrtá je na horní pravé hraně a míří doprava.',
-        setup: seq(['F', 'D', 'F', 'L2', 'B2', "R'"]),
-        moves: seq(['R', "U'", 'B']),
-        algorithm: 'Červená pravá strana 90° po směru · žlutá horní strana 90° proti směru · zelená zadní strana 90° po směru.',
-        tip: 'Po sekvenci zůstanou všechny čtyři bílé hrany kolem žlutého středu a všechny bílé nálepky budou mířit nahoru.'
+        description: 'Všechny čtyři bílé hrany jsou v horní vrstvě kolem žlutého středu. Tři bílé nálepky míří nahoru. Čtvrtá hrana je vpředu nahoře mezi žlutým a modrým středem; bílá nálepka míří dopředu a oranžová nahoru. Proveď tři tahy: modrou přední stranu otoč o 90° po směru hodinových ručiček, žlutou horní o 90° proti směru a červenou pravou o 90° po směru hodinových ručiček. Hrana se přesune mezi žlutý a červený střed a bílá nálepka bude nahoře.',
+        orientation: 'Žlutá nahoře · tři bílé nálepky míří nahoru · špatně natočená bílo-oranžová hrana je vpředu nahoře mezi žlutým a modrým středem.',
+        setup: seq(['F', 'D', 'F', 'L2', 'B2', "R'", 'U']),
+        moves: seq(['F', "U'", 'R']),
+        algorithm: 'Modrá přední strana 90° po směru · žlutá horní strana 90° proti směru · červená pravá strana 90° po směru.',
+        tip: 'Po sekvenci zůstanou všechny čtyři bílé hrany kolem žlutého středu. Špatně natočená hrana se přesune dopředu-vpravo mezi žlutý a červený střed a její bílá nálepka bude mířit nahoru.'
       }
     ]
   },
@@ -450,7 +450,7 @@ const APP_I18N = {
         variants: [
           TRANSLATION_VARIANT('White sticker on the bottom', 'Find a white edge on the bottom face. Turn its neighbouring side face by 180° to move the white sticker to the top, beside the yellow centre.', 'Yellow on top · white on the bottom · blue in front · red on the right.', 'A half-turn moves the white sticker from the bottom face to the top.'),
           TRANSLATION_VARIANT('White sticker on a side', 'The sample edge has its white sticker facing the front. Turn the red right face so the white sticker moves to the top.', 'Yellow on top · white on the bottom · blue in front · red on the right.', 'Do not rotate the cube itself. Follow the white sticker on the edge between the blue and red faces.'),
-          TRANSLATION_VARIANT('Three correct edges · one flipped edge', 'All four white edges are already around the yellow centre. Three white stickers face up, but the fourth is at the upper-right edge with its white sticker facing right, toward the red face. Perform three moves: turn the red right face 90° clockwise, the yellow top face 90° counter-clockwise, then the green back face 90° clockwise.', 'Yellow on top · three white stickers face up · the fourth is at the upper-right edge and faces right.', 'After the sequence, all four white edges remain around the yellow centre and all four white stickers face up.', 'Red right face 90° clockwise · yellow top face 90° counter-clockwise · green back face 90° clockwise.')
+          TRANSLATION_VARIANT('Three correct edges · one flipped edge', 'All four white edges are in the top layer around the yellow centre. Three white stickers face up. The fourth edge is at the upper-front position between the yellow and blue centres; its white sticker faces forward and its orange sticker faces up. Perform three moves: turn the blue front face 90° clockwise, the yellow top face 90° counter-clockwise, then the red right face 90° clockwise. The edge moves between the yellow and red centres with its white sticker facing up.', 'Yellow on top · three white stickers face up · the misoriented white-orange edge is at the upper-front position between the yellow and blue centres.', 'After the sequence, all four white edges remain around the yellow centre. The misoriented edge moves to the upper-right position between the yellow and red centres, with its white sticker facing up.', 'Blue front face 90° clockwise · yellow top face 90° counter-clockwise · red right face 90° clockwise.')
         ]
       },
       {
@@ -592,7 +592,7 @@ const APP_I18N = {
         variants: [
           TRANSLATION_VARIANT('Белая наклейка снизу', 'Найди белое ребро на нижней стороне. Поверни соседнюю боковую сторону на 180°, чтобы перенести белую наклейку наверх, к жёлтому центру.', 'Жёлтый сверху · белый снизу · синий спереди · красный справа.', 'При повороте на 180° белая наклейка с нижней стороны перейдёт на верхнюю.'),
           TRANSLATION_VARIANT('Белая наклейка сбоку', 'В примере белая наклейка ребра обращена вперёд. Поверни красную правую сторону, чтобы перенести белую наклейку наверх.', 'Жёлтый сверху · белый снизу · синий спереди · красный справа.', 'Не вращай сам куб. Следи за белой наклейкой на ребре между синей и красной сторонами.'),
-          TRANSLATION_VARIANT('Три правильных ребра · одно перевёрнуто', 'Все четыре белых ребра уже находятся вокруг жёлтого центра. Три белые наклейки смотрят вверх, а четвёртая находится на верхнем правом ребре и смотрит вправо, на красную сторону. Выполни три хода: поверни красную правую сторону на 90° по часовой стрелке, жёлтую верхнюю на 90° против часовой, затем зелёную заднюю на 90° по часовой стрелке.', 'Жёлтый сверху · три белые наклейки смотрят вверх · четвёртая находится на верхнем правом ребре и смотрит вправо.', 'После последовательности все четыре белых ребра останутся вокруг жёлтого центра, и все белые наклейки будут смотреть вверх.', 'Красная правая сторона 90° по часовой · жёлтая верхняя сторона 90° против часовой · зелёная задняя сторона 90° по часовой.')
+          TRANSLATION_VARIANT('Три правильных ребра · одно перевёрнуто', 'Все четыре белых ребра находятся в верхнем слое вокруг жёлтого центра. Три белые наклейки смотрят вверх. Четвёртое ребро находится спереди сверху между жёлтым и синим центрами; белая наклейка направлена вперёд, а оранжевая — вверх. Выполни три хода: поверни синюю переднюю сторону на 90° по часовой стрелке, жёлтую верхнюю на 90° против часовой, затем красную правую на 90° по часовой стрелке. Ребро переместится между жёлтым и красным центрами, белой наклейкой вверх.', 'Жёлтый сверху · три белые наклейки смотрят вверх · неправильно ориентированное бело-оранжевое ребро находится спереди сверху между жёлтым и синим центрами.', 'После последовательности все четыре белых ребра останутся вокруг жёлтого центра. Неправильно ориентированное ребро переместится в верхнее правое положение между жёлтым и красным центрами, белой наклейкой вверх.', 'Синяя передняя сторона 90° по часовой · жёлтая верхняя сторона 90° против часовой · красная правая сторона 90° по часовой.')
         ]
       },
       {
