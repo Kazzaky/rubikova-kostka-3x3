@@ -153,6 +153,7 @@ const STAGES = [
       {
         focus: 'yellowEdgesAndCorners',
         title: 'Doplňkově · protilehlé hrany',
+        diagramSelection: 'yellow-edge-corner-permutation',
         description: 'T-postup prohodí dvě protilehlé horní hrany a současně dva horní rohy. Je to pokročilejší přímý případ; pro začátečníka je vhodnější opakovat základní sousední postup.',
         orientation: 'Žlutá nahoře · modrá vpředu · prohozené hrany vlevo a vpravo.',
         setup: invert(seq(['R', 'U', "R'", "U'", "R'", 'F', 'R2', "U'", "R'", "U'", 'R', 'U', "R'", "F'"])),
@@ -184,15 +185,15 @@ const STAGES = [
     title: 'Prohození rohů',
     intro: 'Jeden správný roh nech na místě. Cyklus prohodí zbývající tři rohy žluté vrstvy.',
     variants: [
-      { focus: 'yellowCorners', keepCenters: false, title: 'Protočení tří rohů', description: 'Jeden správně umístěný roh drž vpředu-vpravo nahoře. Proveď cyklus a znovu zkontroluj pozice rohů.', orientation: 'Žlutá nahoře · bílá dole · modrá vpředu · červená vpravo.', setup: invert(seq(['U', 'R', "U'", "L'", 'U', "R'", "U'", 'L'])), moves: seq(['U', 'R', "U'", "L'", 'U', "R'", "U'", 'L']), tip: 'Po dokončení jsou všechny čtyři rohy na správných místech. Jejich natočení vyřeší poslední fáze.' }
+      { focus: 'yellowCorners', keepCenters: false, title: 'Protočení tří rohů', diagramSelection: 'yellow-corner-permutation', description: 'Jeden správně umístěný roh drž vpředu-vpravo nahoře. Proveď cyklus a znovu zkontroluj pozice rohů.', orientation: 'Žlutá nahoře · bílá dole · modrá vpředu · červená vpravo.', setup: invert(seq(['U', 'R', "U'", "L'", 'U', "R'", "U'", 'L'])), moves: seq(['U', 'R', "U'", "L'", 'U', "R'", "U'", 'L']), tip: 'Po dokončení jsou všechny čtyři rohy na správných místech. Jejich natočení vyřeší poslední fáze.' }
     ]
   },
   {
     title: 'Natočení žlutých rohů',
     intro: 'Každý roh je na správném místě. Natoč ho tak, aby jeho žlutá nálepka mířila nahoru. Celou kostkou neotáčej.',
     variants: [
-      { focus: 'yellowCorners', keepCenters: false, title: 'Žlutá nálepka vpravo', description: 'Nesprávný roh přiveď na pozici vpředu-vpravo nahoře. Proveď čtyřtahový postup dvakrát, pak přejdi na další roh otočením horní vrstvy.', orientation: 'Žlutá nahoře · bílá dole · modrá vpředu · červená vpravo.', setup: invert(seq(repeat(["R'", "D'", 'R', 'D'], 2))), moves: seq(repeat(["R'", "D'", 'R', 'D'], 2)), tip: 'Dokonči vždy všechny čtyři tahy. Roh se během postupu dočasně přesune dolů.' },
-      { focus: 'yellowCorners', keepCenters: false, title: 'Žlutá nálepka vpředu', description: 'Stejný čtyřtahový postup opakuj, dokud žlutá nálepka nebude nahoře. Poté otoč pouze žlutou horní vrstvu k dalšímu rohu.', orientation: 'Žlutá nahoře · bílá dole · modrá vpředu · červená vpravo.', setup: invert(seq(repeat(["R'", "D'", 'R', 'D'], 4))), moves: seq(repeat(["R'", "D'", 'R', 'D'], 4)), tip: 'Nikdy nepřeskakuj poslední tah čtyřtahového cyklu. Vrací okolní části kostky do návazného stavu.' },
+      { focus: 'yellowCorners', keepCenters: false, title: 'Žlutá nálepka vpravo', diagramSelection: 'yellow-corner-orientation', description: 'Nesprávný roh přiveď na pozici vpředu-vpravo nahoře. Proveď čtyřtahový postup dvakrát, pak přejdi na další roh otočením horní vrstvy.', orientation: 'Žlutá nahoře · bílá dole · modrá vpředu · červená vpravo.', setup: invert(seq(repeat(["R'", "D'", 'R', 'D'], 2))), moves: seq(repeat(["R'", "D'", 'R', 'D'], 2)), tip: 'Dokonči vždy všechny čtyři tahy. Roh se během postupu dočasně přesune dolů.' },
+      { focus: 'yellowCorners', keepCenters: false, title: 'Žlutá nálepka vpředu', diagramSelection: 'yellow-corner-orientation', description: 'Stejný čtyřtahový postup opakuj, dokud žlutá nálepka nebude nahoře. Poté otoč pouze žlutou horní vrstvu k dalšímu rohu.', orientation: 'Žlutá nahoře · bílá dole · modrá vpředu · červená vpravo.', setup: invert(seq(repeat(["R'", "D'", 'R', 'D'], 4))), moves: seq(repeat(["R'", "D'", 'R', 'D'], 4)), tip: 'Nikdy nepřeskakuj poslední tah čtyřtahového cyklu. Vrací okolní části kostky do návazného stavu.' },
       {
         focus: 'yellowCorners',
         keepCenters: false,
@@ -381,9 +382,12 @@ function cloneDiagramCube(cubies) {
 function diagramStickerColor(cubies, position, normal, highlightedIds) {
   const gridPosition = position.map(n => Math.abs(n) > 0.999 ? Math.round(n) : Math.round(n * 1.5));
   const cubie = cubies.find(item => item.pos.every((n, i) => n === gridPosition[i]));
-  if (!cubie || !highlightedIds.has(cubie.id)) return '#dfe3e8';
+  if (!cubie) return '#dfe3e8';
   const sticker = cubie.stickers.find(item => item.normal.every((n, i) => n === normal[i]));
-  return sticker ? FACE[sticker.face].color : '#dfe3e8';
+  if (!sticker) return '#dfe3e8';
+  // The six fixed centre cubies stay in their real colours on every diagram.
+  if (cubie.stickers.length === 1) return FACE[sticker.face].color;
+  return highlightedIds.has(cubie.id) ? FACE[sticker.face].color : '#dfe3e8';
 }
 
 function diagramPoint(position, cx, topY, scale) {
@@ -399,60 +403,101 @@ function diagramPolygon(points, fill) {
     '" fill="' + fill + '" stroke="#202a36" stroke-width="1.15" stroke-linejoin="round"/>';
 }
 
-function diagramPieceMatchesFocus(cubie, focus) {
-  const faces = cubie.stickers.map(sticker => sticker.face);
-  const edge = cubie.stickers.length === 2;
-  const corner = cubie.stickers.length === 3;
-  if (focus === 'whiteEdges' || focus === 'whiteCross') return edge && faces.includes('D');
-  if (focus === 'whiteCorners') return corner && faces.includes('D');
-  if (focus === 'middleEdges') return edge && !faces.includes('U') && !faces.includes('D');
-  if (focus === 'yellowCross' || focus === 'yellowEdges') return edge && faces.includes('U');
-  if (focus === 'yellowEdgesAndCorners') return (edge || corner) && faces.includes('U');
-  if (focus === 'yellowCorners') return corner && faces.includes('U');
-  return edge || corner;
+function diagramHasSticker(cubie, face) {
+  return cubie.stickers.find(sticker => sticker.face === face);
 }
 
-function diagramChangedPieces(before, after, focus) {
-  const afterById = new Map(after.map(cubie => [cubie.id, cubie]));
+function diagramStickerPointsAlong(cubie, face, directionFace) {
+  const sticker = diagramHasSticker(cubie, face);
+  const target = FACE[directionFace].axis;
+  return Boolean(sticker) &&
+    sticker.normal[0] === target.x &&
+    sticker.normal[1] === target.y &&
+    sticker.normal[2] === target.z;
+}
+
+function diagramPositionMatchesHome(cubie) {
+  return cubie.pos.every((n, i) => n === cubie.home[i]);
+}
+
+function diagramIsEdge(cubie) {
+  return cubie.stickers.length === 2;
+}
+
+function diagramIsCorner(cubie) {
+  return cubie.stickers.length === 3;
+}
+
+function diagramSideStickerMisaligned(cubie, yellowOrWhiteFace) {
+  const sideSticker = cubie.stickers.find(sticker => sticker.face !== yellowOrWhiteFace);
+  if (!sideSticker) return false;
+  const target = FACE[sideSticker.face].axis;
+  return sideSticker.normal[0] !== target.x ||
+    sideSticker.normal[1] !== target.y ||
+    sideSticker.normal[2] !== target.z;
+}
+
+function diagramTargetPieces(before, focus, selection) {
+  const mode = selection || ({
+    whiteEdges: 'white-daisy',
+    whiteCross: 'white-cross',
+    whiteCorners: 'white-corner-insert',
+    middleEdges: 'middle-edge-insert',
+    yellowCross: 'yellow-cross-orientation',
+    yellowEdges: 'yellow-edge-alignment',
+    yellowEdgesAndCorners: 'yellow-edge-corner-permutation',
+    yellowCorners: 'yellow-corner-orientation'
+  }[focus] || 'changed-pieces');
+
   return before.filter(cubie => {
-    const next = afterById.get(cubie.id);
-    if (!next || !diagramPieceMatchesFocus(cubie, focus)) return false;
-    const positionChanged = cubie.pos.some((n, i) => n !== next.pos[i]);
-    const orientationChanged = cubie.stickers.some(sticker => {
-      const match = next.stickers.find(item => item.face === sticker.face);
-      return !match || sticker.normal.some((n, i) => n !== match.normal[i]);
-    });
-    const visible = cubie.pos.some(n => n === 1) || next.pos.some(n => n === 1);
-    return visible && (positionChanged || orientationChanged);
+    if (mode === 'white-daisy') {
+      return diagramIsEdge(cubie) && diagramHasSticker(cubie, 'D') &&
+        !diagramStickerPointsAlong(cubie, 'D', 'U');
+    }
+    if (mode === 'white-cross') {
+      return diagramIsEdge(cubie) && diagramHasSticker(cubie, 'D') &&
+        !diagramStickerPointsAlong(cubie, 'D', 'D');
+    }
+    if (mode === 'white-corner-insert') {
+      return diagramIsCorner(cubie) && diagramHasSticker(cubie, 'D') &&
+        !diagramStickerPointsAlong(cubie, 'D', 'D');
+    }
+    if (mode === 'middle-edge-insert') {
+      return diagramIsEdge(cubie) &&
+        !diagramHasSticker(cubie, 'U') && !diagramHasSticker(cubie, 'D') &&
+        !diagramPositionMatchesHome(cubie);
+    }
+    if (mode === 'yellow-cross-orientation') {
+      // Only edges whose yellow sticker is still on a side need to be flipped.
+      return diagramIsEdge(cubie) && diagramHasSticker(cubie, 'U') &&
+        !diagramStickerPointsAlong(cubie, 'U', 'U');
+    }
+    if (mode === 'yellow-edge-alignment') {
+      // A top edge is selected only when its side colour does not face its own centre.
+      return diagramIsEdge(cubie) && diagramHasSticker(cubie, 'U') &&
+        diagramSideStickerMisaligned(cubie, 'U');
+    }
+    if (mode === 'yellow-edge-corner-permutation') {
+      if (diagramIsEdge(cubie) && diagramHasSticker(cubie, 'U')) {
+        return diagramSideStickerMisaligned(cubie, 'U');
+      }
+      return diagramIsCorner(cubie) && diagramHasSticker(cubie, 'U') &&
+        !diagramPositionMatchesHome(cubie);
+    }
+    if (mode === 'yellow-corner-permutation') {
+      return diagramIsCorner(cubie) && diagramHasSticker(cubie, 'U') &&
+        !diagramPositionMatchesHome(cubie);
+    }
+    if (mode === 'yellow-corner-orientation') {
+      return diagramIsCorner(cubie) && diagramHasSticker(cubie, 'U') &&
+        !diagramStickerPointsAlong(cubie, 'U', 'U');
+    }
+    // Safe fallback for any future diagram type with no dedicated selection rule.
+    return diagramIsEdge(cubie) || diagramIsCorner(cubie);
   });
 }
 
-// A curved loop around each affected piece communicates a turn, not a straight translation.
-function diagramTurnArc(position, cx, topY, scale, index = 0, color = '#eb4d78') {
-  const point = diagramPoint(position, cx, topY, scale);
-  const x = point[0] + (index % 2 ? 1.3 : -1.3);
-  const y = point[1] + (index % 3 - 1) * 1.1;
-  const sx = x - 5.8, sy = y + 3.8;
-  const c1x = x - 11.5, c1y = y - 7.2;
-  const c2x = x + 10.2, c2y = y - 10.5;
-  const ex = x + 5.2, ey = y - 1.4;
-  const angle = Math.atan2(ey - c2y, ex - c2x);
-  const head = 4.7;
-  const hx1 = ex - head * Math.cos(angle - 0.52);
-  const hy1 = ey - head * Math.sin(angle - 0.52);
-  const hx2 = ex - head * Math.cos(angle + 0.52);
-  const hy2 = ey - head * Math.sin(angle + 0.52);
-  const d = 'M' + sx.toFixed(2) + ' ' + sy.toFixed(2) +
-    ' C' + c1x.toFixed(2) + ' ' + c1y.toFixed(2) + ' ' +
-    c2x.toFixed(2) + ' ' + c2y.toFixed(2) + ' ' + ex.toFixed(2) + ' ' + ey.toFixed(2);
-  return '<path d="' + d + '" fill="none" stroke="#fff" stroke-width="4.6" stroke-linecap="round"/>' +
-    '<path d="' + d + '" fill="none" stroke="' + color + '" stroke-width="2.8" stroke-linecap="round"/>' +
-    '<path d="M' + hx1.toFixed(2) + ' ' + hy1.toFixed(2) + ' L' + ex.toFixed(2) + ' ' + ey.toFixed(2) +
-    ' L' + hx2.toFixed(2) + ' ' + hy2.toFixed(2) + '" fill="none" stroke="' + color +
-    '" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>';
-}
-
-function drawAlgorithmCube(cx, state, highlightedIds, arrows = '') {
+function drawAlgorithmCube(cx, state, highlightedIds) {
   const topY = 20, scale = 20;
   const pTop = (x, z) => diagramPoint([x, 1, z], cx, topY, scale);
   const pFront = (x, y) => diagramPoint([x, y, 1], cx, topY, scale);
@@ -486,29 +531,23 @@ function drawAlgorithmCube(cx, state, highlightedIds, arrows = '') {
     }
   }
 
-  return '<g>' + faces.join('') + arrows + '</g>';
+  return '<g>' + faces.join('') + '</g>';
 }
 
 function algorithmDiagramSvg(variant) {
   const before = diagramCubeAfter(variant.setup || []);
   const after = cloneDiagramCube(before);
   (variant.moves || []).forEach(move => applyDiagramMove(after, move));
-  const changedPieces = diagramChangedPieces(before, after, variant.focus || 'full');
-  const highlightedIds = new Set(changedPieces.map(cubie => cubie.id));
-  const scale = 20, topY = 20;
-  const turnArcs = changedPieces.map((cubie, index) =>
-    diagramTurnArc(cubie.pos, 65, topY, scale, index)
-  ).join('');
-  const beforeCube = drawAlgorithmCube(65, before, highlightedIds, turnArcs);
+  const targetPieces = diagramTargetPieces(before, variant.focus || 'full', variant.diagramSelection);
+  const highlightedIds = new Set(targetPieces.map(cubie => cubie.id));
+  const beforeCube = drawAlgorithmCube(65, before, highlightedIds);
   const afterCube = drawAlgorithmCube(195, after, highlightedIds);
   const title = String(variant.title || 'algoritmu').replace(/&/g, '&amp;').replace(/"/g, '&quot;');
   return '<svg class="algorithm-diagram" viewBox="0 0 260 112" role="img" aria-label="Výchozí stav a cílový stav algoritmu ' +
     title + '" xmlns="http://www.w3.org/2000/svg">' +
     '<text x="65" y="10" text-anchor="middle" class="diagram-label">PŘED</text>' +
     '<text x="195" y="10" text-anchor="middle" class="diagram-label">CÍL</text>' +
-    beforeCube +
-    '<path d="M119 64 L139 64 M134 59 L140 64 L134 69" fill="none" stroke="#e9537a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>' +
-    afterCube + '</svg>';
+    beforeCube + afterCube + '</svg>';
 }
 
 function renderAlgorithmVisual(variant) {
