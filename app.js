@@ -898,7 +898,9 @@ function moveGlyphSvg(move, view = { front: 'F', back: 'B', right: 'R', left: 'L
     }
   }
 
-  const ink = '#303d9d';
+  const isDarkTheme = document.documentElement.dataset.theme === 'dark';
+  const ink = isDarkTheme ? '#62b6ff' : '#303d9d';
+  const markerFill = isDarkTheme ? '#245b91' : '#303d9d';
   let arrow = '';
   if (mode === 'curve') {
     arrow = direction === 'cw'
@@ -933,13 +935,13 @@ function moveGlyphSvg(move, view = { front: 'F', back: 'B', right: 'R', left: 'L
     ? '<g transform="translate(-5 2) scale(.78 .88)">' + arrow + '</g><g transform="translate(5 2) scale(.78 .88)">' + arrow + '</g>'
     : arrow;
   const halfTurn = move.turns === 2
-    ? '<g><rect x="23" y="0" width="24" height="13" rx="3.5" fill="#303d9d"/><text x="35" y="9.8" text-anchor="middle" font-size="8.2" font-weight="900" fill="#fff">180°</text></g>'
+    ? '<g><rect x="23" y="0" width="24" height="13" rx="3.5" fill="' + markerFill + '"/><text x="35" y="9.8" text-anchor="middle" font-size="8.2" font-weight="900" fill="#fff">180°</text></g>'
     : '';
   const rearMarker = isBackFace
-    ? '<rect x="14" y="44" width="20" height="7" rx="2.5" fill="#303d9d"/><text x="24" y="49.2" text-anchor="middle" font-size="4.3" font-weight="800" letter-spacing=".35" fill="#fff">' + i18nText('rear') + '</text>'
+    ? '<rect x="14" y="44" width="20" height="7" rx="2.5" fill="' + markerFill + '"/><text x="24" y="49.2" text-anchor="middle" font-size="4.3" font-weight="800" letter-spacing=".35" fill="#fff">' + i18nText('rear') + '</text>'
     : '';
   const rearFrame = isBackFace
-    ? '<rect x="3.5" y="3.5" width="41" height="41" rx="1" fill="none" stroke="#303d9d" stroke-width=".8" stroke-dasharray="2 1.5"/>'
+    ? '<rect x="3.5" y="3.5" width="41" height="41" rx="1" fill="none" stroke="' + ink + '" stroke-width=".8" stroke-dasharray="2 1.5"/>'
     : '';
   return '<svg viewBox="0 0 48 52" role="img" aria-label="' + moveText(move) +
     '" xmlns="http://www.w3.org/2000/svg">' + cells.join('') + rearFrame + displayedArrow + halfTurn + rearMarker + '</svg>';
