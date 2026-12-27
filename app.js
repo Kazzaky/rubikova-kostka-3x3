@@ -39,7 +39,22 @@ const STAGES = [
     title: 'Bílý kříž',
     intro: 'Přesuň čtyři bílé hrany ze žluté strany na bílou. Každou hranu nejprve barevně srovnej se stejně barevným středem.',
     variants: [
-      { focus: 'whiteEdges', title: 'Modro-bílá hrana', description: 'Otoč horní žlutou vrstvu, až modrá nálepka leží nad modrým středem. Potom otoč modrou přední stranu o 180°.', orientation: 'Žlutá nahoře · bílá dole · modrá vpředu.', setup: invert(seq(['U', 'F2'])), moves: seq(['U', 'F2']), tip: 'Po srovnání boční barvy se hrana přesune dolů půlotáčkou odpovídající strany.' }
+      {
+        focus: 'whiteCross',
+        title: 'Celý postup · čtyři hrany',
+        description: 'Výchozí stav má všechny čtyři bílé hrany kolem žlutého středu. Postupně je vlož dolů: modrou, červenou, zelenou a oranžovou hranou k jejich středům.',
+        orientation: 'Žlutá nahoře · čtyři bílé nálepky kolem žlutého středu. Kostku nepřetáčej.',
+        setup: invert(seq(['F2', 'R2', 'B2', 'L2'])),
+        moves: seq(['F2', 'R2', 'B2', 'L2']),
+        moveGroups: [
+          { start: 0, label: '1 / 4 · modro-bílá hrana' },
+          { start: 1, label: '2 / 4 · červeno-bílá hrana' },
+          { start: 2, label: '3 / 4 · zeleno-bílá hrana' },
+          { start: 3, label: '4 / 4 · oranžovo-bílá hrana' }
+        ],
+        algorithm: 'Opakované pravidlo: srovnej boční barvu bílé hrany se stejně barevným středem → otoč odpovídající boční stranu o 180°.',
+        tip: 'Krátký algoritmus se opakuje pro každou ze čtyř hran. Čtyři animované kroky ukazují celý postup za sebou.'
+      }
     ]
   },
   {
@@ -63,30 +78,59 @@ const STAGES = [
     title: 'Žlutý kříž',
     intro: 'Na horní žluté straně vytvoř kříž. Druhé barvy hran zatím neřeš.',
     variants: [
-      { focus: 'yellowEdges', title: 'Tvar L', description: 'Drž žluté hrany vzadu a vlevo. Proveď postup pro žlutý kříž.', orientation: 'Žlutá nahoře · modrá vpředu · červená vpravo.', setup: invert(seq(['F', 'R', 'U', "R'", "U'", "F'"])), moves: seq(['F', 'R', 'U', "R'", "U'", "F'"]), tip: 'Po dokončení zkontroluj, zda se žlutý vzor změnil na přímku nebo kříž.' },
-      { focus: 'yellowEdges', title: 'Přímka', description: 'Drž žlutou přímku vodorovně zleva doprava. Použij stejný postup.', orientation: 'Žlutá nahoře · modrá vpředu · červená vpravo.', setup: invert(seq(['F', 'R', 'U', "R'", "U'", "F'"])), moves: seq(['F', 'R', 'U', "R'", "U'", "F'"]), tip: 'Přímka musí být vodorovně, nikoli zepředu dozadu.' },
-      { focus: 'yellowEdges', title: 'Tečka', description: 'Z tečky nejprve vytvoř tvar L. Pak horní vrstvu natoč do správné polohy a postup pro tvar L zopakuj.', orientation: 'Žlutá nahoře · modrá vpředu · červená vpravo.', setup: invert(seq([...['F', 'R', 'U', "R'", "U'", "F'"], 'U2', ...['F', 'R', 'U', "R'", "U'", "F'"]])), moves: seq([...['F', 'R', 'U', "R'", "U'", "F'"], 'U2', ...['F', 'R', 'U', "R'", "U'", "F'"]]), tip: 'Po první části znovu zkontroluj tvar žlutých hran. Pak natoč L a opakuj.' }
+      { focus: 'yellowCross', title: 'Tvar L', description: 'Drž dvě žluté hrany sousedně vzadu a vlevo. Tento postup natočí obě zbývající žluté hrany nahoru.', orientation: 'Žlutá nahoře · žluté hrany vzadu a vlevo · modrá vpředu.', setup: invert(seq(['F', 'U', 'R', "U'", "R'", "F'"])), moves: seq(['F', 'U', 'R', "U'", "R'", "F'"]), tip: 'Po dokončení má žlutá strana celý kříž. Pokud vznikne přímka, použij variantu Přímka.' },
+      { focus: 'yellowCross', title: 'Přímka', description: 'Drž dvě žluté hrany proti sobě vodorovně zleva doprava. Použij postup pro přímku.', orientation: 'Žlutá nahoře · žlutá přímka zleva doprava · modrá vpředu.', setup: invert(seq(['F', 'R', 'U', "R'", "U'", "F'"])), moves: seq(['F', 'R', 'U', "R'", "U'", "F'"]), tip: 'Přímka musí být vodorovně, nikoli zepředu dozadu.' },
+      { focus: 'yellowCross', title: 'Tečka', description: 'Na horní straně není žádná žlutá hrana. Nejprve proveď postup pro vznik tvaru L, horní žlutou vrstvu otoč o 180° a dokonči postup pro tvar L.', orientation: 'Žlutá nahoře · žádná žlutá hrana na horní straně · modrá vpředu.', setup: invert(seq([...['F', 'R', 'U', "R'", "U'", "F'"], 'U2', ...['F', 'U', 'R', "U'", "R'", "F'"]])), moves: seq([...['F', 'R', 'U', "R'", "U'", "F'"], 'U2', ...['F', 'U', 'R', "U'", "R'", "F'"]]), tip: 'Prvních šest tahů vytvoří L. Půl otáčky horní vrstvy natočí L a posledních šest tahů dokončí kříž.' }
     ]
   },
   {
     title: 'Žluté hrany ke středům',
     intro: 'Žlutý kříž už je hotový. Srovnej boční barvu každé žluté hrany se stejně barevným středem.',
     variants: [
-      { focus: 'yellowEdges', title: 'Protočení tří hran', description: 'Jednu správnou žlutou hranu drž vzadu. Cyklus přesune ostatní tři hrany na odpovídající strany.', orientation: 'Žlutá nahoře · bílá dole · modrá vpředu · červená vpravo. Správná hrana vzadu.', setup: invert(seq(['R', "U'", 'R', 'U', 'R', 'U', 'R', "U'", "R'", "U'", 'R2'])), moves: seq(['R', "U'", 'R', 'U', 'R', 'U', 'R', "U'", "R'", "U'", 'R2']), tip: 'Po každém cyklu zkontroluj barvy všech čtyř bočních středů. Pokud je třeba, natoč horní vrstvu.' }
+      {
+        focus: 'yellowEdges',
+        title: 'Protočení tří hran',
+        description: 'Jednu správně zarovnanou žlutou hranu drž vzadu. Algoritmus protočí zbývající tři hrany kolem žlutého středu.',
+        orientation: 'Žlutá nahoře · správná zeleno-žlutá hrana vzadu. Kostku nepřetáčej.',
+        setup: invert(seq(['F2', 'U', 'L', "R'", 'F2', "L'", 'R', 'U', 'F2'])),
+        moves: seq(['F2', 'U', 'L', "R'", 'F2', "L'", 'R', 'U', 'F2']),
+        tip: 'Po cyklu zkontroluj boční barvy hran proti středům. PDF ukazuje tuto variantu se zelenou správnou hranou vzadu.'
+      },
+      {
+        focus: 'yellowEdges',
+        infoOnly: true,
+        title: 'Když nesedí jen dvě hrany',
+        description: 'Samostatná výměna jediné dvojice hran není na platné kostce 3×3 možná. Pokud vypadají špatně jen dvě, zkontroluj také polohu rohů a to, zda jsou hrany opravdu zarovnané podle středů.',
+        orientation: 'Žlutá nahoře · středy určují cílovou barvu každé hrany.',
+        setup: [],
+        moves: [],
+        algorithm: 'Tato metoda používá cyklus tří hran s jednou správnou hranou vzadu. Rohy se kontrolují a permutují v následujících fázích.',
+        tip: 'Nezaměňuj dvě špatně zarovnané hrany za samostatný algoritmus pro jejich výměnu. Na platné kostce se musí zachovat parita hran a rohů.'
+      }
     ]
   },
   {
     title: 'Správné místo rohů',
     intro: 'Zkontroluj, zda každý žlutý roh leží mezi třemi středy svých barev. Žlutá nálepka zatím nemusí mířit nahoru.',
     variants: [
-      { focus: 'yellowCorners', keepCenters: false, title: 'Vyhledání správného rohu', description: 'Pokud jeden roh sedí, nastav kameru tak, abys ho snadno viděl vpředu-vpravo nahoře. Pokud nesedí žádný, proveď nejprve cyklus rohů.', orientation: 'Žlutá nahoře · bílá dole · modrá vpředu · červená vpravo.', setup: invert(seq(['U', 'R', "U'", "L'", 'U', "R'", "U'", 'L'])), moves: seq(['U', 'R', "U'", "L'", 'U', "R'", "U'", 'L']), tip: 'Správné místo poznáš podle tří barev rohu a tří sousedních středů, ne podle žluté nálepky.' }
+      {
+        focus: 'yellowCorners',
+        infoOnly: true,
+        title: 'Jak poznat správně umístěný roh',
+        description: 'Porovnej tři barvy každého žlutého rohu se třemi sousedními středy. Roh je správně umístěný, i když žlutá nálepka míří do strany.',
+        orientation: 'Žlutá nahoře · kamera může změnit úhel, kostka zůstává ve stejné fyzické orientaci.',
+        setup: [],
+        moves: [],
+        algorithm: 'Toto je kontrolní fáze, nikoli algoritmus. Pokud žádný roh nesedí, pokračuj cyklem ve fázi 8. Pokud sedí všechny čtyři, přejdi k fázi 9.',
+        tip: 'Správné místo určuje trojice barev rohu a sousedních středů. Natočení žluté nálepky se řeší až ve fázi 9.'
+      }
     ]
   },
   {
     title: 'Prohození rohů',
     intro: 'Jeden správný roh nech na místě. Cyklus prohodí zbývající tři rohy žluté vrstvy.',
     variants: [
-      { focus: 'yellowCorners', keepCenters: false, title: 'Protočení tří rohů', description: 'Jeden správně umístěný roh drž vpředu-vpravo nahoře. Proveď cyklus a znovu zkontroluj pozice rohů.', orientation: 'Žlutá nahoře · bílá dole · modrá vpředu · červená vpravo.', setup: invert(seq(["U'", "L'", 'U', 'R', "U'", 'L', 'U', "R'"])), moves: seq(["U'", "L'", 'U', 'R', "U'", 'L', 'U', "R'"]), tip: 'Po dokončení jsou všechny čtyři rohy na správných místech. Jejich natočení vyřeší poslední fáze.' }
+      { focus: 'yellowCorners', keepCenters: false, title: 'Protočení tří rohů', description: 'Jeden správně umístěný roh drž vpředu-vpravo nahoře. Proveď cyklus a znovu zkontroluj pozice rohů.', orientation: 'Žlutá nahoře · bílá dole · modrá vpředu · červená vpravo.', setup: invert(seq(['U', 'R', "U'", "L'", 'U', "R'", "U'", 'L'])), moves: seq(['U', 'R', "U'", "L'", 'U', "R'", "U'", 'L']), tip: 'Po dokončení jsou všechny čtyři rohy na správných místech. Jejich natočení vyřeší poslední fáze.' }
     ]
   },
   {
@@ -109,16 +153,18 @@ function moveText(move) {
 function moveSymbol(move) { return move.turns === 2 ? '180°' : move.turns === 1 ? '↻' : '↺'; }
 
 
-function cubeArtworkGroup(stageIndex, concept = null, variation = 0) {
+function cubeArtworkGroup(stageIndex, concept = null, variation = 0, view = 'standard') {
   const xs = [-1, -1 / 3, 1 / 3, 1];
-  const zs = [-1, -1 / 3, 1 / 3, 1];
-  const zFrontToBack = [1, 1 / 3, -1 / 3, -1];
+  const zs = [-1, -1 / 3, 1 / 3, -1];
+  const depth = [1, 1 / 3, -1 / 3, -1];
   const ys = [1, 1 / 3, -1 / 3, -1];
   const gray = '#dce3eb';
-  const colors = { U: '#f1d32a', F: '#2456cd', R: '#df3d40' };
+  const colors = { U: '#f1d32a', D: '#fffefa', F: '#2456cd', R: '#df3d40', L: '#f28a32' };
   const top = (x, z) => [62 + (x - z) * 29, 8 + (x + z + 2) * 15];
   const front = (x, y) => [62 + (x - 1) * 29, 8 + (x + 3) * 15 + (1 - y) * 28];
   const right = (z, y) => [62 + (1 - z) * 29, 8 + (z + 3) * 15 + (1 - y) * 28];
+  const frontBelow = (x, y) => [62 + (x - 1) * 29, 53 + 15 * x + (y + 1) * 28];
+  const rightBelow = (z, y) => [62 + (1 - z) * 29, 53 + 15 * z + (y + 1) * 28];
   const polygon = (points, fill) =>
     '<polygon points="' + points.map(p => p.map(n => n.toFixed(2)).join(',')).join(' ') +
     '" fill="' + fill + '" stroke="#263746" stroke-width="1.15" stroke-linejoin="round"/>';
@@ -138,13 +184,27 @@ function cubeArtworkGroup(stageIndex, concept = null, variation = 0) {
       return match ? match[3] : gray;
     }
     if (concept === 'corner') {
-      const highlightedCorner = [['U', 2, 2, colors.U], ['F', 0, 2, colors.F], ['R', 0, 0, colors.R]];
-      const corners = [highlightedCorner, highlightedCorner, highlightedCorner];
+      const corners = [
+        [['U', 2, 2, colors.U], ['F', 0, 2, colors.F], ['R', 0, 0, colors.R]],
+        [['U', 2, 0, colors.U], ['F', 0, 0, colors.F], ['L', 0, 0, colors.L]],
+        [['D', 2, 2, colors.D], ['F', 2, 2, colors.F], ['R', 2, 0, colors.R]]
+      ];
       const match = corners[variation].find(item => item[0] === face && item[1] === row && item[2] === col);
       return match ? match[3] : gray;
     }
 
     if (row === 1 && col === 1) return colors[face] || gray;
+
+    if (view === 'below') {
+      if (stageIndex === 1 && face === 'D' && (
+        (row === 0 && col === 1) || (row === 1 && col === 0) ||
+        (row === 1 && col === 2) || (row === 2 && col === 1)
+      )) return colors.D;
+      if (stageIndex === 2 && face === 'D') return colors.D;
+      if ((stageIndex === 1 || stageIndex === 2) &&
+          ((face === 'F' && row === 2) || (face === 'R' && row === 2))) return colors[face];
+      return gray;
+    }
 
     if (stageIndex === 0 && face === 'U' && (
       (row === 0 && col === 1) || (row === 1 && col === 0) ||
@@ -156,9 +216,10 @@ function cubeArtworkGroup(stageIndex, concept = null, variation = 0) {
 
     if (stageIndex === 2 && ((face === 'F' && row === 2) || (face === 'R' && row === 2))) return colors[face];
 
-    if (stageIndex === 3 && ((face === 'F' && row === 1) || (face === 'R' && row === 1))) return colors[face];
+    if (stageIndex === 3 && ((face === 'F' && row >= 1) || (face === 'R' && row >= 1))) return colors[face];
 
-    if (stageIndex === 5 && ((face === 'F' && row === 0 && col === 1) || (face === 'R' && row === 0 && col === 1))) return colors[face];
+    if (stageIndex === 5 && ((face === 'F' && row === 0 && col === 1) ||
+      (face === 'R' && row === 0 && col === 1))) return colors[face];
 
     if ((stageIndex === 4 || stageIndex === 5) && face === 'U' && (
       (row === 0 && col === 1) || (row === 1 && col === 0) ||
@@ -176,11 +237,33 @@ function cubeArtworkGroup(stageIndex, concept = null, variation = 0) {
     }
 
     if (stageIndex === 8 && face === 'U') return colors.U;
-
     return gray;
   }
 
   const cells = [];
+  if (view === 'below') {
+    // Camera looks up at the fixed white underside; the cube itself is not rotated.
+    for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) {
+      cells.push(polygon([
+        top(xs[c], zs[r]), top(xs[c + 1], zs[r]),
+        top(xs[c + 1], zs[r + 1]), top(xs[c], zs[r + 1])
+      ], sticker('D', r, c)));
+    }
+    for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) {
+      cells.push(polygon([
+        frontBelow(xs[c], ys[r]), frontBelow(xs[c + 1], ys[r]),
+        frontBelow(xs[c + 1], ys[r + 1]), frontBelow(xs[c], ys[r + 1])
+      ], sticker('F', r, c)));
+    }
+    for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) {
+      cells.push(polygon([
+        rightBelow(depth[c], ys[r]), rightBelow(depth[c + 1], ys[r]),
+        rightBelow(depth[c + 1], ys[r + 1]), rightBelow(depth[c], ys[r + 1])
+      ], sticker('R', r, c)));
+    }
+    return cells.join('');
+  }
+
   for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) {
     cells.push(polygon([
       top(xs[c], zs[r]), top(xs[c + 1], zs[r]),
@@ -193,29 +276,36 @@ function cubeArtworkGroup(stageIndex, concept = null, variation = 0) {
       front(xs[c + 1], ys[r + 1]), front(xs[c], ys[r + 1])
     ], sticker('F', r, c)));
   }
+  const sideFace = view === 'left' ? 'L' : 'R';
   for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) {
     cells.push(polygon([
-      right(zFrontToBack[c], ys[r]), right(zFrontToBack[c + 1], ys[r]),
-      right(zFrontToBack[c + 1], ys[r + 1]), right(zFrontToBack[c], ys[r + 1])
-    ], sticker('R', r, c)));
+      right(depth[c], ys[r]), right(depth[c + 1], ys[r]),
+      right(depth[c + 1], ys[r + 1]), right(depth[c], ys[r + 1])
+    ], sticker(sideFace, r, c)));
   }
-  return cells.join('');
+  const drawing = cells.join('');
+  return view === 'left'
+    ? '<g transform="translate(124 0) scale(-1 1)">' + drawing + '</g>'
+    : drawing;
 }
 
 function cubeSvgMarkup(stageIndex) {
+  const view = stageIndex === 1 || stageIndex === 2 ? 'below' : 'standard';
   return '<svg viewBox="0 0 124 136" role="presentation" focusable="false" xmlns="http://www.w3.org/2000/svg">' +
-    cubeArtworkGroup(stageIndex) + '</svg>';
+    cubeArtworkGroup(stageIndex, null, 0, view) + '</svg>';
 }
 
 function conceptArtSvg(kind) {
-  const cubes = [0, 1, 2].map(i =>
-    '<g transform="translate(' + (7 + i * 118) + ', 8) scale(.82)">' +
-    cubeArtworkGroup(0, kind, i) + '</g>'
-  ).join('');
+  const cubes = [0, 1, 2].map(i => {
+    const view = kind === 'corner' ? ['standard', 'left', 'below'][i] : 'standard';
+    return '<g transform="translate(' + (7 + i * 118) + ', 8) scale(.82)">' +
+      cubeArtworkGroup(0, kind, i, view) + '</g>';
+  }).join('');
   const desktop = '<svg class="concept-art-desktop" viewBox="0 0 360 130" role="presentation" focusable="false" xmlns="http://www.w3.org/2000/svg">' +
     cubes + '</svg>';
+  const mobileView = kind === 'corner' ? 'standard' : 'standard';
   const mobile = '<svg class="concept-art-mobile" viewBox="0 0 124 136" role="presentation" focusable="false" xmlns="http://www.w3.org/2000/svg">' +
-    cubeArtworkGroup(0, kind, 0) + '</svg>';
+    cubeArtworkGroup(0, kind, 0, mobileView) + '</svg>';
   return desktop + mobile;
 }
 
@@ -250,6 +340,8 @@ let activeAnimation = false;
 let loopToken = 0;
 let currentMoves = [];
 let currentSetup = [];
+let currentGroups = [];
+let currentAlgorithm = '';
 let moveGeneration = 0;
 let speed = 1;
 let toastTimer;
@@ -395,17 +487,24 @@ function makeCubeScene(canvas, { hero = false } = {}) {
       const stickers = c.userData.stickers || [];
       const isCenter = stickers.length === 1;
       let highlight = focus === 'full';
+      const isWhiteLayerPiece = stickers.includes('white') && (stickers.length === 2 || stickers.length === 3);
       if (focus === 'whiteEdges') highlight = stickers.length === 2 && stickers.includes('white');
-      if (focus === 'whiteCorners') highlight = stickers.length === 3 && stickers.includes('white');
-      if (focus === 'middleEdges') highlight = stickers.length === 2 && !stickers.includes('yellow') && !stickers.includes('white');
+      if (focus === 'whiteCross') highlight = stickers.length === 2 && stickers.includes('white');
+      if (focus === 'whiteCorners') highlight = isWhiteLayerPiece;
+      if (focus === 'middleEdges') highlight = isWhiteLayerPiece ||
+        (stickers.length === 2 && !stickers.includes('yellow') && !stickers.includes('white'));
+      if (focus === 'yellowCross') highlight = stickers.length === 2 && stickers.includes('yellow');
       if (focus === 'yellowEdges') highlight = stickers.length === 2 && stickers.includes('yellow');
       if (focus === 'yellowCorners') highlight = stickers.length === 3 && stickers.includes('yellow');
-      const show = highlight || (keepCenters && isCenter) || focus === 'full';
       c.userData.materials.forEach((mat, index) => {
         if (c.userData.faceStickerIndexes[index]) {
           const colorName = ['red','orange','yellow','white','blue','green'][index];
           const colorMap = { red: PALETTE.red, orange: PALETTE.orange, yellow: PALETTE.yellow, white: PALETTE.white, blue: PALETTE.blue, green: PALETTE.green };
-          mat.color.set(show ? colorMap[colorName] : gray);
+          const showCenter = isCenter; // centers always remain colored as orientation references
+          const showSticker = focus === 'full' || showCenter ||
+            (highlight && !(focus === 'whiteEdges' && colorName !== 'white') &&
+             !(focus === 'yellowCross' && colorName !== 'yellow'));
+          mat.color.set(showSticker ? colorMap[colorName] : gray);
         }
       });
     });
@@ -503,6 +602,8 @@ function loadVariant() {
   const variant = STAGES[stageIndex].variants[variantIndex];
   currentMoves = variant.moves;
   currentSetup = variant.setup || [];
+  currentGroups = variant.moveGroups || [];
+  currentAlgorithm = variant.algorithm || '';
   cube3d.reset();
   cube3d.applyFocus(variant.focus || 'full', variant.keepCenters !== false);
   currentSetup.forEach(m => cube3d.rotateInstant(m));
@@ -514,6 +615,13 @@ function loadVariant() {
   variantDescription.textContent = variant.description;
   variantOrientation.textContent = variant.orientation;
   variantTip.textContent = variant.tip;
+  const algorithmNote = document.querySelector('#algorithm-note');
+  algorithmNote.hidden = !currentAlgorithm;
+  algorithmNote.textContent = currentAlgorithm;
+  const infoOnly = variant.infoOnly === true;
+  playButton.disabled = infoOnly || currentMoves.length === 0;
+  document.querySelector('#next-button').disabled = infoOnly || currentMoves.length === 0;
+  document.querySelector('#previous-button').disabled = infoOnly || currentMoves.length === 0;
   moveCountSmall.textContent = `${currentMoves.length} ${currentMoves.length === 1 ? 'TAH' : 'TAHŮ'}`;
   renderMoveList();
   updateMoveDisplay();
@@ -551,6 +659,13 @@ function populateVariantSelect() {
 function renderMoveList() {
   moveList.innerHTML = '';
   currentMoves.forEach((move, i) => {
+    const group = currentGroups.find(item => item.start === i);
+    if (group) {
+      const heading = document.createElement('div');
+      heading.className = 'move-group-heading';
+      heading.textContent = group.label;
+      moveList.append(heading);
+    }
     const row = document.createElement('button');
     row.type = 'button';
     row.className = `move-row${i === stepIndex ? ' active' : ''}${i < stepIndex ? ' done' : ''}`;
@@ -571,11 +686,13 @@ function updateMoveDisplay() {
     moveSubtitle.textContent = `Tah ${stepIndex + 1} z ${count}`;
     moveSymbolEl.textContent = moveSymbol(active);
   } else {
-    moveTitle.textContent = count ? 'Ukázka dokončena' : 'Připraveno';
-    moveSubtitle.textContent = count ? 'Můžeš si přehrát postup znovu.' : 'Vyber tah a spusť animaci.';
-    moveSymbolEl.textContent = '✓';
+    const infoOnly = STAGES[stageIndex].variants[variantIndex].infoOnly === true;
+    moveTitle.textContent = infoOnly ? 'Informativní fáze' : count ? 'Ukázka dokončena' : 'Připraveno';
+    moveSubtitle.textContent = infoOnly ? 'V této fázi se kontroluje stav kostky, neprovádí se algoritmus.' : count ? 'Můžeš si přehrát postup znovu.' : 'Vyber tah a spusť animaci.';
+    moveSymbolEl.textContent = infoOnly ? 'i' : '✓';
   }
-  lessonStatus.textContent = stepIndex === count ? 'DOKONČENO' : stepIndex ? 'ROZEHRÁNO' : 'PŘIPRAVENO';
+  const infoOnly = STAGES[stageIndex].variants[variantIndex].infoOnly === true;
+  lessonStatus.textContent = infoOnly ? 'INFORMACE' : stepIndex === count ? 'DOKONČENO' : stepIndex ? 'ROZEHRÁNO' : 'PŘIPRAVENO';
   renderMoveList();
 }
 async function playOne() {
@@ -604,6 +721,7 @@ async function playOne() {
 async function playAll() {
   if (running) { stopPlayback(); return; }
   if (activeAnimation) { showToast('Právě probíhá jeden tah. Chvíli počkej.'); return; }
+  if (!currentMoves.length) return;
   if (stepIndex >= currentMoves.length) await jumpTo(0);
   running = true;
   const token = ++loopToken;
