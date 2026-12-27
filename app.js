@@ -97,7 +97,7 @@ const STAGES = [
         tip: 'Po cyklu zkontroluj boční barvy hran proti středům. PDF ukazuje tuto variantu se zelenou správnou hranou vzadu.'
       },
       {
-        focus: 'yellowEdges',
+        focus: 'yellowEdgesAndCorners',
         title: 'Prohození dvou protilehlých hran',
         description: 'Tento doplňkový případ ukazuje prohozenou levou a pravou horní hranu. T-postup je vymění a současně prohodí dva horní rohy na pravé straně.',
         orientation: 'Žlutá nahoře · modrá vpředu · prohozené hrany vlevo a vpravo.',
