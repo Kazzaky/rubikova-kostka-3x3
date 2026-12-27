@@ -212,8 +212,11 @@ function conceptArtSvg(kind) {
     '<g transform="translate(' + (7 + i * 118) + ', 8) scale(.82)">' +
     cubeArtworkGroup(0, kind, i) + '</g>'
   ).join('');
-  return '<svg viewBox="0 0 360 130" role="presentation" focusable="false" xmlns="http://www.w3.org/2000/svg">' +
+  const desktop = '<svg class="concept-art-desktop" viewBox="0 0 360 130" role="presentation" focusable="false" xmlns="http://www.w3.org/2000/svg">' +
     cubes + '</svg>';
+  const mobile = '<svg class="concept-art-mobile" viewBox="0 0 124 136" role="presentation" focusable="false" xmlns="http://www.w3.org/2000/svg">' +
+    cubeArtworkGroup(0, kind, 0) + '</svg>';
+  return desktop + mobile;
 }
 
 const stageGrid = document.querySelector('#phase-grid');
