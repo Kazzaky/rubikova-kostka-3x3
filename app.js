@@ -46,13 +46,13 @@ const STAGES = [
       { focus: 'whiteEdges', title: 'Bílá nálepka na boku', description: 'Ukázková hrana má bílou nálepku na přední ploše. Otoč červenou pravou stranu tak, aby se bílá nálepka přesunula nahoru.', orientation: 'Žlutá nahoře · bílá dole · modrá vpředu · červená vpravo.', setup: seq(['R']), moves: seq(['R']), tip: 'Kostku nepřetáčej. Sleduj bílou nálepku na hraně mezi modrou a červenou stranou.' },
       {
         focus: 'whiteEdges',
-        title: 'Hrana u žlutého středu · bílá nálepka na boku',
-        description: 'Bílá hrana už leží v horní vrstvě vedle žlutého středu, ale bílá nálepka míří do boku místo nahoru. Nejdřív ji přesuň z horní vrstvy dočasným tahem přední strany, potom horní vrstvu pootoč a vrať hranu tak, aby bílá nálepka směřovala nahoru. Zkontroluj, že se při tom neuvolní již hotové bílé lístky.',
-        orientation: 'Žlutá nahoře · hrana v horní vrstvě vedle žlutého středu · bílá nálepka na přední boční ploše.',
-        setup: [],
-        moves: seq(['F', 'U', "F'"]),
-        algorithm: 'F → U → F′',
-        tip: 'Tento postup použij jen tehdy, když je cílová hrana na přední pozici horní vrstvy. Po otočení horní vrstvy zkontroluj orientaci bílé nálepky a stav ostatních lístků.'
+        title: 'Bílá hrana nahoře · bílá nálepka na boku',
+        description: 'Ukázková bílo-modrá hrana už je v horní vrstvě hned vedle žlutého středu, ale bílá nálepka míří dopředu a modrá nálepka nahoru. Otoč modrou přední stranu o čtvrt otáčky a potom červenou pravou stranu o čtvrt otáčky. Hrana se přesune nad žlutý střed a bílá nálepka bude mířit nahoru.',
+        orientation: 'Žlutá nahoře · modrá vpředu · bílo-modrá hrana vpředu nahoře · bílá nálepka míří dopředu.',
+        setup: seq(['D', 'R', "F'"]),
+        moves: seq(['F', 'R']),
+        algorithm: 'Přední modrou stranu otoč o 90° a poté pravou červenou stranu o 90°.',
+        tip: 'Ukázka začíná s jedinou bílou hranou v horní vrstvě a bílou nálepkou na přední ploše. Po dvou tazích míří bílá nálepka nahoru. Ostatní bílé hrany zůstávají dole.'
       }
     ]
   },
@@ -449,7 +449,8 @@ const APP_I18N = {
         intro: 'Place four white edges around the yellow centre. Ignore the second colour of each edge for now. If the spot where you want to move a white sticker is already occupied by another white edge, turn the yellow top face first to free a spot.',
         variants: [
           TRANSLATION_VARIANT('White sticker on the bottom', 'Find a white edge on the bottom face. Turn its neighbouring side face by 180° to move the white sticker to the top, beside the yellow centre.', 'Yellow on top · white on the bottom · blue in front · red on the right.', 'A half-turn moves the white sticker from the bottom face to the top.'),
-          TRANSLATION_VARIANT('White sticker on a side', 'The sample edge has its white sticker facing the front. Turn the red right face so the white sticker moves to the top.', 'Yellow on top · white on the bottom · blue in front · red on the right.', 'Do not rotate the cube itself. Follow the white sticker on the edge between the blue and red faces.')
+          TRANSLATION_VARIANT('White sticker on a side', 'The sample edge has its white sticker facing the front. Turn the red right face so the white sticker moves to the top.', 'Yellow on top · white on the bottom · blue in front · red on the right.', 'Do not rotate the cube itself. Follow the white sticker on the edge between the blue and red faces.'),
+          TRANSLATION_VARIANT('White edge in the top layer · white sticker on the side', 'The blue-white edge is already in the top layer beside the yellow centre, but its white sticker faces forward and its blue sticker faces up. Turn the blue front face by a quarter turn, then turn the red right face by a quarter turn. The edge moves above the yellow centre with its white sticker facing up.', 'Yellow on top · blue in front · blue-white edge at the upper-front position · white sticker facing forward.', 'The sample starts with exactly one white edge in the top layer and its white sticker on the front face. After two moves, the white sticker faces up. The other white edges remain on the bottom.', 'Turn the blue front face by 90°, then the red right face by 90°.')
         ]
       },
       {
@@ -590,7 +591,8 @@ const APP_I18N = {
         intro: 'Расположи четыре белых ребра вокруг жёлтого центра. Пока не обращай внимания на второй цвет каждого ребра. Если место, куда нужно перенести белую наклейку, уже занято другим белым ребром, сначала поверни верхнюю жёлтую сторону, чтобы освободить место.',
         variants: [
           TRANSLATION_VARIANT('Белая наклейка снизу', 'Найди белое ребро на нижней стороне. Поверни соседнюю боковую сторону на 180°, чтобы перенести белую наклейку наверх, к жёлтому центру.', 'Жёлтый сверху · белый снизу · синий спереди · красный справа.', 'При повороте на 180° белая наклейка с нижней стороны перейдёт на верхнюю.'),
-          TRANSLATION_VARIANT('Белая наклейка сбоку', 'В примере белая наклейка ребра обращена вперёд. Поверни красную правую сторону, чтобы перенести белую наклейку наверх.', 'Жёлтый сверху · белый снизу · синий спереди · красный справа.', 'Не вращай сам куб. Следи за белой наклейкой на ребре между синей и красной сторонами.')
+          TRANSLATION_VARIANT('Белая наклейка сбоку', 'В примере белая наклейка ребра обращена вперёд. Поверни красную правую сторону, чтобы перенести белую наклейку наверх.', 'Жёлтый сверху · белый снизу · синий спереди · красный справа.', 'Не вращай сам куб. Следи за белой наклейкой на ребре между синей и красной сторонами.'),
+          TRANSLATION_VARIANT('Белое ребро в верхнем слое · белая наклейка сбоку', 'Сине-белое ребро уже находится в верхнем слое рядом с жёлтым центром, но белая наклейка направлена вперёд, а синяя — вверх. Поверни синюю переднюю сторону на четверть оборота, затем красную правую сторону на четверть оборота. Ребро переместится над жёлтым центром, а белая наклейка будет смотреть вверх.', 'Жёлтый сверху · синий спереди · сине-белое ребро спереди сверху · белая наклейка направлена вперёд.', 'Пример начинается с единственного белого ребра в верхнем слое, белая наклейка которого находится на передней стороне. После двух ходов белая наклейка будет смотреть вверх. Остальные белые рёбра остаются внизу.', 'Поверни синюю переднюю сторону на 90°, затем красную правую сторону на 90°.')
         ]
       },
       {
