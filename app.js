@@ -138,11 +138,8 @@ function cubeArtworkGroup(stageIndex, concept = null, variation = 0) {
       return match ? match[3] : gray;
     }
     if (concept === 'corner') {
-      const corners = [
-        [['U', 2, 2, colors.U], ['F', 0, 2, colors.F], ['R', 0, 0, colors.R]],
-        [['U', 0, 2, colors.U], ['R', 0, 2, colors.R], ['F', 0, 2, colors.F]],
-        [['F', 2, 2, colors.F], ['R', 2, 0, colors.R], ['U', 2, 2, colors.U]]
-      ];
+      const highlightedCorner = [['U', 2, 2, colors.U], ['F', 0, 2, colors.F], ['R', 0, 0, colors.R]];
+      const corners = [highlightedCorner, highlightedCorner, highlightedCorner];
       const match = corners[variation].find(item => item[0] === face && item[1] === row && item[2] === col);
       return match ? match[3] : gray;
     }
