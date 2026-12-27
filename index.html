@@ -54,12 +54,15 @@
       };
 
       root.dataset.theme = readTheme();
+      // Delegated handling works even if the 3D module is still loading or fails.
+      document.addEventListener('click', event => {
+        const button = event.target.closest?.('#theme-toggle');
+        if (!button) return;
+        event.preventDefault();
+        applyTheme(root.dataset.theme === 'dark' ? 'light' : 'dark');
+      });
       document.addEventListener('DOMContentLoaded', () => {
         updateButton();
-        const button = document.getElementById('theme-toggle');
-        if (button) button.addEventListener('click', () => {
-          applyTheme(root.dataset.theme === 'dark' ? 'light' : 'dark');
-        });
         document.getElementById('language-select')?.addEventListener('change', updateButton);
       });
     })();
