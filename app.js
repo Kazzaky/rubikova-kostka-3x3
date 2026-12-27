@@ -108,6 +108,115 @@ function moveText(move) {
 }
 function moveSymbol(move) { return move.turns === 2 ? '180°' : move.turns === 1 ? '↻' : '↺'; }
 
+
+function cubeArtworkGroup(stageIndex, concept = null, variation = 0) {
+  const xs = [-1, -1 / 3, 1 / 3, 1];
+  const zs = [-1, -1 / 3, 1 / 3, 1];
+  const zFrontToBack = [1, 1 / 3, -1 / 3, -1];
+  const ys = [1, 1 / 3, -1 / 3, -1];
+  const gray = '#dce3eb';
+  const colors = { U: '#f1d32a', F: '#2456cd', R: '#df3d40' };
+  const top = (x, z) => [62 + (x - z) * 29, 8 + (x + z + 2) * 15];
+  const front = (x, y) => [62 + (x - 1) * 29, 8 + (x + 3) * 15 + (1 - y) * 28];
+  const right = (z, y) => [62 + (1 - z) * 29, 8 + (z + 3) * 15 + (1 - y) * 28];
+  const polygon = (points, fill) =>
+    '<polygon points="' + points.map(p => p.map(n => n.toFixed(2)).join(',')).join(' ') +
+    '" fill="' + fill + '" stroke="#263746" stroke-width="1.15" stroke-linejoin="round"/>';
+
+  function sticker(face, row, col) {
+    if (concept === 'center') {
+      const selectedFace = ['U', 'F', 'R'][variation] || 'U';
+      return face === selectedFace && row === 1 && col === 1 ? colors[face] : gray;
+    }
+    if (concept === 'edge') {
+      const pairs = [
+        [['U', 2, 1, colors.U], ['F', 0, 1, colors.F]],
+        [['U', 1, 2, colors.U], ['R', 0, 1, colors.R]],
+        [['F', 1, 2, colors.F], ['R', 1, 0, colors.R]]
+      ];
+      const match = pairs[variation].find(item => item[0] === face && item[1] === row && item[2] === col);
+      return match ? match[3] : gray;
+    }
+    if (concept === 'corner') {
+      const corners = [
+        [['U', 2, 2, colors.U], ['F', 0, 2, colors.F], ['R', 0, 0, colors.R]],
+        [['U', 0, 2, colors.U], ['R', 0, 2, colors.R], ['F', 0, 2, colors.F]],
+        [['F', 2, 2, colors.F], ['R', 2, 0, colors.R], ['U', 2, 2, colors.U]]
+      ];
+      const match = corners[variation].find(item => item[0] === face && item[1] === row && item[2] === col);
+      return match ? match[3] : gray;
+    }
+
+    if (row === 1 && col === 1) return colors[face] || gray;
+
+    if (stageIndex === 0 && face === 'U' && (
+      (row === 0 && col === 1) || (row === 1 && col === 0) ||
+      (row === 1 && col === 2) || (row === 2 && col === 1)
+    )) return '#fffefa';
+
+    if (stageIndex === 1 && ((face === 'F' && row === 2 && col === 1) ||
+      (face === 'R' && row === 2 && col === 1))) return colors[face];
+
+    if (stageIndex === 2 && ((face === 'F' && row === 2) || (face === 'R' && row === 2))) return colors[face];
+
+    if (stageIndex === 3 && ((face === 'F' && row === 1) || (face === 'R' && row === 1))) return colors[face];
+
+    if ((stageIndex === 4 || stageIndex === 5) && face === 'U' && (
+      (row === 0 && col === 1) || (row === 1 && col === 0) ||
+      (row === 1 && col === 2) || (row === 2 && col === 1)
+    )) return colors.U;
+
+    if (stageIndex === 6 && face === 'U') {
+      const cornerColors = { '0,0': '#f28a32', '0,2': '#159a5d', '2,0': '#2456cd', '2,2': '#df3d40' };
+      return cornerColors[row + ',' + col] || gray;
+    }
+
+    if (stageIndex === 7 && face === 'U') {
+      const cornerColors = { '0,0': '#159a5d', '0,2': '#f28a32', '2,0': '#df3d40', '2,2': '#2456cd' };
+      return cornerColors[row + ',' + col] || gray;
+    }
+
+    if (stageIndex === 8 && face === 'U') return colors.U;
+
+    return gray;
+  }
+
+  const cells = [];
+  for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) {
+    cells.push(polygon([
+      top(xs[c], zs[r]), top(xs[c + 1], zs[r]),
+      top(xs[c + 1], zs[r + 1]), top(xs[c], zs[r + 1])
+    ], sticker('U', r, c)));
+  }
+  for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) {
+    cells.push(polygon([
+      front(xs[c], ys[r]), front(xs[c + 1], ys[r]),
+      front(xs[c + 1], ys[r + 1]), front(xs[c], ys[r + 1])
+    ], sticker('F', r, c)));
+  }
+  for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) {
+    cells.push(polygon([
+      right(zFrontToBack[c], ys[r]), right(zFrontToBack[c + 1], ys[r]),
+      right(zFrontToBack[c + 1], ys[r + 1]), right(zFrontToBack[c], ys[r + 1])
+    ], sticker('R', r, c)));
+  }
+  return cells.join('');
+}
+
+function cubeSvgMarkup(stageIndex) {
+  return '<svg viewBox="0 0 124 136" role="presentation" focusable="false" xmlns="http://www.w3.org/2000/svg">' +
+    cubeArtworkGroup(stageIndex) + '</svg>';
+}
+
+function conceptArtSvg(kind) {
+  const cubes = [0, 1, 2].map(i =>
+    '<g transform="translate(' + (7 + i * 118) + ', 8) scale(.82)">' +
+    cubeArtworkGroup(0, kind, i) + '</g>'
+  ).join('');
+  return '<svg viewBox="0 0 360 130" role="presentation" focusable="false" xmlns="http://www.w3.org/2000/svg">' +
+    cubes + '</svg>';
+}
+
 const stageGrid = document.querySelector('#phase-grid');
 const variantSelect = document.querySelector('#variant-select');
 const phaseTitle = document.querySelector('#phase-title');
@@ -139,6 +248,7 @@ let activeAnimation = false;
 let loopToken = 0;
 let currentMoves = [];
 let currentSetup = [];
+let moveGeneration = 0;
 let speed = 1;
 let toastTimer;
 
@@ -200,6 +310,7 @@ function makeCubeScene(canvas, { hero = false } = {}) {
   ];
   const stickerMats = Object.fromEntries(Object.entries(PALETTE).filter(([k]) => k !== 'plastic' && k !== 'outline').map(([k, v]) => [k, new THREE.MeshStandardMaterial({ color: v, roughness: .34, metalness: .02 })]));
   const cubies = [];
+  let activeMotion = null;
   const keyFor = (face) => ({ U: 'yellow', D: 'white', F: 'blue', B: 'green', R: 'red', L: 'orange' }[face]);
 
   function createCubies() {
@@ -250,8 +361,28 @@ function makeCubeScene(canvas, { hero = false } = {}) {
       }
     });
   }
+  function cancelAnimation() {
+    const motion = activeMotion;
+    if (!motion) return false;
+    activeMotion = null;
+    if (motion.frameId) cancelAnimationFrame(motion.frameId);
+    motion.selected.forEach((cubie, index) => {
+      motion.pivot.remove(cubie);
+      cubeRoot.add(cubie);
+      cubie.position.copy(motion.startPositions[index]);
+      cubie.quaternion.copy(motion.startQuaternions[index]);
+    });
+    scene.remove(motion.pivot);
+    motion.resolve(false);
+    return true;
+  }
   function reset() {
+    cancelAnimation();
     cubies.forEach(c => {
+      if (c.parent !== cubeRoot) {
+        c.parent?.remove(c);
+        cubeRoot.add(c);
+      }
       c.position.copy(c.userData.initial);
       c.quaternion.identity();
     });
@@ -277,39 +408,46 @@ function makeCubeScene(canvas, { hero = false } = {}) {
       });
     });
   }
-  let animationPromise = Promise.resolve();
-  async function animate(move, duration = 580) {
-    if (!move) return;
+  function animate(move, duration = 580) {
+    if (!move) return Promise.resolve(false);
+    cancelAnimation();
     const axis = FACE[move.face].axis;
     const targetAngle = -move.turns * Math.PI / 2;
     const pivot = new THREE.Group();
     scene.add(pivot);
     const selected = cubies.filter(c => c.position.dot(axis) > .5);
+    const startPositions = selected.map(c => c.position.clone());
+    const startQuaternions = selected.map(c => c.quaternion.clone());
     selected.forEach(c => pivot.add(c));
     const start = performance.now();
-    const total = duration;
+    const total = Math.max(80, Number(duration) || 580);
+
     return new Promise(resolve => {
+      const motion = { pivot, selected, startPositions, startQuaternions, frameId: 0, resolve };
+      activeMotion = motion;
       function frame(now) {
+        if (activeMotion !== motion) return;
         const t = Math.min(1, (now - start) / total);
         const eased = 1 - Math.pow(1 - t, 3);
-        pivot.rotation.set(0, 0, 0);
         pivot.quaternion.setFromAxisAngle(axis, targetAngle * eased);
-        if (t < 1) requestAnimationFrame(frame);
-        else {
-          pivot.updateMatrixWorld(true);
-          selected.forEach(c => {
-            const worldPos = c.getWorldPosition(new THREE.Vector3());
-            const worldQuat = c.getWorldQuaternion(new THREE.Quaternion());
-            pivot.remove(c);
-            cubeRoot.add(c);
-            c.position.set(Math.round(worldPos.x), Math.round(worldPos.y), Math.round(worldPos.z));
-            c.quaternion.copy(snapQuat(worldQuat));
-          });
-          scene.remove(pivot);
-          resolve();
+        if (t < 1) {
+          motion.frameId = requestAnimationFrame(frame);
+          return;
         }
+        pivot.updateMatrixWorld(true);
+        selected.forEach(c => {
+          const worldPos = c.getWorldPosition(new THREE.Vector3());
+          const worldQuat = c.getWorldQuaternion(new THREE.Quaternion());
+          pivot.remove(c);
+          cubeRoot.add(c);
+          c.position.set(Math.round(worldPos.x), Math.round(worldPos.y), Math.round(worldPos.z));
+          c.quaternion.copy(snapQuat(worldQuat));
+        });
+        scene.remove(pivot);
+        activeMotion = null;
+        resolve(true);
       }
-      requestAnimationFrame(frame);
+      motion.frameId = requestAnimationFrame(frame);
     });
   }
   function setCamera(preset) {
@@ -343,7 +481,7 @@ function makeCubeScene(canvas, { hero = false } = {}) {
     renderer.render(scene, camera);
   }
   render();
-  return { reset, rotateInstant, animate, setCamera, applyFocus, controls, renderer, scene, camera, cubies };
+  return { reset, cancelAnimation, rotateInstant, animate, setCamera, applyFocus, controls, renderer, scene, camera, cubies };
 }
 
 const hero3d = makeCubeScene(document.querySelector('#hero-cube'), { hero: true });
@@ -357,6 +495,9 @@ function stopPlayback() {
 }
 function loadVariant() {
   stopPlayback();
+  moveGeneration++;
+  cube3d.cancelAnimation();
+  activeAnimation = false;
   const variant = STAGES[stageIndex].variants[variantIndex];
   currentMoves = variant.moves;
   currentSetup = variant.setup || [];
@@ -382,7 +523,7 @@ function renderPhaseCards() {
     const card = document.createElement('button');
     card.className = `phase-card${i === stageIndex ? ' active' : ''}`;
     card.type = 'button';
-    card.innerHTML = `<span class="phase-thumb" aria-hidden="true"><i class="thumb-top"></i><i class="thumb-left"></i><i class="thumb-right"></i></span><span class="phase-info"><small>FÁZE ${i + 1}</small><strong>${stage.title}</strong></span><span class="phase-chevron">›</span>`;
+    card.innerHTML = `<span class="phase-thumb" aria-hidden="true">${cubeSvgMarkup(i)}</span><span class="phase-info"><small>FÁZE ${i + 1}</small><strong>${stage.title}</strong></span><span class="phase-chevron">›</span>`;
     card.addEventListener('click', () => {
       stageIndex = i;
       variantIndex = 0;
@@ -438,19 +579,29 @@ function updateMoveDisplay() {
 async function playOne() {
   if (activeAnimation || stepIndex >= currentMoves.length) return false;
   activeAnimation = true;
+  const generation = moveGeneration;
   const move = currentMoves[stepIndex];
   moveTitle.textContent = moveText(move);
   moveSubtitle.textContent = `Provádí se tah ${stepIndex + 1} z ${currentMoves.length}`;
   moveSymbolEl.textContent = moveSymbol(move);
   const duration = 560 * Number(document.querySelector('#speed-select').value || 1);
-  await cube3d.animate(move, duration);
-  stepIndex++;
-  activeAnimation = false;
-  updateMoveDisplay();
-  return true;
+  try {
+    const completed = await cube3d.animate(move, duration);
+    if (!completed || generation !== moveGeneration) return false;
+    stepIndex++;
+    updateMoveDisplay();
+    return true;
+  } catch (error) {
+    console.error('Animace tahu selhala:', error);
+    showToast('Animace se nepodařila dokončit. Zkus tah resetovat.');
+    return false;
+  } finally {
+    activeAnimation = false;
+  }
 }
 async function playAll() {
   if (running) { stopPlayback(); return; }
+  if (activeAnimation) { showToast('Právě probíhá jeden tah. Chvíli počkej.'); return; }
   if (stepIndex >= currentMoves.length) await jumpTo(0);
   running = true;
   const token = ++loopToken;
@@ -465,7 +616,11 @@ async function playAll() {
 }
 async function jumpTo(index) {
   stopPlayback();
+  moveGeneration++;
+  cube3d.cancelAnimation();
+  activeAnimation = false;
   const target = Math.max(0, Math.min(currentMoves.length, index));
+  const variant = STAGES[stageIndex].variants[variantIndex];
   cube3d.reset();
   cube3d.applyFocus(variant.focus || 'full', variant.keepCenters !== false);
   currentSetup.forEach(m => cube3d.rotateInstant(m));
@@ -481,6 +636,11 @@ variantSelect.addEventListener('change', () => {
 document.querySelector('#play-button').addEventListener('click', playAll);
 document.querySelector('#next-button').addEventListener('click', async () => {
   stopPlayback();
+  if (activeAnimation) {
+    moveGeneration++;
+    cube3d.cancelAnimation();
+    activeAnimation = false;
+  }
   if (stepIndex >= currentMoves.length) await jumpTo(0);
   await playOne();
 });
@@ -494,5 +654,8 @@ document.querySelectorAll('.camera-button').forEach(button => {
   });
 });
 
+document.querySelectorAll('.concept-art[data-concept]').forEach(el => {
+  el.innerHTML = conceptArtSvg(el.dataset.concept);
+});
 populateVariantSelect();
 loadVariant();
