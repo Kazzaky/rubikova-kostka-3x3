@@ -139,3 +139,15 @@
   .algorithm-diagram{width:100%}
   .algorithm-visual-heading small{font-size:6px}
 }
+
+
+/* Optional camera-follow mode for move symbols (off until the learner enables it). */
+.move-symbol-options{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 2px 2px}
+.move-symbol-sync{display:inline-flex;align-items:center;gap:8px;min-width:0;color:#6d7988;font-size:9px;font-weight:700;cursor:pointer}
+.move-symbol-sync input{position:absolute;width:1px;height:1px;opacity:0}
+.move-symbol-switch{position:relative;display:inline-block;width:29px;height:16px;flex:none;border-radius:20px;background:#d7dde5;transition:background .18s ease}
+.move-symbol-switch::after{content:"";position:absolute;left:2px;top:2px;width:12px;height:12px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(20,35,55,.2);transition:transform .18s ease}
+.move-symbol-sync input:checked+.move-symbol-switch{background:#2760d6}
+.move-symbol-sync input:checked+.move-symbol-switch::after{transform:translateX(13px)}
+.move-symbol-sync input:focus-visible+.move-symbol-switch{outline:3px solid rgba(39,96,214,.22);outline-offset:2px}
+.move-symbol-sync-note{flex:none;color:#a0a9b5;font-size:7px;line-height:1.3;text-align:right}
