@@ -72,7 +72,7 @@ const STAGES = [
   },
   {
     title: 'Bílé rohy',
-    intro: 'Každý bílý roh patří mezi tři středy odpovídající jeho barvám. Dostaň ho nad správné místo a vlož do bílé vrstvy.',
+    intro: 'Základní postup skládá nejprve bílé rohy. Doplňkově můžeš na konci této fáze použít F2L: spojit bílý roh s odpovídající hranou a vložit je společně. Po dokončení všech čtyř dvojic přeskoč fázi 4.',
     variants: [
       { focus: 'whiteCorners', title: 'Bílá nálepka vpravo', description: 'Cílový roh drž vpředu-vpravo nahoře. Bílá nálepka míří k červené pravé straně. Proveď vkládací čtyřtahový postup; podle potřeby ho zopakuj.', orientation: 'Žlutá nahoře · bílá dole · modrá vpředu · červená vpravo.', setup: invert(seq(['R', 'U', "R'", "U'"])), moves: seq(['R', 'U', "R'", "U'"]), tip: 'Opakováním se roh natočí a zapadne pod své tři odpovídající středy.' },
       { focus: 'whiteCorners', title: 'Bílá nálepka vpředu', description: 'Cílový roh drž vpředu-vpravo nahoře. Bílá nálepka míří k modré přední straně. Použij zrcadlový postup z přední strany.', orientation: 'Žlutá nahoře · bílá dole · modrá vpředu · červená vpravo.', setup: invert(seq(["F'", "U'", 'F', 'U'])), moves: seq(["F'", "U'", 'F', 'U']), tip: 'Dívej se na bílou nálepku a ponech cílové místo vpředu-vpravo.' },
@@ -96,12 +96,67 @@ const STAGES = [
         setup: invert(seq(["L'", "U'", 'L', 'U'])),
         moves: seq(["L'", "U'", 'L', 'U']),
         tip: 'Po dokončení bude bílá nálepka mířit dolů a roh zapadne mezi své tři odpovídající středy.'
+      },
+      {
+        focus: 'f2lPairs',
+        infoOnly: true,
+        title: 'Doplňkově · F2L (spoj roh + hranu)',
+        description: 'F2L skládá první dvě vrstvy současně. Najdi bílý roh a hranu se stejnými dvěma bočními barvami, dostaň je do horní vrstvy a spoj je do jedné dvojice. Potom vlož roh i hranu společně do slotu mezi jejich odpovídající středy. Následující čtyři ukázky začínají už spárovanou dvojicí a předvádějí samotné vložení.',
+        orientation: 'Žlutá nahoře · bílý kříž dole · modrá vpředu · červená vpravo. Kostku nepřetáčej.',
+        setup: [],
+        moves: [],
+        algorithm: 'Opakuj pro všechny čtyři sloty: spáruj bílý roh s hranou stejné barevné dvojice v horní vrstvě a vlož je společně. Každý slot tak dokončíš jedním párem místo dvou oddělených dílků.',
+        tip: 'Po dokončení všech čtyř F2L slotů jsou hotové bílé rohy i hrany druhé vrstvy. Přeskoč následující fázi 4 · Hrany druhé vrstvy a pokračuj fází 5 · Žlutý kříž.'
+      },
+      {
+        focus: 'f2lPairs',
+        diagramSelection: 'f2l-slot-front-right',
+        title: 'Doplňkově · F2L vložení do předního pravého slotu',
+        description: 'Bílý roh a modro-červená hrana už tvoří spárovanou dvojici v horní vrstvě. Vlož ji do předního pravého slotu mezi modrý a červený střed.',
+        orientation: 'Žlutá nahoře · modrá vpředu · červená vpravo. Kostku nepřetáčej.',
+        setup: invert(seq(['R', "U'", "R'"])),
+        moves: seq(['R', "U'", "R'"]),
+        algorithm: 'Tříkrokové pravé vložení už spárované F2L dvojice. Zachová bílý kříž a ostatní tři hotové sloty.',
+        tip: 'Demonstrační stav začíná s dvojicí už vytvořenou. V běžném skládání ji nejprve spáruj v horní vrstvě a pak ji vlož tímto postupem.'
+      },
+      {
+        focus: 'f2lPairs',
+        diagramSelection: 'f2l-slot-back-right',
+        title: 'Doplňkově · F2L vložení do zadního pravého slotu',
+        description: 'Bílý roh a zeleno-červená hrana už tvoří spárovanou dvojici v horní vrstvě. Vlož ji do zadního pravého slotu mezi zelený a červený střed.',
+        orientation: 'Žlutá nahoře · zelená vzadu · červená vpravo. Kostku nepřetáčej.',
+        setup: invert(seq(['B', "U'", "B'"])),
+        moves: seq(['B', "U'", "B'"]),
+        algorithm: 'Stejné tříkrokové vložení, tentokrát vedené přes zelenou zadní stranu. Kamera se může otočit, barevné středy zůstávají pevné.',
+        tip: 'Dívej se na zelenou zadní stranu. Samotnou kostku nepřetáčej; můžeš pouze změnit úhel kamery.'
+      },
+      {
+        focus: 'f2lPairs',
+        diagramSelection: 'f2l-slot-back-left',
+        title: 'Doplňkově · F2L vložení do zadního levého slotu',
+        description: 'Bílý roh a zeleno-oranžová hrana už tvoří spárovanou dvojici v horní vrstvě. Vlož ji do zadního levého slotu mezi zelený a oranžový střed.',
+        orientation: 'Žlutá nahoře · zelená vzadu · oranžová vlevo. Kostku nepřetáčej.',
+        setup: invert(seq(['L', "U'", "L'"])),
+        moves: seq(['L', "U'", "L'"]),
+        algorithm: 'Tříkrokové vložení F2L dvojice do zadního levého slotu.',
+        tip: 'Sleduj společný pohyb bílého rohu a zeleno-oranžové hrany. Zbytek spodních dvou vrstev zůstane složený.'
+      },
+      {
+        focus: 'f2lPairs',
+        diagramSelection: 'f2l-slot-front-left',
+        title: 'Doplňkově · F2L vložení do předního levého slotu',
+        description: 'Bílý roh a modro-oranžová hrana už tvoří spárovanou dvojici v horní vrstvě. Vlož ji do předního levého slotu mezi modrý a oranžový střed.',
+        orientation: 'Žlutá nahoře · modrá vpředu · oranžová vlevo. Kostku nepřetáčej.',
+        setup: invert(seq(['F', "U'", "F'"])),
+        moves: seq(['F', "U'", "F'"]),
+        algorithm: 'Tříkrokové vložení F2L dvojice do předního levého slotu.',
+        tip: 'Po vložení všech čtyř dvojic přeskoč fázi 4. Další na řadě je žlutý kříž.'
       }
     ]
   },
   {
     title: 'Hrany druhé vrstvy',
-    intro: 'Vyber horní hranu bez žluté nálepky. Srovnej její přední barvu se středem a vlož ji doprava nebo doleva.',
+    intro: 'Pokud jsi v předchozí fázi dokončil všechny čtyři F2L sloty (bílý roh + odpovídající hrana), tuto fázi přeskoč a pokračuj fází 5 · Žlutý kříž. Jinak vyber horní hranu bez žluté nálepky, srovnej její přední barvu se středem a vlož ji doprava nebo doleva.',
     variants: [
       { focus: 'middleEdges', title: 'Vložení vpravo', description: 'Druhá barva hrany patří k červenému středu. Hranu srovnej nad modrý střed a proveď pravé vložení.', orientation: 'Žlutá nahoře · bílá dole · modrá vpředu · červená vpravo.', setup: invert(seq(['U', 'R', "U'", "R'", "U'", "F'", 'U', 'F'])), moves: seq(['U', 'R', "U'", "R'", "U'", "F'", 'U', 'F']), tip: 'Hrana se žlutou nálepkou patří do poslední vrstvy. Teď ji nech nahoře.' },
       { focus: 'middleEdges', title: 'Vložení vlevo', description: 'Druhá barva hrany patří k oranžovému středu. Hranu srovnej nad modrý střed a proveď levé vložení.', orientation: 'Žlutá nahoře · bílá dole · modrá vpředu · oranžová vlevo.', setup: invert(seq(["U'", "L'", 'U', 'L', 'U', 'F', "U'", "F'"])), moves: seq(["U'", "L'", 'U', 'L', 'U', 'F', "U'", "F'"]), tip: 'Při levém vložení sleduj oranžovou levou stěnu. Orientace kostky se nemění.' }
@@ -537,6 +592,19 @@ function diagramTargetPieces(before, after, focus, selection) {
         diagramStickerPointsAlong(cubie, 'D', 'L') && completed &&
         completed.pos[0] === -1 && completed.pos[1] === -1 && completed.pos[2] === 1 &&
         diagramStickerPointsAlong(completed, 'D', 'D');
+    }
+    if (mode.startsWith('f2l-slot-')) {
+      const slots = {
+        'f2l-slot-front-right': { corner: [1, -1, 1], edge: [1, 0, 1] },
+        'f2l-slot-back-right': { corner: [1, -1, -1], edge: [1, 0, -1] },
+        'f2l-slot-back-left': { corner: [-1, -1, -1], edge: [-1, 0, -1] },
+        'f2l-slot-front-left': { corner: [-1, -1, 1], edge: [-1, 0, 1] }
+      };
+      const slot = slots[mode];
+      return Boolean(slot) && (
+        (diagramIsCorner(cubie) && cubie.home.every((n, i) => n === slot.corner[i])) ||
+        (diagramIsEdge(cubie) && cubie.home.every((n, i) => n === slot.edge[i]))
+      );
     }
     if (mode === 'white-corner-insert') {
       return diagramIsCorner(cubie) && diagramHasSticker(cubie, 'D') &&
@@ -1055,6 +1123,9 @@ function makeCubeScene(canvas, { hero = false } = {}) {
       if (focus === 'whiteEdges') highlight = stickers.length === 2 && stickers.includes('white');
       if (focus === 'whiteCross') highlight = stickers.length === 2 && stickers.includes('white');
       if (focus === 'whiteCorners') highlight = isWhiteLayerPiece;
+      if (focus === 'f2lPairs') highlight =
+        (stickers.length === 3 && stickers.includes('white')) ||
+        (stickers.length === 2 && !stickers.includes('yellow') && !stickers.includes('white'));
       if (focus === 'middleEdges') highlight = isWhiteLayerPiece ||
         (stickers.length === 2 && !stickers.includes('yellow') && !stickers.includes('white'));
       if (focus === 'yellowCross') highlight = stickers.length === 2 && stickers.includes('yellow');
