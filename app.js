@@ -43,7 +43,17 @@ const STAGES = [
     intro: 'Dostaň čtyři bílé hrany kolem žlutého středu. Druhou barvu každé hrany zatím neřeš. Pokud je místo, kam chceš bílou nálepku přesunout, už obsazené jinou bílou hranou, nejprve otoč žlutou horní stranou tak, aby se uvolnilo volné místo.',
     variants: [
       { focus: 'whiteEdges', title: 'Bílá nálepka dole', description: 'Najdi bílou hranu na spodní straně. Otoč její sousední boční stranu o půl otáčky a přesuň bílou nálepku nahoru k žlutému středu.', orientation: 'Žlutá nahoře · bílá dole · modrá vpředu · červená vpravo.', setup: [], moves: seq(['F2']), tip: 'Při půl otáčce se spodní bílá nálepka dostane na horní stranu.' },
-      { focus: 'whiteEdges', title: 'Bílá nálepka na boku', description: 'Ukázková hrana má bílou nálepku na přední ploše. Otoč červenou pravou stranu tak, aby se bílá nálepka přesunula nahoru.', orientation: 'Žlutá nahoře · bílá dole · modrá vpředu · červená vpravo.', setup: seq(['R']), moves: seq(['R']), tip: 'Kostku nepřetáčej. Sleduj bílou nálepku na hraně mezi modrou a červenou stranou.' }
+      { focus: 'whiteEdges', title: 'Bílá nálepka na boku', description: 'Ukázková hrana má bílou nálepku na přední ploše. Otoč červenou pravou stranu tak, aby se bílá nálepka přesunula nahoru.', orientation: 'Žlutá nahoře · bílá dole · modrá vpředu · červená vpravo.', setup: seq(['R']), moves: seq(['R']), tip: 'Kostku nepřetáčej. Sleduj bílou nálepku na hraně mezi modrou a červenou stranou.' },
+      {
+        focus: 'whiteEdges',
+        title: 'Hrana u žlutého středu · bílá nálepka na boku',
+        description: 'Bílá hrana už leží v horní vrstvě vedle žlutého středu, ale bílá nálepka míří do boku místo nahoru. Nejdřív ji přesuň z horní vrstvy dočasným tahem přední strany, potom horní vrstvu pootoč a vrať hranu tak, aby bílá nálepka směřovala nahoru. Zkontroluj, že se při tom neuvolní již hotové bílé lístky.',
+        orientation: 'Žlutá nahoře · hrana v horní vrstvě vedle žlutého středu · bílá nálepka na přední boční ploše.',
+        setup: [],
+        moves: seq(['F', 'U', "F'"]),
+        algorithm: 'F → U → F′',
+        tip: 'Tento postup použij jen tehdy, když je cílová hrana na přední pozici horní vrstvy. Po otočení horní vrstvy zkontroluj orientaci bílé nálepky a stav ostatních lístků.'
+      }
     ]
   },
   {
