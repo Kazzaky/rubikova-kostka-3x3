@@ -156,3 +156,13 @@
 /* Show at least nine move cards (three rows) before scrolling. */
 .move-list{max-height:410px;overflow-y:auto;}
 @media(max-width:420px){.move-list{max-height:410px;}}
+
+
+/* Hero orientation labels: the red-right cue keeps the former lower-right spot;
+   the blue-front cue sits beside the cube on its right. */
+.chip-right{top:auto;right:25px;bottom:59px;transform:none}
+.chip-front{top:50%;right:18px;bottom:auto;transform:translateY(-50%)}
+@media(max-width:760px){
+  .chip-right{right:14px;bottom:53px}
+  .chip-front{top:48%;right:10px}
+}
