@@ -48,23 +48,25 @@ const STAGES = [
   },
   {
     title: 'Bílý kříž',
-    intro: 'Přesuň čtyři bílé hrany ze žluté strany na bílou. Každou hranu nejprve barevně srovnej se stejně barevným středem.',
+    intro: 'Nejprve srovnej bílé hrany se středy otočením žluté horní strany. Potom každou hranu přesuň dolů půlotáčkou odpovídající boční strany.',
     variants: [
       {
         focus: 'whiteCross',
+        diagramSelection: 'white-cross-first-edge',
         title: 'Celý postup · čtyři hrany',
-        description: 'Výchozí stav má všechny čtyři bílé hrany kolem žlutého středu. Postupně je vlož dolů: modrou, červenou, zelenou a oranžovou hranou k jejich středům.',
-        orientation: 'Žlutá nahoře · čtyři bílé nálepky kolem žlutého středu. Kostku nepřetáčej.',
-        setup: [...invert(seq(['F2', 'R2', 'B2', 'L2'])), ...seq(['U', 'R', "U'", "L'", 'U', "R'", "U'", 'L'])],
-        moves: seq(['F2', 'R2', 'B2', 'L2']),
+        description: 'Výchozí stav má všechny čtyři bílé hrany kolem žlutého středu, ale jejich boční barvy nesouhlasí se středy. Nejprve otoč žlutou horní stranu o čtvrt otáčky, aby se všechny čtyři hrany srovnaly. Potom je postupně vlož dolů: modrou, červenou, zelenou a oranžovou hranou.',
+        orientation: 'Žlutá nahoře · čtyři bílé hrany kolem žlutého středu, boční barvy jsou záměrně rozházené.',
+        setup: invert(seq(['U', 'F2', 'R2', 'B2', 'L2'])),
+        moves: seq(['U', 'F2', 'R2', 'B2', 'L2']),
         moveGroups: [
-          { start: 0, label: '1 / 4 · modro-bílá hrana' },
-          { start: 1, label: '2 / 4 · červeno-bílá hrana' },
-          { start: 2, label: '3 / 4 · zeleno-bílá hrana' },
-          { start: 3, label: '4 / 4 · oranžovo-bílá hrana' }
+          { start: 0, label: '1 / 5 · srovnej hrany žlutou stranou' },
+          { start: 1, label: '2 / 5 · modro-bílá hrana' },
+          { start: 2, label: '3 / 5 · červeno-bílá hrana' },
+          { start: 3, label: '4 / 5 · zeleno-bílá hrana' },
+          { start: 4, label: '5 / 5 · oranžovo-bílá hrana' }
         ],
-        algorithm: 'Opakované pravidlo: srovnej boční barvu bílé hrany se stejně barevným středem (v této ukázce už jsou všechny čtyři srovnané) → otoč odpovídající boční stranu o 180°.',
-        tip: 'Krátký algoritmus se opakuje pro každou ze čtyř hran. Čtyři animované kroky ukazují celý postup za sebou.'
+        algorithm: 'Nejdřív otoč žlutou horní stranou o 90° a srovnej boční barvy všech čtyř bílých hran se středy. Pak otoč postupně každou příslušnou boční stranu o 180°.',
+        tip: 'První tah je otočení žluté strany. Teprve potom se bílé hrany přesouvají dolů čtyřmi půlotáčkami bočních stran.'
       }
     ]
   },
@@ -89,9 +91,9 @@ const STAGES = [
     title: 'Žlutý kříž',
     intro: 'Na horní žluté straně vytvoř kříž. Druhé barvy hran zatím neřeš.',
     variants: [
-      { focus: 'yellowCross', title: 'Tvar L', description: 'Drž dvě žluté hrany sousedně vzadu a vlevo. Tento postup natočí obě zbývající žluté hrany nahoru.', orientation: 'Žlutá nahoře · žluté hrany vzadu a vlevo · modrá vpředu.', setup: invert(seq(['F', 'U', 'R', "U'", "R'", "F'"])), moves: seq(['F', 'U', 'R', "U'", "R'", "F'"]), tip: 'Po dokončení má žlutá strana celý kříž. Pokud vznikne přímka, použij variantu Přímka.' },
-      { focus: 'yellowCross', title: 'Přímka', description: 'Drž dvě žluté hrany proti sobě vodorovně zleva doprava. Použij postup pro přímku.', orientation: 'Žlutá nahoře · žlutá přímka zleva doprava · modrá vpředu.', setup: invert(seq(['F', 'R', 'U', "R'", "U'", "F'"])), moves: seq(['F', 'R', 'U', "R'", "U'", "F'"]), tip: 'Přímka musí být vodorovně, nikoli zepředu dozadu.' },
-      { focus: 'yellowCross', title: 'Tečka', description: 'Na horní straně není žádná žlutá hrana. Nejprve proveď postup pro vznik tvaru L, horní žlutou vrstvu otoč o 180° a dokonči postup pro tvar L.', orientation: 'Žlutá nahoře · žádná žlutá hrana na horní straně · modrá vpředu.', setup: invert(seq([...['F', 'R', 'U', "R'", "U'", "F'"], 'U2', ...['F', 'U', 'R', "U'", "R'", "F'"]])), moves: seq([...['F', 'R', 'U', "R'", "U'", "F'"], 'U2', ...['F', 'U', 'R', "U'", "R'", "F'"]]), tip: 'Prvních šest tahů vytvoří L. Půl otáčky horní vrstvy natočí L a posledních šest tahů dokončí kříž.' }
+      { focus: 'yellowCross', title: 'Tvar L', diagramSelection: 'yellow-cross-L', description: 'Drž dvě žluté hrany sousedně vzadu a vlevo. Tento postup natočí obě zbývající žluté hrany nahoru.', orientation: 'Žlutá nahoře · žluté hrany vzadu a vlevo · modrá vpředu.', setup: invert(seq(['F', 'U', 'R', "U'", "R'", "F'"])), moves: seq(['F', 'U', 'R', "U'", "R'", "F'"]), tip: 'Po dokončení má žlutá strana celý kříž. Pokud vznikne přímka, použij variantu Přímka.' },
+      { focus: 'yellowCross', title: 'Přímka', diagramSelection: 'yellow-cross-line', description: 'Drž dvě žluté hrany proti sobě vodorovně zleva doprava. Použij postup pro přímku.', orientation: 'Žlutá nahoře · žlutá přímka zleva doprava · modrá vpředu.', setup: invert(seq(['F', 'R', 'U', "R'", "U'", "F'"])), moves: seq(['F', 'R', 'U', "R'", "U'", "F'"]), tip: 'Přímka musí být vodorovně, nikoli zepředu dozadu.' },
+      { focus: 'yellowCross', title: 'Tečka', diagramSelection: 'yellow-cross-dot', description: 'Na horní straně není žádná žlutá hrana. Nejprve proveď postup pro vznik tvaru L, horní žlutou vrstvu otoč o 180° a dokonči postup pro tvar L.', orientation: 'Žlutá nahoře · žádná žlutá hrana na horní straně · modrá vpředu.', setup: invert(seq([...['F', 'R', 'U', "R'", "U'", "F'"], 'U2', ...['F', 'U', 'R', "U'", "R'", "F'"]])), moves: seq([...['F', 'R', 'U', "R'", "U'", "F'"], 'U2', ...['F', 'U', 'R', "U'", "R'", "F'"]]), tip: 'Prvních šest tahů vytvoří L. Půl otáčky horní vrstvy natočí L a posledních šest tahů dokončí kříž.' }
     ]
   },
   {
@@ -105,12 +107,36 @@ const STAGES = [
         orientation: 'Žlutá nahoře · nesrovnané hrany vpředu a vlevo. Natoč si kostku v ruce do této polohy.',
         setup: rotateAlgorithmAroundYellow(adjacentEdgeSwapBase, 0),
         moves: rotateAlgorithmAroundYellow(adjacentEdgeSwapBase, 0),
-        camera: 'right',
+        camera: 'standard',
         algorithm: 'Jeden základní opakovatelný postup pro dvě sousední nesrovnané horní hrany. Po jeho provedení znovu zkontroluj boční barvy hran proti středům.',
         tip: 'Když jsou dvě chybné hrany na jiných sousedních místech, otoč celou kostku v ruce tak, aby se dostaly dopředu a doleva. Není potřeba vybírat jinou variantu algoritmu.'
+      },
+      {
+        focus: 'yellowEdges',
+        title: 'Doplňkově · prohození tří hran',
+        description: 'Pokročilejší tříhranový cyklus. Jednu správně srovnanou horní hranu nech vzadu; zbývající tři hrany se cyklicky přesunou.',
+        orientation: 'Žlutá nahoře · jednu správnou horní hranu drž vzadu.',
+        setup: invert(seq(['F2', 'U', 'L', "R'", 'F2', "L'", 'R', 'U', 'F2'])),
+        moves: seq(['F2', 'U', 'L', "R'", 'F2', "L'", 'R', 'U', 'F2']),
+        camera: 'standard',
+        algorithm: 'Doplňkový tříhranový cyklus podle výukového podkladu.',
+        tip: 'Po dokončení zkontroluj všechny čtyři boční barvy horních hran proti středům.'
+      },
+      {
+        focus: 'yellowEdgesAndCorners',
+        diagramSelection: 'yellow-edge-corner-permutation',
+        title: 'Doplňkově · prohození dvou protilehlých hran',
+        description: 'Tento pokročilejší postup prohodí dvě protilehlé horní hrany a současně dva horní rohy. Nejde o izolovanou výměnu hran.',
+        orientation: 'Žlutá nahoře · modrá vpředu · prohozené hrany vlevo a vpravo.',
+        setup: invert(seq(['R', 'U', "R'", "U'", "R'", 'F', 'R2', "U'", "R'", "U'", 'R', 'U', "R'", "F'"])),
+        moves: seq(['R', 'U', "R'", "U'", "R'", 'F', 'R2', "U'", "R'", "U'", 'R', 'U', "R'", "F'"]),
+        camera: 'standard',
+        algorithm: 'Doplňkový T-postup. Prohodí dvě hrany spolu se dvěma rohy.',
+        tip: 'Po tomto postupu zkontroluj také rohy, protože jejich výměna je součástí algoritmu.'
       }
     ]
   },
+
   {
     title: 'Správné místo rohů',
     intro: 'Zkontroluj, zda každý žlutý roh leží mezi třemi středy svých barev. Žlutá nálepka zatím nemusí mířit nahoru.',
@@ -333,7 +359,7 @@ function cloneDiagramCube(cubies) {
   }));
 }
 
-function diagramStickerColor(cubies, position, normal, highlightedIds) {
+function diagramStickerColor(cubies, position, normal, highlightedIds, stickerMode = 'standard') {
   const gridPosition = position.map(n => Math.abs(n) > 0.999 ? Math.round(n) : Math.round(n * 1.5));
   const cubie = cubies.find(item => item.pos.every((n, i) => n === gridPosition[i]));
   if (!cubie) return '#dfe3e8';
@@ -341,6 +367,9 @@ function diagramStickerColor(cubies, position, normal, highlightedIds) {
   if (!sticker) return '#dfe3e8';
   // The six fixed centre cubies stay in their real colours on every diagram.
   if (cubie.stickers.length === 1) return FACE[sticker.face].color;
+  if (stickerMode === 'yellow-cross-top-only') {
+    return sticker.face === 'U' && normal[1] === 1 ? FACE.U.color : '#dfe3e8';
+  }
   return highlightedIds.has(cubie.id) ? FACE[sticker.face].color : '#dfe3e8';
 }
 
@@ -382,6 +411,13 @@ function diagramIsCorner(cubie) {
   return cubie.stickers.length === 3;
 }
 
+function completedWhiteEdgeIsDown(beforeCubie, afterCubie) {
+  return Boolean(afterCubie) && diagramIsEdge(beforeCubie) &&
+    diagramHasSticker(beforeCubie, 'D') &&
+    diagramStickerPointsAlong(afterCubie, 'D', 'D') &&
+    afterCubie.pos[1] === -1;
+}
+
 function diagramSideStickerMisaligned(cubie, yellowOrWhiteFace) {
   const sideSticker = cubie.stickers.find(sticker => sticker.face !== yellowOrWhiteFace);
   if (!sideSticker) return false;
@@ -411,6 +447,9 @@ function diagramTargetPieces(before, after, focus, selection) {
       return diagramIsEdge(cubie) && diagramHasSticker(cubie, 'D') && completed &&
         !diagramStickerPointsAlong(cubie, 'D', 'U') &&
         diagramStickerPointsAlong(completed, 'D', 'U');
+    }
+    if (mode === 'white-cross-first-edge') {
+      return diagramIsEdge(cubie) && diagramHasSticker(cubie, 'D') && completedWhiteEdgeIsDown(cubie, afterById.get(cubie.id));
     }
     if (mode === 'white-cross') {
       return diagramIsEdge(cubie) && diagramHasSticker(cubie, 'D') &&
@@ -455,7 +494,7 @@ function diagramTargetPieces(before, after, focus, selection) {
   });
 }
 
-function drawAlgorithmCube(cx, state, highlightedIds, arrows = '') {
+function drawAlgorithmCube(cx, state, highlightedIds, arrows = '', stickerMode = 'standard') {
   const topY = 20, scale = 20;
   const pTop = (x, z) => diagramPoint([x, 1, z], cx, topY, scale);
   const pFront = (x, y) => diagramPoint([x, y, 1], cx, topY, scale);
@@ -466,7 +505,7 @@ function drawAlgorithmCube(cx, state, highlightedIds, arrows = '') {
     const z0 = -1 + row * 2 / 3, z1 = -1 + (row + 1) * 2 / 3;
     for (let col = 0; col < 3; col++) {
       const x0 = -1 + col * 2 / 3, x1 = -1 + (col + 1) * 2 / 3;
-      const color = diagramStickerColor(state, [(x0 + x1) / 2, 1, (z0 + z1) / 2], [0, 1, 0], highlightedIds);
+      const color = diagramStickerColor(state, [(x0 + x1) / 2, 1, (z0 + z1) / 2], [0, 1, 0], highlightedIds, stickerMode);
       faces.push(diagramPolygon([pTop(x0, z0), pTop(x1, z0), pTop(x1, z1), pTop(x0, z1)], color));
     }
   }
@@ -475,7 +514,7 @@ function drawAlgorithmCube(cx, state, highlightedIds, arrows = '') {
     const y0 = 1 - row * 2 / 3, y1 = 1 - (row + 1) * 2 / 3;
     for (let col = 0; col < 3; col++) {
       const x0 = -1 + col * 2 / 3, x1 = -1 + (col + 1) * 2 / 3;
-      const color = diagramStickerColor(state, [(x0 + x1) / 2, (y0 + y1) / 2, 1], [0, 0, 1], highlightedIds);
+      const color = diagramStickerColor(state, [(x0 + x1) / 2, (y0 + y1) / 2, 1], [0, 0, 1], highlightedIds, stickerMode);
       faces.push(diagramPolygon([pFront(x0, y0), pFront(x1, y0), pFront(x1, y1), pFront(x0, y1)], color));
     }
   }
@@ -484,7 +523,7 @@ function drawAlgorithmCube(cx, state, highlightedIds, arrows = '') {
     const y0 = 1 - row * 2 / 3, y1 = 1 - (row + 1) * 2 / 3;
     for (let col = 0; col < 3; col++) {
       const z0 = 1 - col * 2 / 3, z1 = 1 - (col + 1) * 2 / 3;
-      const color = diagramStickerColor(state, [1, (y0 + y1) / 2, (z0 + z1) / 2], [1, 0, 0], highlightedIds);
+      const color = diagramStickerColor(state, [1, (y0 + y1) / 2, (z0 + z1) / 2], [1, 0, 0], highlightedIds, stickerMode);
       faces.push(diagramPolygon([pRight(z0, y0), pRight(z1, y0), pRight(z1, y1), pRight(z0, y1)], color));
     }
   }
@@ -562,13 +601,29 @@ function diagramMovementArrows(before, after, targets, cx, topY, scale) {
 
 function algorithmDiagramSvg(variant) {
   const before = diagramCubeAfter(variant.setup || []);
+  const yellowCrossMode = ['yellow-cross-L', 'yellow-cross-line', 'yellow-cross-dot'].includes(variant.diagramSelection);
+  const firstWhiteEdgeMode = variant.diagramSelection === 'white-cross-first-edge';
+  const illustrationMoves = firstWhiteEdgeMode ? (variant.moves || []).slice(0, 2) : (variant.moves || []);
   const after = cloneDiagramCube(before);
-  (variant.moves || []).forEach(move => applyDiagramMove(after, move));
-  const targetPieces = diagramTargetPieces(before, after, variant.focus || 'full', variant.diagramSelection);
+  illustrationMoves.forEach(move => applyDiagramMove(after, move));
+
+  let displayAfter = after;
+  let targetPieces;
+  let stickerMode = 'standard';
+  if (yellowCrossMode) {
+    // All three variants share the exact same target: the completed yellow cross.
+    const dotVariant = STAGES[4].variants.find(item => item.diagramSelection === 'yellow-cross-dot');
+    displayAfter = diagramCubeAfter([...(dotVariant.setup || []), ...(dotVariant.moves || [])]);
+    targetPieces = [];
+    stickerMode = 'yellow-cross-top-only';
+  } else {
+    targetPieces = diagramTargetPieces(before, after, variant.focus || 'full', variant.diagramSelection);
+  }
+
   const highlightedIds = new Set(targetPieces.map(cubie => cubie.id));
-  const beforeArrows = diagramMovementArrows(before, after, targetPieces, 65, 20, 20);
-  const beforeCube = drawAlgorithmCube(65, before, highlightedIds, beforeArrows);
-  const afterCube = drawAlgorithmCube(195, after, highlightedIds);
+  const beforeArrows = yellowCrossMode ? '' : diagramMovementArrows(before, displayAfter, targetPieces, 65, 20, 20);
+  const beforeCube = drawAlgorithmCube(65, before, highlightedIds, beforeArrows, stickerMode);
+  const afterCube = drawAlgorithmCube(195, displayAfter, highlightedIds, '', stickerMode);
   const title = String(variant.title || 'algoritmu').replace(/&/g, '&amp;').replace(/"/g, '&quot;');
   return '<svg class="algorithm-diagram" viewBox="0 0 260 112" role="img" aria-label="Výchozí stav a cílový stav algoritmu ' +
     title + '" xmlns="http://www.w3.org/2000/svg">' +
@@ -978,10 +1033,7 @@ function makeCubeScene(canvas, { hero = false } = {}) {
     const positions = {
       // Slightly more depth than width makes blue/F unambiguously the front face.
       standard: new THREE.Vector3(5.4, 6, 7.2),
-      right: new THREE.Vector3(6.6, 6, 7.2),
       below: new THREE.Vector3(5.4, -6, 7.2),
-      'back-right': new THREE.Vector3(7.2, 6, -5.8),
-      'back-left': new THREE.Vector3(-7.2, 6, -5.8),
       reset: new THREE.Vector3(5.4, 6, 7.2)
     };
     const target = positions[preset] || positions.standard;
