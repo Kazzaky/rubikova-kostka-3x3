@@ -868,23 +868,30 @@ function setLanguage(language) {
 }
 
 const moveFaceName = (face) => localizedFace(face).side;
-function moveNotation(move) {
-  return move.face + (move.turns === 2 ? '2' : move.turns === -1 ? "'" : '');
+function moveNotation(move, view = getMoveSymbolView()) {
+  const notationFace = move.face === view.front ? 'F'
+    : move.face === view.back ? 'B'
+    : move.face === view.right ? 'R'
+    : move.face === view.left ? 'L'
+    : move.face === view.top ? 'U'
+    : move.face === view.bottom ? 'D'
+    : move.face;
+  return notationFace + (move.turns === 2 ? '2' : move.turns === -1 ? "'" : '');
 }
 function moveFaceMarkup(face) {
   return '<span class="move-face-label face-' + face.toLowerCase() + '">' + localizedFace(face).side + '</span>';
 }
-function moveTitleMarkup(move) {
+function moveTitleMarkup(move, view = getMoveSymbolView()) {
   const turn = move.turns === 2 ? i18nText('halfTurn') : move.turns === 1 ? i18nText('clockwise') : i18nText('counterClockwise');
   return moveFaceMarkup(move.face) +
     ' <span class="move-title-separator">·</span> ' +
-    '<span class="move-notation move-notation-inline">' + moveNotation(move) + '</span>' +
+    '<span class="move-notation move-notation-inline">' + moveNotation(move, view) + '</span>' +
     ' <span class="move-title-separator">·</span> ' + turn;
 }
-function moveText(move) {
+function moveText(move, view = getMoveSymbolView()) {
   const face = localizedFace(move.face);
   const turn = move.turns === 2 ? i18nText('halfTurn') : move.turns === 1 ? i18nText('clockwise') : i18nText('counterClockwise');
-  return face.side + ' · ' + moveNotation(move) + ' · ' + turn;
+  return face.side + ' · ' + moveNotation(move, view) + ' · ' + turn;
 }
 function moveSymbol(move) { return move.turns === 2 ? '180°' : move.turns === 1 ? '↻' : '↺'; }
 
@@ -1869,7 +1876,11 @@ function refreshMoveSymbols() {
   renderMoveList();
   const activeIndex = animatingMoveIndex >= 0 ? animatingMoveIndex : stepIndex;
   const activeMove = currentMoves[activeIndex];
-  if (activeMove) moveSymbolEl.innerHTML = moveGlyphSvg(activeMove, getMoveSymbolView());
+  if (activeMove) {
+    const view = getMoveSymbolView();
+    moveSymbolEl.innerHTML = moveGlyphSvg(activeMove, view);
+    moveTitle.innerHTML = moveTitleMarkup(activeMove, view);
+  }
 }
 
 cube3d.controls.addEventListener('change', () => {
@@ -1980,7 +1991,7 @@ function renderMoveList() {
       '<span class="move-symbol-number">' + (i + 1) + '</span>' +
       '<span class="move-symbol-art">' + moveGlyphSvg(move, view) + '</span>' +
       '<span class="move-symbol-face">' + moveFaceMarkup(move.face) + '</span>' +
-      '<span class="move-notation move-symbol-notation">' + moveNotation(move) + '</span>' +
+      '<span class="move-notation move-symbol-notation">' + moveNotation(move, view) + '</span>' +
       '<span class="move-symbol-turn">' +
         (move.turns === 2 ? i18nText('halfTurn') : move.turns === 1 ? i18nText('clockwise') : i18nText('counterClockwise')) +
       '</span>' +
@@ -1999,7 +2010,7 @@ function updateMoveDisplay() {
   sequenceProgress.style.width = `${pct}%`;
   const active = currentMoves[stepIndex];
   if (active) {
-    moveTitle.innerHTML = moveTitleMarkup(active);
+    moveTitle.innerHTML = moveTitleMarkup(active, getMoveSymbolView());
     moveSubtitle.textContent = `${i18nText('stepLabel')} ${stepIndex + 1} ${i18nText('phaseOf')} ${count}`;
     moveSymbolEl.innerHTML = moveGlyphSvg(active, getMoveSymbolView());
   } else {
@@ -2024,7 +2035,7 @@ async function playOne(direction = 1) {
   animatingMoveIndex = moveIndex;
   renderMoveList();
   const generation = moveGeneration;
-  moveTitle.textContent = moveText(move);
+  moveTitle.innerHTML = moveTitleMarkup(move, getMoveSymbolView());
   moveSubtitle.textContent = direction > 0
     ? `${i18nText('moveRunning')} ${moveIndex + 1} ${i18nText('phaseOf')} ${currentMoves.length}`
     : `${i18nText('moveReturning')} ${moveIndex + 1} ${i18nText('phaseOf')} ${currentMoves.length}`;
@@ -2125,6 +2136,7 @@ document.querySelector('#speed-select').addEventListener('change', e => { speed 
 document.querySelectorAll('.camera-button').forEach(button => {
   button.addEventListener('click', () => {
     cube3d.setCamera(button.dataset.camera);
+    refreshMoveSymbols();
     document.querySelectorAll('.camera-button').forEach(b => b.classList.toggle('active', b === button));
   });
 });
