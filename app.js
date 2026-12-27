@@ -368,7 +368,7 @@ function diagramStickerColor(cubies, position, normal, highlightedIds, stickerMo
   // The six fixed centre cubies stay in their real colours on every diagram.
   if (cubie.stickers.length === 1) return FACE[sticker.face].color;
   if (stickerMode === 'yellow-cross-top-only') {
-    return sticker.face === 'U' && normal[1] === 1 ? FACE.U.color : '#dfe3e8';
+    return cubie.stickers.length === 2 && sticker.face === 'U' && normal[1] === 1 ? FACE.U.color : '#dfe3e8';
   }
   return highlightedIds.has(cubie.id) ? FACE[sticker.face].color : '#dfe3e8';
 }
