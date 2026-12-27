@@ -592,7 +592,7 @@ const cube3d = makeCubeScene(document.querySelector('#main-cube'));
 function stopPlayback() {
   running = false;
   loopToken++;
-  playButton.innerHTML = '<span>▶</span> Přehrát tah';
+  playButton.innerHTML = '<span>▶</span> Přehrát postup';
   lessonStatus.textContent = 'PŘIPRAVENO';
 }
 function loadVariant() {
