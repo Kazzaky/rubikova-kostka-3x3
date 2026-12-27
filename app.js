@@ -1018,6 +1018,9 @@ let currentGroups = [];
 let currentAlgorithm = '';
 let animatingMoveIndex = -1;
 let moveGeneration = 0;
+let activeStepPromise = null;
+let queuedStepDirections = [];
+let stepQueueRunning = false;
 let speed = 1;
 let toastTimer;
 
@@ -1346,7 +1349,7 @@ function loadVariant() {
   const infoOnly = variant.infoOnly === true;
   playButton.disabled = infoOnly || currentMoves.length === 0;
   document.querySelector('#next-button').disabled = infoOnly || currentMoves.length === 0;
-  document.querySelector('#previous-button').disabled = infoOnly || currentMoves.length === 0;
+  document.querySelector('#previous-button').disabled = infoOnly || currentMoves.length === 0 || stepIndex <= 0;
   moveListTitle.textContent = infoOnly ? 'Co zkontrolovat' : 'Tahy podle pohledu';
   moveCountSmall.textContent = infoOnly ? 'KONTROLA' : `${currentMoves.length} ${currentMoves.length === 1 ? 'TAH' : 'TAHŮ'}`;
   renderMoveList();
@@ -1431,30 +1434,38 @@ function updateMoveDisplay() {
     moveSubtitle.textContent = infoOnly ? 'V této fázi se kontroluje stav kostky, neprovádí se algoritmus.' : count ? 'Můžeš si přehrát postup znovu.' : 'Vyber tah a spusť animaci.';
     moveSymbolEl.textContent = infoOnly ? 'i' : '✓';
   }
-  lessonStatus.textContent = infoOnly ? 'INFORMACE' : stepIndex === count ? 'DOKONČENO' : stepIndex ? 'ROZEHRÁNO' : 'PŘIPRAVENO';
+  lessonStatus.textContent = infoOnly ? i18nText('information') : stepIndex === count ? i18nText('done') : stepIndex ? i18nText('inProgress') : i18nText('ready');
+  document.querySelector('#previous-button').disabled = infoOnly || count === 0 || stepIndex <= 0;
   renderMoveList();
 }
-async function playOne() {
-  if (activeAnimation || stepIndex >= currentMoves.length) return false;
+async function playOne(direction = 1) {
+  if (activeAnimation) return false;
+  const moveIndex = direction > 0 ? stepIndex : stepIndex - 1;
+  if (moveIndex < 0 || moveIndex >= currentMoves.length) return false;
+  const sourceMove = currentMoves[moveIndex];
+  const move = direction > 0
+    ? sourceMove
+    : { face: sourceMove.face, turns: sourceMove.turns === 2 ? 2 : -sourceMove.turns };
   activeAnimation = true;
-  animatingMoveIndex = stepIndex;
+  animatingMoveIndex = moveIndex;
   renderMoveList();
   const generation = moveGeneration;
-  const move = currentMoves[stepIndex];
   moveTitle.textContent = moveText(move);
-  moveSubtitle.textContent = `Provádí se tah ${stepIndex + 1} z ${currentMoves.length}`;
+  moveSubtitle.textContent = direction > 0
+    ? `Provádí se tah ${moveIndex + 1} z ${currentMoves.length}`
+    : `Vrací se tah ${moveIndex + 1} z ${currentMoves.length}`;
   moveSymbolEl.innerHTML = moveGlyphSvg(move, getMoveSymbolView());
   const duration = 560 * Number(document.querySelector('#speed-select').value || 1);
   try {
     const completed = await cube3d.animate(move, duration);
     if (!completed || generation !== moveGeneration) return false;
-    stepIndex++;
+    stepIndex += direction;
     animatingMoveIndex = -1;
     updateMoveDisplay();
     return true;
   } catch (error) {
     console.error('Animace tahu selhala:', error);
-    showToast('Animace se nepodařila dokončit. Zkus tah resetovat.');
+    showToast(i18nText('animationError'));
     return false;
   } finally {
     if (generation === moveGeneration) {
@@ -1464,24 +1475,56 @@ async function playOne() {
     }
   }
 }
+async function drainStepQueue() {
+  if (stepQueueRunning) return;
+  stepQueueRunning = true;
+  try {
+    while (queuedStepDirections.length) {
+      if (activeStepPromise) await activeStepPromise;
+      if (!queuedStepDirections.length) break;
+      const direction = queuedStepDirections.shift();
+      if (direction > 0 && stepIndex >= currentMoves.length) await jumpTo(0, false);
+      if (direction < 0 && stepIndex <= 0) continue;
+      const task = playOne(direction);
+      activeStepPromise = task;
+      await task;
+      if (activeStepPromise === task) activeStepPromise = null;
+    }
+  } finally {
+    stepQueueRunning = false;
+    activeStepPromise = null;
+    if (queuedStepDirections.length) drainStepQueue();
+  }
+}
+function enqueueStep(direction) {
+  if (!currentMoves.length) return;
+  stopPlayback();
+  queuedStepDirections.push(direction);
+  if (activeAnimation) cube3d.finishAnimation();
+  drainStepQueue();
+}
 async function playAll() {
   if (running) { stopPlayback(); return; }
-  if (activeAnimation) { showToast('Právě probíhá jeden tah. Chvíli počkej.'); return; }
+  if (stepQueueRunning || activeAnimation) return;
   if (!currentMoves.length) return;
   if (stepIndex >= currentMoves.length) await jumpTo(0);
   running = true;
   const token = ++loopToken;
-  playButton.innerHTML = '<span>Ⅱ</span> Pozastavit';
-  lessonStatus.textContent = 'PŘEHRÁVÁNÍ';
+  playButton.innerHTML = '<span>Ⅱ</span> ' + i18nText('pause');
+  lessonStatus.textContent = i18nText('playing');
   while (running && token === loopToken && stepIndex < currentMoves.length) {
-    const ok = await playOne();
+    const task = playOne(1);
+    activeStepPromise = task;
+    const ok = await task;
+    if (activeStepPromise === task) activeStepPromise = null;
     if (!ok) break;
     await new Promise(resolve => setTimeout(resolve, 190));
   }
   if (token === loopToken) stopPlayback();
 }
-async function jumpTo(index) {
+async function jumpTo(index, preserveQueuedSteps = false) {
   stopPlayback();
+  if (!preserveQueuedSteps) queuedStepDirections.length = 0;
   moveGeneration++;
   cube3d.cancelAnimation();
   activeAnimation = false;
@@ -1501,17 +1544,8 @@ variantSelect.addEventListener('change', () => {
   loadVariant();
 });
 document.querySelector('#play-button').addEventListener('click', playAll);
-document.querySelector('#next-button').addEventListener('click', async () => {
-  stopPlayback();
-  if (activeAnimation) {
-    moveGeneration++;
-    cube3d.cancelAnimation();
-    activeAnimation = false;
-  }
-  if (stepIndex >= currentMoves.length) await jumpTo(0);
-  await playOne();
-});
-document.querySelector('#previous-button').addEventListener('click', () => jumpTo(Math.max(0, stepIndex - 1)));
+document.querySelector('#next-button').addEventListener('click', () => enqueueStep(1));
+document.querySelector('#previous-button').addEventListener('click', () => enqueueStep(-1));
 document.querySelector('#reset-button').addEventListener('click', () => jumpTo(0));
 document.querySelector('#speed-select').addEventListener('change', e => { speed = Number(e.target.value); });
 document.querySelectorAll('.camera-button').forEach(button => {
