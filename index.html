@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101722">
+  <meta name="description" content="Interaktivní 3D návod pro začátečníky: naučte se složit Rubikovu kostku 3×3 krok za krokem." />
+  <title>Rubikova kostka 3×3 — interaktivní 3D průvodce</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="styles.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#top" aria-label="Rubikova kostka – začátek">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span>kostka<span class="brand-light">/3×3</span></span>
+      </a>
+      <nav class="topnav" aria-label="Hlavní navigace">
+        <a href="#faze">Fáze skládání</a>
+        <a href="#pruvodce">3D průvodce</a>
+        <a href="#pojmy">Základy</a>
+      </nav>
+      <a class="top-link" href="#faze">Prohlédnout fáze <span aria-hidden="true">↓</span></a>
+    </header>
+
+    <main id="top">
+      <section class="hero">
+        <div class="hero-copy">
+          <div class="eyebrow"><span class="eyebrow-dot"></span> INTERAKTIVNÍ NÁVOD PRO ZAČÁTEČNÍKY</div>
+          <h1>Slož svou první<br><em>Rubikovu kostku.</em></h1>
+          <p class="hero-lead">Devět přehledných fází. Každý tah si můžeš přehrát v animovaném 3D modelu a prohlédnout ze všech stran.</p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="#faze">Začít skládat <span>↓</span></a>
+            <span class="hero-note">Bez tahové notace. Jen barvy, šipky a pohyb.</span>
+          </div>
+          <div class="orientation-strip" aria-label="Pevná orientace kostky">
+            <span><b class="swatch yellow"></b>Žlutá nahoře</span>
+            <span><b class="swatch blue"></b>Modrá vpředu</span>
+            <span><b class="swatch red"></b>Červená vpravo</span>
+          </div>
+        </div>
+        <div class="hero-visual">
+          <div class="hero-orbit orbit-one"></div><div class="hero-orbit orbit-two"></div>
+          <div class="hero-cube-wrap"><canvas id="hero-cube" aria-label="Plně barevná 3D Rubikova kostka"></canvas></div>
+          <div class="hero-caption"><span class="live-dot"></span> 3D MODEL · OTÁČEJ MYŠÍ</div>
+          <div class="float-chip chip-top"><b class="swatch yellow"></b>Žlutá nahoře</div>
+          <div class="float-chip chip-front"><b class="swatch blue"></b>Modrá vpředu</div>
+        </div>
+      </section>
+
+      <section class="intro-band">
+        <div><span class="section-kicker">JAK TO FUNGUJE</span><h2>Uč se pohybem, ne zpaměti.</h2></div>
+        <p>Vyber fázi, zvol variantu a přehrávej tahy pomalu. Kostka zachovává stále stejnou orientaci: žlutá nahoře, bílá dole, modrá vpředu a červená vpravo. Kameru můžeš volně obírat kolem kostky.</p>
+      </section>
+
+      <section class="phase-section" id="faze">
+        <div class="section-heading">
+          <div><span class="section-kicker">TVŮJ POSTUP</span><h2>Fáze skládání</h2></div>
+          <div class="progress-summary"><span id="progress-label">Fáze 1 z 9</span><div class="progress-track"><i id="overall-progress"></i></div></div>
+        </div>
+        <div class="phase-grid" id="phase-grid" aria-label="Navigace fázemi skládání"></div>
+      </section>
+
+      <section class="workbench" id="pruvodce">
+        <div class="workbench-head">
+          <div><span class="section-kicker" id="phase-kicker">FÁZE 1 / 9</span><h2 id="phase-title">Bílá kopretina</h2><p id="phase-intro" class="workbench-intro"></p></div>
+          <div class="variant-picker"><label for="variant-select">UKÁZKOVÁ SITUACE</label><select id="variant-select"></select></div>
+        </div>
+        <div class="workbench-grid">
+          <div class="viewer-card">
+            <div class="viewer-toolbar">
+              <div class="viewer-label"><span class="viewer-pulse"></span> ŽIVÝ 3D MODEL</div>
+              <div class="camera-buttons" aria-label="Pohled kamery">
+                <button class="camera-button active" data-camera="standard" title="Pohled zepředu zprava shora">Základní</button>
+                <button class="camera-button" data-camera="left" title="Kamera zleva – oranžová strana">Zleva</button>
+                <button class="camera-button" data-camera="below" title="Kamera zespodu – bílá strana">Zespodu</button>
+                <button class="camera-button" data-camera="reset" title="Vrátit původní pohled">↺</button>
+              </div>
+            </div>
+            <div class="cube-viewport" id="cube-viewport"><canvas id="main-cube" aria-label="Interaktivní Rubikova kostka. Táhni pro změnu pohledu."></canvas><div class="viewport-hint">TAHEJ PRO ZMĚNU POHLEDU</div></div>
+            <div class="cube-orientation"><span><b class="swatch yellow"></b>HORNÍ · ŽLUTÁ</span><span><b class="swatch white"></b>SPODNÍ · BÍLÁ</span><span><b class="swatch blue"></b>PŘEDEK · MODRÁ</span><span><b class="swatch red"></b>PRAVÁ · ČERVENÁ</span></div>
+            <div class="move-now"><div><span class="section-kicker">AKTUÁLNÍ TAH</span><strong id="move-title">Připraveno</strong><small id="move-subtitle">Vyber tah a spusť animaci.</small></div><div class="move-symbol" id="move-symbol">—</div></div>
+            <div class="player-controls">
+              <button class="icon-button" id="reset-button" title="Vrátit ukázkový stav">↺</button>
+              <button class="icon-button" id="previous-button" title="Předchozí tah">←</button>
+              <button class="play-button" id="play-button"><span>▶</span> Přehrát tah</button>
+              <button class="icon-button" id="next-button" title="Další tah">→</button>
+              <label class="speed-control"><span>RYCHLOST</span><select id="speed-select"><option value="1.25">Pomalu</option><option value="1" selected>Normálně</option><option value="0.65">Rychle</option></select></label>
+            </div>
+            <div class="sequence-progress"><div class="sequence-meta"><span id="sequence-count">0 / 1 tahů</span><span id="sequence-percent">0 %</span></div><div class="progress-track"><i id="sequence-progress"></i></div></div>
+          </div>
+
+          <aside class="lesson-panel">
+            <div class="lesson-top"><span class="section-kicker">CO PRÁVĚ DĚLÁŠ</span><div class="lesson-status" id="lesson-status">PŘIPRAVENO</div></div>
+            <h3 id="variant-title">Bílá hrana dole</h3>
+            <p id="variant-description" class="variant-description"></p>
+            <div class="lesson-callout"><div class="callout-label">ORIENTACE KOSTKY</div><p id="variant-orientation">Žlutá nahoře · bílá dole · modrá vpředu · červená vpravo.</p></div>
+            <div class="lesson-list-head"><h4>Jednotlivé tahy</h4><span id="move-count-small">1 TAH</span></div>
+            <div class="move-list" id="move-list"></div>
+            <div class="lesson-tip" id="variant-tip"><span>✦</span><p></p></div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="basics-section" id="pojmy">
+        <div class="section-heading"><div><span class="section-kicker">ZÁKLADY</span><h2>Poznej dílky kostky</h2></div><p>Středy určují barvy stran. Hrany a rohy se přesouvají.</p></div>
+        <div class="concept-grid">
+          <article class="concept-card"><div class="concept-art"><div class="concept-center"></div></div><h3>Střed</h3><p>Jedno barevné políčko. Určuje barvu celé strany a při skládání zůstává na místě.</p></article>
+          <article class="concept-card"><div class="concept-art"><div class="concept-edge"><i></i><i></i></div></div><h3>Hrana</h3><p>Dvě barevná políčka. Spojuje dvě strany kostky.</p></article>
+          <article class="concept-card"><div class="concept-art"><div class="concept-corner"><i></i><i></i><i></i></div></div><h3>Roh</h3><p>Tři barevná políčka. Setkávají se tu tři strany kostky.</p></article>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer"><a class="brand" href="#top"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>kostka<span class="brand-light">/3×3</span></span></a><p>Interaktivní průvodce skládáním Rubikovy kostky 3×3.</p><a href="#top">Zpět nahoru ↑</a></footer>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

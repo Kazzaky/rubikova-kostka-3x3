@@ -1,0 +1,498 @@
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+// Barevné osy jsou pevné: U žlutá, D bílá, F modrá, R červená, L oranžová, B zelená.
+const FACE = {
+  U: { axis: new THREE.Vector3(0, 1, 0), color: '#f1d32a', side: 'žlutá strana', position: 'nahoře' },
+  D: { axis: new THREE.Vector3(0, -1, 0), color: '#f7f7f2', side: 'bílá strana', position: 'dole' },
+  F: { axis: new THREE.Vector3(0, 0, 1), color: '#2456cd', side: 'modrá strana', position: 'vpředu' },
+  B: { axis: new THREE.Vector3(0, 0, -1), color: '#159a5d', side: 'zelená strana', position: 'vzadu' },
+  R: { axis: new THREE.Vector3(1, 0, 0), color: '#df3d40', side: 'červená strana', position: 'vpravo' },
+  L: { axis: new THREE.Vector3(-1, 0, 0), color: '#f28a32', side: 'oranžová strana', position: 'vlevo' }
+};
+const PALETTE = {
+  plastic: '#111820', outline: '#070b10',
+  yellow: FACE.U.color, white: FACE.D.color, blue: FACE.F.color,
+  green: FACE.B.color, red: FACE.R.color, orange: FACE.L.color
+};
+
+// Zápis tahů se používá pouze uvnitř dat. V rozhraní se ukazují názvy stran a šipky.
+const parse = (items) => items.map(token => {
+  const face = token[0];
+  const suffix = token.slice(1);
+  return { face, turns: suffix === '2' ? 2 : suffix === "'" ? -1 : 1 };
+});
+const invert = (moves) => [...moves].reverse().map(m => ({ face: m.face, turns: m.turns === 2 ? 2 : -m.turns }));
+const seq = (items) => parse(items);
+const repeat = (items, count) => Array.from({ length: count }, () => items).flat();
+
+const STAGES = [
+  {
+    title: 'Bílá kopretina',
+    intro: 'Dostaň čtyři bílé hrany kolem žlutého středu. Druhou barvu každé hrany zatím neřeš.',
+    variants: [
+      { focus: 'whiteEdges', title: 'Bílá nálepka dole', description: 'Najdi bílou hranu na spodní straně. Otoč její sousední boční stranu o půl otáčky a přesuň bílou nálepku nahoru k žlutému středu.', orientation: 'Žlutá nahoře · bílá dole · modrá vpředu · červená vpravo.', setup: [], moves: seq(['F2']), tip: 'Při půl otáčce se spodní bílá nálepka dostane na horní stranu.' },
+      { focus: 'whiteEdges', title: 'Bílá nálepka na boku', description: 'Ukázková hrana má bílou nálepku na přední ploše. Otoč červenou pravou stranu tak, aby se bílá nálepka přesunula nahoru.', orientation: 'Žlutá nahoře · bílá dole · modrá vpředu · červená vpravo.', setup: seq(['R']), moves: seq(['R']), tip: 'Kostku nepřetáčej. Sleduj bílou nálepku na hraně mezi modrou a červenou stranou.' }
+    ]
+  },
+  {
+    title: 'Bílý kříž',
+    intro: 'Přesuň čtyři bílé hrany ze žluté strany na bílou. Každou hranu nejprve barevně srovnej se stejně barevným středem.',
+    variants: [
+      { focus: 'whiteEdges', title: 'Modro-bílá hrana', description: 'Otoč horní žlutou vrstvu, až modrá nálepka leží nad modrým středem. Potom otoč modrou přední stranu o 180°.', orientation: 'Žlutá nahoře · bílá dole · modrá vpředu.', setup: invert(seq(['U', 'F2'])), moves: seq(['U', 'F2']), tip: 'Po srovnání boční barvy se hrana přesune dolů půlotáčkou odpovídající strany.' }
+    ]
+  },
+  {
+    title: 'Bílé rohy',
+    intro: 'Každý bílý roh patří mezi tři středy odpovídající jeho barvám. Dostaň ho nad správné místo a vlož do bílé vrstvy.',
+    variants: [
+      { focus: 'whiteCorners', title: 'Bílá nálepka vpravo', description: 'Cílový roh drž vpředu-vpravo nahoře. Bílá nálepka míří k červené pravé straně. Proveď vkládací čtyřtahový postup; podle potřeby ho zopakuj.', orientation: 'Žlutá nahoře · bílá dole · modrá vpředu · červená vpravo.', setup: invert(seq(['R', 'U', "R'", "U'"])), moves: seq(['R', 'U', "R'", "U'"]), tip: 'Opakováním se roh natočí a zapadne pod své tři odpovídající středy.' },
+      { focus: 'whiteCorners', title: 'Bílá nálepka vpředu', description: 'Cílový roh drž vpředu-vpravo nahoře. Bílá nálepka míří k modré přední straně. Použij zrcadlový postup z přední strany.', orientation: 'Žlutá nahoře · bílá dole · modrá vpředu · červená vpravo.', setup: invert(seq(["F'", "U'", 'F', 'U'])), moves: seq(["F'", "U'", 'F', 'U']), tip: 'Dívej se na bílou nálepku a ponech cílové místo vpředu-vpravo.' },
+      { focus: 'whiteCorners', title: 'Bílá nálepka nahoře', description: 'Bílá nálepka míří vzhůru. Nejprve roh vyveď do boční orientace a poté použij vkládací postup.', orientation: 'Žlutá nahoře · bílá dole · modrá vpředu · červená vpravo.', setup: invert(seq(['R', 'U2', "R'", "U'", 'R', 'U', "R'"])), moves: seq(['R', 'U2', "R'", "U'", 'R', 'U', "R'"]), tip: 'Horní bílou nálepku je třeba nejprve dostat do boční polohy.' }
+    ]
+  },
+  {
+    title: 'Hrany druhé vrstvy',
+    intro: 'Vyber horní hranu bez žluté nálepky. Srovnej její přední barvu se středem a vlož ji doprava nebo doleva.',
+    variants: [
+      { focus: 'middleEdges', title: 'Vložení vpravo', description: 'Druhá barva hrany patří k červenému středu. Hranu srovnej nad modrý střed a proveď pravé vložení.', orientation: 'Žlutá nahoře · bílá dole · modrá vpředu · červená vpravo.', setup: invert(seq(['U', 'R', "U'", "R'", "U'", "F'", 'U', 'F'])), moves: seq(['U', 'R', "U'", "R'", "U'", "F'", 'U', 'F']), tip: 'Hrana se žlutou nálepkou patří do poslední vrstvy. Teď ji nech nahoře.' },
+      { focus: 'middleEdges', title: 'Vložení vlevo', description: 'Druhá barva hrany patří k oranžovému středu. Hranu srovnej nad modrý střed a proveď levé vložení.', orientation: 'Žlutá nahoře · bílá dole · modrá vpředu · oranžová vlevo.', setup: invert(seq(["U'", "L'", 'U', 'L', 'U', 'F', "U'", "F'"])), moves: seq(["U'", "L'", 'U', 'L', 'U', 'F', "U'", "F'"]), tip: 'Při levém vložení sleduj oranžovou levou stěnu. Orientace kostky se nemění.' }
+    ]
+  },
+  {
+    title: 'Žlutý kříž',
+    intro: 'Na horní žluté straně vytvoř kříž. Druhé barvy hran zatím neřeš.',
+    variants: [
+      { focus: 'yellowEdges', title: 'Tvar L', description: 'Drž žluté hrany vzadu a vlevo. Proveď postup pro žlutý kříž.', orientation: 'Žlutá nahoře · modrá vpředu · červená vpravo.', setup: invert(seq(['F', 'R', 'U', "R'", "U'", "F'"])), moves: seq(['F', 'R', 'U', "R'", "U'", "F'"]), tip: 'Po dokončení zkontroluj, zda se žlutý vzor změnil na přímku nebo kříž.' },
+      { focus: 'yellowEdges', title: 'Přímka', description: 'Drž žlutou přímku vodorovně zleva doprava. Použij stejný postup.', orientation: 'Žlutá nahoře · modrá vpředu · červená vpravo.', setup: invert(seq(['F', 'R', 'U', "R'", "U'", "F'"])), moves: seq(['F', 'R', 'U', "R'", "U'", "F'"]), tip: 'Přímka musí být vodorovně, nikoli zepředu dozadu.' },
+      { focus: 'yellowEdges', title: 'Tečka', description: 'Z tečky nejprve vytvoř tvar L. Pak horní vrstvu natoč do správné polohy a postup pro tvar L zopakuj.', orientation: 'Žlutá nahoře · modrá vpředu · červená vpravo.', setup: invert(seq([...['F', 'R', 'U', "R'", "U'", "F'"], 'U2', ...['F', 'R', 'U', "R'", "U'", "F'"]])), moves: seq([...['F', 'R', 'U', "R'", "U'", "F'"], 'U2', ...['F', 'R', 'U', "R'", "U'", "F'"]]), tip: 'Po první části znovu zkontroluj tvar žlutých hran. Pak natoč L a opakuj.' }
+    ]
+  },
+  {
+    title: 'Žluté hrany ke středům',
+    intro: 'Žlutý kříž už je hotový. Srovnej boční barvu každé žluté hrany se stejně barevným středem.',
+    variants: [
+      { focus: 'yellowEdges', title: 'Protočení tří hran', description: 'Jednu správnou žlutou hranu drž vzadu. Cyklus přesune ostatní tři hrany na odpovídající strany.', orientation: 'Žlutá nahoře · bílá dole · modrá vpředu · červená vpravo. Správná hrana vzadu.', setup: invert(seq(['R', "U'", 'R', 'U', 'R', 'U', 'R', "U'", "R'", "U'", 'R2'])), moves: seq(['R', "U'", 'R', 'U', 'R', 'U', 'R', "U'", "R'", "U'", 'R2']), tip: 'Po každém cyklu zkontroluj barvy všech čtyř bočních středů. Pokud je třeba, natoč horní vrstvu.' }
+    ]
+  },
+  {
+    title: 'Správné místo rohů',
+    intro: 'Zkontroluj, zda každý žlutý roh leží mezi třemi středy svých barev. Žlutá nálepka zatím nemusí mířit nahoru.',
+    variants: [
+      { focus: 'yellowCorners', keepCenters: false, title: 'Vyhledání správného rohu', description: 'Pokud jeden roh sedí, nastav kameru tak, abys ho snadno viděl vpředu-vpravo nahoře. Pokud nesedí žádný, proveď nejprve cyklus rohů.', orientation: 'Žlutá nahoře · bílá dole · modrá vpředu · červená vpravo.', setup: invert(seq(['U', 'R', "U'", "L'", 'U', "R'", "U'", 'L'])), moves: seq(['U', 'R', "U'", "L'", 'U', "R'", "U'", 'L']), tip: 'Správné místo poznáš podle tří barev rohu a tří sousedních středů, ne podle žluté nálepky.' }
+    ]
+  },
+  {
+    title: 'Prohození rohů',
+    intro: 'Jeden správný roh nech na místě. Cyklus prohodí zbývající tři rohy žluté vrstvy.',
+    variants: [
+      { focus: 'yellowCorners', keepCenters: false, title: 'Protočení tří rohů', description: 'Jeden správně umístěný roh drž vpředu-vpravo nahoře. Proveď cyklus a znovu zkontroluj pozice rohů.', orientation: 'Žlutá nahoře · bílá dole · modrá vpředu · červená vpravo.', setup: invert(seq(["U'", "L'", 'U', 'R', "U'", 'L', 'U', "R'"])), moves: seq(["U'", "L'", 'U', 'R', "U'", 'L', 'U', "R'"]), tip: 'Po dokončení jsou všechny čtyři rohy na správných místech. Jejich natočení vyřeší poslední fáze.' }
+    ]
+  },
+  {
+    title: 'Natočení žlutých rohů',
+    intro: 'Každý roh je na správném místě. Natoč ho tak, aby jeho žlutá nálepka mířila nahoru. Celou kostkou neotáčej.',
+    variants: [
+      { focus: 'yellowCorners', keepCenters: false, title: 'Žlutá nálepka vpravo', description: 'Nesprávný roh přiveď na pozici vpředu-vpravo nahoře. Proveď čtyřtahový postup dvakrát, pak přejdi na další roh otočením horní vrstvy.', orientation: 'Žlutá nahoře · bílá dole · modrá vpředu · červená vpravo.', setup: invert(seq(repeat(["R'", "D'", 'R', 'D'], 2))), moves: seq(repeat(["R'", "D'", 'R', 'D'], 2)), tip: 'Dokonči vždy všechny čtyři tahy. Roh se během postupu dočasně přesune dolů.' },
+      { focus: 'yellowCorners', keepCenters: false, title: 'Žlutá nálepka vpředu', description: 'Stejný čtyřtahový postup opakuj, dokud žlutá nálepka nebude nahoře. Poté otoč pouze žlutou horní vrstvu k dalšímu rohu.', orientation: 'Žlutá nahoře · bílá dole · modrá vpředu · červená vpravo.', setup: invert(seq(repeat(["R'", "D'", 'R', 'D'], 4))), moves: seq(repeat(["R'", "D'", 'R', 'D'], 4)), tip: 'Nikdy nepřeskakuj poslední tah čtyřtahového cyklu. Vrací okolní části kostky do návazného stavu.' },
+      { focus: 'yellowCorners', keepCenters: false, title: 'Žlutá nálepka nahoře', description: 'Tento roh je již natočený správně. Otoč horní vrstvu tak, aby se další nesprávný roh dostal vpředu-vpravo nahoru.', orientation: 'Žlutá nahoře · bílá dole · modrá vpředu · červená vpravo.', setup: [], moves: seq(['U']), tip: 'Horní vrstvu otáčej samostatně. Kostku v ruce nepřetáčej.' }
+    ]
+  }
+];
+
+const moveFaceName = (face) => FACE[face].side;
+function moveText(move) {
+  const face = FACE[move.face];
+  const turn = move.turns === 2 ? '180°' : move.turns === 1 ? '90° · po směru' : '90° · proti směru';
+  return `${face.side} · ${face.position} · ${turn}`;
+}
+function moveSymbol(move) { return move.turns === 2 ? '180°' : move.turns === 1 ? '↻' : '↺'; }
+
+const stageGrid = document.querySelector('#phase-grid');
+const variantSelect = document.querySelector('#variant-select');
+const phaseTitle = document.querySelector('#phase-title');
+const phaseIntro = document.querySelector('#phase-intro');
+const phaseKicker = document.querySelector('#phase-kicker');
+const variantTitle = document.querySelector('#variant-title');
+const variantDescription = document.querySelector('#variant-description');
+const variantOrientation = document.querySelector('#variant-orientation');
+const variantTip = document.querySelector('#variant-tip p');
+const moveList = document.querySelector('#move-list');
+const moveTitle = document.querySelector('#move-title');
+const moveSubtitle = document.querySelector('#move-subtitle');
+const moveSymbolEl = document.querySelector('#move-symbol');
+const sequenceCount = document.querySelector('#sequence-count');
+const sequencePercent = document.querySelector('#sequence-percent');
+const sequenceProgress = document.querySelector('#sequence-progress');
+const moveCountSmall = document.querySelector('#move-count-small');
+const playButton = document.querySelector('#play-button');
+const lessonStatus = document.querySelector('#lesson-status');
+const progressLabel = document.querySelector('#progress-label');
+const overallProgress = document.querySelector('#overall-progress');
+const toast = document.querySelector('#toast');
+
+let stageIndex = 0;
+let variantIndex = 0;
+let stepIndex = 0;
+let running = false;
+let activeAnimation = false;
+let loopToken = 0;
+let currentMoves = [];
+let currentSetup = [];
+let speed = 1;
+let toastTimer;
+
+function showToast(message) {
+  toast.textContent = message;
+  toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
+}
+
+// ---------- 3D scén ----------
+function makeCubeScene(canvas, { hero = false } = {}) {
+  const scene = new THREE.Scene();
+  scene.background = null;
+  const camera = new THREE.PerspectiveCamera(33, 1, 0.1, 100);
+  camera.position.set(6, 6, 6);
+  camera.lookAt(0, 0, 0);
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.12;
+  const controls = new OrbitControls(camera, canvas);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.075;
+  controls.enablePan = false;
+  controls.minDistance = 5.8;
+  controls.maxDistance = 12;
+  controls.target.set(0, 0, 0);
+  controls.autoRotate = false;
+  controls.autoRotateSpeed = .8;
+  const hemi = new THREE.HemisphereLight(0xffffff, 0x4c5a6c, 2.0);
+  scene.add(hemi);
+  const key = new THREE.DirectionalLight(0xffffff, 3.2);
+  key.position.set(5, 9, 7);
+  scene.add(key);
+  const fill = new THREE.DirectionalLight(0xa6c8ff, 1.05);
+  fill.position.set(-7, 3, 5);
+  scene.add(fill);
+  const rim = new THREE.DirectionalLight(0xffffff, 1.2);
+  rim.position.set(1, -6, -6);
+  scene.add(rim);
+  const floor = new THREE.Mesh(new THREE.CircleGeometry(3.2, 64), new THREE.ShadowMaterial({ opacity: .14 }));
+  floor.rotation.x = -Math.PI / 2;
+  floor.position.y = -1.58;
+  scene.add(floor);
+  const cubeRoot = new THREE.Group();
+  scene.add(cubeRoot);
+  const geometry = new THREE.BoxGeometry(.94, .94, .94);
+  const edgeGeometry = new THREE.EdgesGeometry(geometry);
+  const edgeMaterial = new THREE.LineBasicMaterial({ color: PALETTE.outline, transparent: true, opacity: .72 });
+  const materials = [
+    new THREE.MeshStandardMaterial({ color: PALETTE.plastic, roughness: .46 }),
+    new THREE.MeshStandardMaterial({ color: PALETTE.plastic, roughness: .46 }),
+    new THREE.MeshStandardMaterial({ color: PALETTE.plastic, roughness: .46 }),
+    new THREE.MeshStandardMaterial({ color: PALETTE.plastic, roughness: .46 }),
+    new THREE.MeshStandardMaterial({ color: PALETTE.plastic, roughness: .46 }),
+    new THREE.MeshStandardMaterial({ color: PALETTE.plastic, roughness: .46 })
+  ];
+  const stickerMats = Object.fromEntries(Object.entries(PALETTE).filter(([k]) => k !== 'plastic' && k !== 'outline').map(([k, v]) => [k, new THREE.MeshStandardMaterial({ color: v, roughness: .34, metalness: .02 })]));
+  const cubies = [];
+  const keyFor = (face) => ({ U: 'yellow', D: 'white', F: 'blue', B: 'green', R: 'red', L: 'orange' }[face]);
+
+  function createCubies() {
+    for (let x = -1; x <= 1; x++) for (let y = -1; y <= 1; y++) for (let z = -1; z <= 1; z++) {
+      const mats = materials.map(m => m.clone());
+      const stickers = [];
+      if (x === 1) { mats[0] = stickerMats.red.clone(); stickers.push('red'); }
+      if (x === -1) { mats[1] = stickerMats.orange.clone(); stickers.push('orange'); }
+      if (y === 1) { mats[2] = stickerMats.yellow.clone(); stickers.push('yellow'); }
+      if (y === -1) { mats[3] = stickerMats.white.clone(); stickers.push('white'); }
+      if (z === 1) { mats[4] = stickerMats.blue.clone(); stickers.push('blue'); }
+      if (z === -1) { mats[5] = stickerMats.green.clone(); stickers.push('green'); }
+      const cubie = new THREE.Group();
+      const mesh = new THREE.Mesh(geometry, mats);
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      cubie.add(mesh);
+      const edges = new THREE.LineSegments(edgeGeometry, edgeMaterial);
+      cubie.add(edges);
+      cubie.position.set(x, y, z);
+      cubie.userData.initial = new THREE.Vector3(x, y, z);
+      cubie.userData.stickers = stickers;
+      cubie.userData.materials = mats;
+      cubie.userData.faceStickerIndexes = [x === 1, x === -1, y === 1, y === -1, z === 1, z === -1];
+      cubies.push(cubie);
+      cubeRoot.add(cubie);
+    }
+  }
+  createCubies();
+
+  function snapQuat(q) {
+    const m = new THREE.Matrix4().makeRotationFromQuaternion(q);
+    const e = m.elements;
+    for (const i of [0,1,2,4,5,6,8,9,10]) e[i] = Math.round(e[i]);
+    return new THREE.Quaternion().setFromRotationMatrix(m).normalize();
+  }
+  function rotateInstant(move) {
+    const { face, turns } = move;
+    const axis = FACE[face].axis;
+    const angle = -turns * Math.PI / 2;
+    const q = new THREE.Quaternion().setFromAxisAngle(axis, angle);
+    cubies.forEach(c => {
+      if (c.position.dot(axis) > .5) {
+        c.position.applyQuaternion(q);
+        c.position.set(Math.round(c.position.x), Math.round(c.position.y), Math.round(c.position.z));
+        c.quaternion.premultiply(q);
+        c.quaternion.copy(snapQuat(c.quaternion));
+      }
+    });
+  }
+  function reset() {
+    cubies.forEach(c => {
+      c.position.copy(c.userData.initial);
+      c.quaternion.identity();
+    });
+  }
+  function applyFocus(focus = 'full', keepCenters = true) {
+    const gray = '#7d8794';
+    cubies.forEach(c => {
+      const stickers = c.userData.stickers || [];
+      const isCenter = stickers.length === 1;
+      let highlight = focus === 'full';
+      if (focus === 'whiteEdges') highlight = stickers.length === 2 && stickers.includes('white');
+      if (focus === 'whiteCorners') highlight = stickers.length === 3 && stickers.includes('white');
+      if (focus === 'middleEdges') highlight = stickers.length === 2 && !stickers.includes('yellow') && !stickers.includes('white');
+      if (focus === 'yellowEdges') highlight = stickers.length === 2 && stickers.includes('yellow');
+      if (focus === 'yellowCorners') highlight = stickers.length === 3 && stickers.includes('yellow');
+      const show = highlight || (keepCenters && isCenter) || focus === 'full';
+      c.userData.materials.forEach((mat, index) => {
+        if (c.userData.faceStickerIndexes[index]) {
+          const colorName = ['red','orange','yellow','white','blue','green'][index];
+          const colorMap = { red: PALETTE.red, orange: PALETTE.orange, yellow: PALETTE.yellow, white: PALETTE.white, blue: PALETTE.blue, green: PALETTE.green };
+          mat.color.set(show ? colorMap[colorName] : gray);
+        }
+      });
+    });
+  }
+  let animationPromise = Promise.resolve();
+  async function animate(move, duration = 580) {
+    if (!move) return;
+    const axis = FACE[move.face].axis;
+    const targetAngle = -move.turns * Math.PI / 2;
+    const pivot = new THREE.Group();
+    scene.add(pivot);
+    const selected = cubies.filter(c => c.position.dot(axis) > .5);
+    selected.forEach(c => pivot.add(c));
+    const start = performance.now();
+    const total = duration;
+    return new Promise(resolve => {
+      function frame(now) {
+        const t = Math.min(1, (now - start) / total);
+        const eased = 1 - Math.pow(1 - t, 3);
+        pivot.rotation.set(0, 0, 0);
+        pivot.quaternion.setFromAxisAngle(axis, targetAngle * eased);
+        if (t < 1) requestAnimationFrame(frame);
+        else {
+          pivot.updateMatrixWorld(true);
+          selected.forEach(c => {
+            const worldPos = c.getWorldPosition(new THREE.Vector3());
+            const worldQuat = c.getWorldQuaternion(new THREE.Quaternion());
+            pivot.remove(c);
+            cubeRoot.add(c);
+            c.position.set(Math.round(worldPos.x), Math.round(worldPos.y), Math.round(worldPos.z));
+            c.quaternion.copy(snapQuat(worldQuat));
+          });
+          scene.remove(pivot);
+          resolve();
+        }
+      }
+      requestAnimationFrame(frame);
+    });
+  }
+  function setCamera(preset) {
+    const positions = {
+      standard: new THREE.Vector3(6, 6, 6),
+      left: new THREE.Vector3(-6, 6, 6),
+      below: new THREE.Vector3(6, -6, 6),
+      reset: new THREE.Vector3(6, 6, 6)
+    };
+    const target = positions[preset] || positions.standard;
+    camera.position.copy(target);
+    camera.lookAt(0, 0, 0);
+    controls.target.set(0, 0, 0);
+    controls.update();
+  }
+  function resize() {
+    const w = Math.max(1, canvas.clientWidth);
+    const h = Math.max(1, canvas.clientHeight);
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+  }
+  const ro = new ResizeObserver(resize);
+  ro.observe(canvas.parentElement || canvas);
+  resize();
+  const clock = new THREE.Clock();
+  function render() {
+    requestAnimationFrame(render);
+    const dt = Math.min(clock.getDelta(), .05);
+    controls.update(dt);
+    renderer.render(scene, camera);
+  }
+  render();
+  return { reset, rotateInstant, animate, setCamera, applyFocus, controls, renderer, scene, camera, cubies };
+}
+
+const hero3d = makeCubeScene(document.querySelector('#hero-cube'), { hero: true });
+const cube3d = makeCubeScene(document.querySelector('#main-cube'));
+
+function stopPlayback() {
+  running = false;
+  loopToken++;
+  playButton.innerHTML = '<span>▶</span> Přehrát tah';
+  lessonStatus.textContent = 'PŘIPRAVENO';
+}
+function loadVariant() {
+  stopPlayback();
+  const variant = STAGES[stageIndex].variants[variantIndex];
+  currentMoves = variant.moves;
+  currentSetup = variant.setup || [];
+  cube3d.reset();
+  cube3d.applyFocus(variant.focus || 'full', variant.keepCenters !== false);
+  currentSetup.forEach(m => cube3d.rotateInstant(m));
+  stepIndex = 0;
+  phaseTitle.textContent = STAGES[stageIndex].title;
+  phaseIntro.textContent = STAGES[stageIndex].intro;
+  phaseKicker.textContent = `FÁZE ${stageIndex + 1} / 9`;
+  variantTitle.textContent = variant.title;
+  variantDescription.textContent = variant.description;
+  variantOrientation.textContent = variant.orientation;
+  variantTip.textContent = variant.tip;
+  moveCountSmall.textContent = `${currentMoves.length} ${currentMoves.length === 1 ? 'TAH' : 'TAHŮ'}`;
+  renderMoveList();
+  updateMoveDisplay();
+  renderPhaseCards();
+}
+function renderPhaseCards() {
+  stageGrid.innerHTML = '';
+  STAGES.forEach((stage, i) => {
+    const card = document.createElement('button');
+    card.className = `phase-card${i === stageIndex ? ' active' : ''}`;
+    card.type = 'button';
+    card.innerHTML = `<span class="phase-thumb" aria-hidden="true"><i class="thumb-top"></i><i class="thumb-left"></i><i class="thumb-right"></i></span><span class="phase-info"><small>FÁZE ${i + 1}</small><strong>${stage.title}</strong></span><span class="phase-chevron">›</span>`;
+    card.addEventListener('click', () => {
+      stageIndex = i;
+      variantIndex = 0;
+      populateVariantSelect();
+      loadVariant();
+      document.querySelector('#pruvodce').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    stageGrid.append(card);
+  });
+  progressLabel.textContent = `Fáze ${stageIndex + 1} z 9`;
+  overallProgress.style.width = `${((stageIndex + 1) / 9) * 100}%`;
+}
+function populateVariantSelect() {
+  variantSelect.innerHTML = '';
+  STAGES[stageIndex].variants.forEach((variant, i) => {
+    const option = document.createElement('option');
+    option.value = String(i);
+    option.textContent = variant.title;
+    variantSelect.append(option);
+  });
+  variantSelect.value = String(variantIndex);
+}
+function renderMoveList() {
+  moveList.innerHTML = '';
+  currentMoves.forEach((move, i) => {
+    const row = document.createElement('button');
+    row.type = 'button';
+    row.className = `move-row${i === stepIndex ? ' active' : ''}${i < stepIndex ? ' done' : ''}`;
+    row.innerHTML = `<span class="move-row-num">${i + 1}</span><span class="move-row-copy"><strong>${moveText(move)}</strong><small>${move.turns === 2 ? 'Půl otáčky' : move.turns === 1 ? 'Po směru hodinových ručiček' : 'Proti směru hodinových ručiček'}</small></span><span class="move-row-arrow">${moveSymbol(move)}</span>`;
+    row.addEventListener('click', () => jumpTo(i));
+    moveList.append(row);
+  });
+}
+function updateMoveDisplay() {
+  const count = currentMoves.length;
+  const pct = count ? Math.round(stepIndex / count * 100) : 0;
+  sequenceCount.textContent = `${stepIndex} / ${count} tahů`;
+  sequencePercent.textContent = `${pct} %`;
+  sequenceProgress.style.width = `${pct}%`;
+  const active = currentMoves[stepIndex];
+  if (active) {
+    moveTitle.textContent = moveText(active);
+    moveSubtitle.textContent = `Tah ${stepIndex + 1} z ${count}`;
+    moveSymbolEl.textContent = moveSymbol(active);
+  } else {
+    moveTitle.textContent = count ? 'Ukázka dokončena' : 'Připraveno';
+    moveSubtitle.textContent = count ? 'Můžeš si přehrát postup znovu.' : 'Vyber tah a spusť animaci.';
+    moveSymbolEl.textContent = '✓';
+  }
+  lessonStatus.textContent = stepIndex === count ? 'DOKONČENO' : stepIndex ? 'ROZEHRÁNO' : 'PŘIPRAVENO';
+  renderMoveList();
+}
+async function playOne() {
+  if (activeAnimation || stepIndex >= currentMoves.length) return false;
+  activeAnimation = true;
+  const move = currentMoves[stepIndex];
+  moveTitle.textContent = moveText(move);
+  moveSubtitle.textContent = `Provádí se tah ${stepIndex + 1} z ${currentMoves.length}`;
+  moveSymbolEl.textContent = moveSymbol(move);
+  const duration = 560 * Number(document.querySelector('#speed-select').value || 1);
+  await cube3d.animate(move, duration);
+  stepIndex++;
+  activeAnimation = false;
+  updateMoveDisplay();
+  return true;
+}
+async function playAll() {
+  if (running) { stopPlayback(); return; }
+  if (stepIndex >= currentMoves.length) await jumpTo(0);
+  running = true;
+  const token = ++loopToken;
+  playButton.innerHTML = '<span>Ⅱ</span> Pozastavit';
+  lessonStatus.textContent = 'PŘEHRÁVÁNÍ';
+  while (running && token === loopToken && stepIndex < currentMoves.length) {
+    const ok = await playOne();
+    if (!ok) break;
+    await new Promise(resolve => setTimeout(resolve, 190));
+  }
+  if (token === loopToken) stopPlayback();
+}
+async function jumpTo(index) {
+  stopPlayback();
+  const target = Math.max(0, Math.min(currentMoves.length, index));
+  cube3d.reset();
+  cube3d.applyFocus(variant.focus || 'full', variant.keepCenters !== false);
+  currentSetup.forEach(m => cube3d.rotateInstant(m));
+  for (let i = 0; i < target; i++) cube3d.rotateInstant(currentMoves[i]);
+  stepIndex = target;
+  updateMoveDisplay();
+}
+
+variantSelect.addEventListener('change', () => {
+  variantIndex = Number(variantSelect.value);
+  loadVariant();
+});
+document.querySelector('#play-button').addEventListener('click', playAll);
+document.querySelector('#next-button').addEventListener('click', async () => {
+  stopPlayback();
+  if (stepIndex >= currentMoves.length) await jumpTo(0);
+  await playOne();
+});
+document.querySelector('#previous-button').addEventListener('click', () => jumpTo(Math.max(0, stepIndex - 1)));
+document.querySelector('#reset-button').addEventListener('click', () => jumpTo(0));
+document.querySelector('#speed-select').addEventListener('change', e => { speed = Number(e.target.value); });
+document.querySelectorAll('.camera-button').forEach(button => {
+  button.addEventListener('click', () => {
+    cube3d.setCamera(button.dataset.camera);
+    document.querySelectorAll('.camera-button').forEach(b => b.classList.toggle('active', b === button));
+  });
+});
+
+populateVariantSelect();
+loadVariant();
