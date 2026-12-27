@@ -161,6 +161,8 @@ function cubeArtworkGroup(stageIndex, concept = null, variation = 0) {
 
     if (stageIndex === 3 && ((face === 'F' && row === 1) || (face === 'R' && row === 1))) return colors[face];
 
+    if (stageIndex === 5 && ((face === 'F' && row === 0 && col === 1) || (face === 'R' && row === 0 && col === 1))) return colors[face];
+
     if ((stageIndex === 4 || stageIndex === 5) && face === 'U' && (
       (row === 0 && col === 1) || (row === 1 && col === 0) ||
       (row === 1 && col === 2) || (row === 2 && col === 1)
@@ -596,7 +598,7 @@ async function playOne() {
     showToast('Animace se nepodařila dokončit. Zkus tah resetovat.');
     return false;
   } finally {
-    activeAnimation = false;
+    if (generation === moveGeneration) activeAnimation = false;
   }
 }
 async function playAll() {
