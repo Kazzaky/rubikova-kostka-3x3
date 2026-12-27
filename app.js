@@ -247,8 +247,38 @@ const STAGES = [
     title: 'Natočení žlutých rohů',
     intro: 'Každý roh je na správném místě. Natoč ho tak, aby jeho žlutá nálepka mířila nahoru. Celou kostkou neotáčej.',
     variants: [
-      { focus: 'yellowCorners', keepCenters: false, title: 'Žlutá nálepka vpravo', diagramSelection: 'yellow-corner-orientation', description: 'Nesprávný roh přiveď na pozici vpředu-vpravo nahoře. Proveď čtyřtahový postup dvakrát, pak přejdi na další roh otočením horní vrstvy.', orientation: 'Žlutá nahoře · bílá dole · modrá vpředu · červená vpravo.', setup: invert(seq(repeat(["R'", "D'", 'R', 'D'], 2))), moves: seq(repeat(["R'", "D'", 'R', 'D'], 2)), tip: 'Dokonči vždy všechny čtyři tahy. Roh se během postupu dočasně přesune dolů.' },
-      { focus: 'yellowCorners', keepCenters: false, title: 'Žlutá nálepka vpředu', diagramSelection: 'yellow-corner-orientation', description: 'Stejný čtyřtahový postup opakuj, dokud žlutá nálepka nebude nahoře. Poté otoč pouze žlutou horní vrstvu k dalšímu rohu.', orientation: 'Žlutá nahoře · bílá dole · modrá vpředu · červená vpravo.', setup: invert(seq(repeat(["R'", "D'", 'R', 'D'], 4))), moves: seq(repeat(["R'", "D'", 'R', 'D'], 4)), tip: 'Nikdy nepřeskakuj poslední tah čtyřtahového cyklu. Vrací okolní části kostky do návazného stavu.' },
+      {
+        focus: 'yellowCorners',
+        keepCenters: false,
+        title: 'Žlutá nálepka vpravo',
+        diagramSelection: 'yellow-corner-orientation',
+        description: 'Nesprávný roh přiveď na pozici vpředu-vpravo nahoře. Stejný čtyřtahový postup proveď dvakrát za sebou. V seznamu tahů je každé opakování oddělené.',
+        orientation: 'Žlutá nahoře · bílá dole · modrá vpředu · červená vpravo.',
+        setup: invert(seq(repeat(["R'", "D'", 'R', 'D'], 2))),
+        moves: seq(repeat(["R'", "D'", 'R', 'D'], 2)),
+        moveGroups: [
+          { start: 0, label: 'Opakování 1 / 2' },
+          { start: 4, label: 'Opakování 2 / 2' }
+        ],
+        tip: 'Dokonči vždy celé čtyři tahy jednoho opakování. Roh se během postupu dočasně přesune dolů.'
+      },
+      {
+        focus: 'yellowCorners',
+        keepCenters: false,
+        title: 'Žlutá nálepka vpředu',
+        diagramSelection: 'yellow-corner-orientation',
+        description: 'Stejný čtyřtahový postup proveď čtyřikrát za sebou, dokud žlutá nálepka nebude nahoře. V seznamu tahů je každé opakování oddělené.',
+        orientation: 'Žlutá nahoře · bílá dole · modrá vpředu · červená vpravo.',
+        setup: invert(seq(repeat(["R'", "D'", 'R', 'D'], 4))),
+        moves: seq(repeat(["R'", "D'", 'R', 'D'], 4)),
+        moveGroups: [
+          { start: 0, label: 'Opakování 1 / 4' },
+          { start: 4, label: 'Opakování 2 / 4' },
+          { start: 8, label: 'Opakování 3 / 4' },
+          { start: 12, label: 'Opakování 4 / 4' }
+        ],
+        tip: 'Nikdy nepřeskakuj poslední tah čtyřtahového cyklu. Vrací okolní části kostky do návazného stavu.'
+      },
       {
         focus: 'yellowCorners',
         keepCenters: false,
@@ -256,13 +286,17 @@ const STAGES = [
         title: 'Dva špatně natočené rohy',
         description: 'Výchozí stav má dva žluté rohy na správných místech, ale jejich žluté nálepky míří do stran. Nejprve oprav první roh čtyřtahovým cyklem. Potom otoč žlutou horní stranou tak, aby se druhý nesprávně natočený roh dostal na pracovní pozici, a stejný cyklus zopakuj.',
         orientation: 'Žlutá nahoře · dva rohy jsou špatně natočené · ostatní dílky jsou správně.',
-        setup: seq(['U', ...repeat(["R'", "D'", 'R', 'D'], 4), "U'", ...repeat(["R'", "D'", 'R', 'D'], 2)]),
-        moves: seq([...repeat(["D'", "R'", 'D', 'R'], 2), 'U', ...repeat(["D'", "R'", 'D', 'R'], 4), "U'"]),
+        moves: seq([...repeat(["R'", "D'", 'R', 'D'], 2), 'U', ...repeat(["R'", "D'", 'R', 'D'], 4), "U'"]),
+        setup: invert(seq([...repeat(["R'", "D'", 'R', 'D'], 2), 'U', ...repeat(["R'", "D'", 'R', 'D'], 4), "U'"])),
         moveGroups: [
-          { start: 0, label: '1 / 4 · oprav první roh (2 opakování)' },
-          { start: 8, label: '2 / 4 · otoč žlutou k druhému rohu' },
-          { start: 9, label: '3 / 4 · oprav druhý roh (4 opakování)' },
-          { start: 25, label: '4 / 4 · srovnej horní vrstvu' }
+          { start: 0, label: 'První roh · opakování 1 / 2' },
+          { start: 4, label: 'První roh · opakování 2 / 2' },
+          { start: 8, label: 'Otoč žlutou horní vrstvu k druhému rohu' },
+          { start: 9, label: 'Druhý roh · opakování 1 / 4' },
+          { start: 13, label: 'Druhý roh · opakování 2 / 4' },
+          { start: 17, label: 'Druhý roh · opakování 3 / 4' },
+          { start: 21, label: 'Druhý roh · opakování 4 / 4' },
+          { start: 25, label: 'Srovnej žlutou horní vrstvu' }
         ],
         algorithm: 'U prvního špatně natočeného rohu proveď dvakrát čtyřtahový cyklus. Otoč žlutou horní stranou, aby se druhý špatný roh dostal na pracovní pozici, a proveď čtyřtahový cyklus čtyřikrát. Nakonec horní vrstvu srovnej zpět.',
         tip: 'Každý čtyřtahový cyklus dokonči celý. Žlutou horní stranou otáčej pouze mezi opravou jednotlivých rohů a na konci ji vrať do správné polohy.'
