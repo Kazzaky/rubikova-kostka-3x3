@@ -449,11 +449,11 @@ function makeCubeScene(canvas, { hero = false } = {}) {
   const edgeMaterial = new THREE.LineBasicMaterial({ color: PALETTE.outline, transparent: true, opacity: .72 });
   const materials = [
     new THREE.MeshBasicMaterial({ color: PALETTE.plastic }),
-    new THREE.MeshStandardMaterial({ color: PALETTE.plastic, roughness: .46 }),
-    new THREE.MeshStandardMaterial({ color: PALETTE.plastic, roughness: .46 }),
-    new THREE.MeshStandardMaterial({ color: PALETTE.plastic, roughness: .46 }),
-    new THREE.MeshStandardMaterial({ color: PALETTE.plastic, roughness: .46 }),
-    new THREE.MeshStandardMaterial({ color: PALETTE.plastic, roughness: .46 })
+    new THREE.MeshBasicMaterial({ color: PALETTE.plastic }),
+    new THREE.MeshBasicMaterial({ color: PALETTE.plastic }),
+    new THREE.MeshBasicMaterial({ color: PALETTE.plastic }),
+    new THREE.MeshBasicMaterial({ color: PALETTE.plastic }),
+    new THREE.MeshBasicMaterial({ color: PALETTE.plastic })
   ];
   const stickerMats = Object.fromEntries(Object.entries(PALETTE).filter(([k]) => k !== 'plastic' && k !== 'outline').map(([k, v]) => [k, new THREE.MeshBasicMaterial({ color: v })]));
   const cubies = [];
