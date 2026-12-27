@@ -899,8 +899,8 @@ function moveGlyphSvg(move, view = { front: 'F', back: 'B', right: 'R', left: 'L
   }
 
   const isDarkTheme = document.documentElement.dataset.theme === 'dark';
-  const ink = isDarkTheme ? '#62b6ff' : '#303d9d';
-  const markerFill = isDarkTheme ? '#245b91' : '#303d9d';
+  const ink = isDarkTheme ? '#ffad70' : '#303d9d';
+  const markerFill = isDarkTheme ? '#87472f' : '#303d9d';
   let arrow = '';
   if (mode === 'curve') {
     arrow = direction === 'cw'
