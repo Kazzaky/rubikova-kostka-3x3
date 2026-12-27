@@ -72,7 +72,7 @@ const STAGES = [
   },
   {
     title: 'Bílé rohy',
-    intro: 'Základní postup skládá nejprve bílé rohy. Doplňkově můžeš na konci této fáze použít F2L: spojit bílý roh s odpovídající hranou a vložit je společně. Po dokončení všech čtyř dvojic přeskoč fázi 4.',
+    intro: 'F2L skládá bílý roh a odpovídající hranu společně. Nejdřív je potřeba naučit se dvojici správně spojit; až potom ji vložit do slotu. Po dokončení všech čtyř dvojic přeskoč fázi 4.',
     variants: [
       { focus: 'whiteCorners', title: 'Bílá nálepka vpravo', description: 'Cílový roh drž vpředu-vpravo nahoře. Bílá nálepka míří k červené pravé straně. Proveď vkládací čtyřtahový postup; podle potřeby ho zopakuj.', orientation: 'Žlutá nahoře · bílá dole · modrá vpředu · červená vpravo.', setup: invert(seq(['R', 'U', "R'", "U'"])), moves: seq(['R', 'U', "R'", "U'"]), tip: 'Opakováním se roh natočí a zapadne pod své tři odpovídající středy.' },
       { focus: 'whiteCorners', title: 'Bílá nálepka vpředu', description: 'Cílový roh drž vpředu-vpravo nahoře. Bílá nálepka míří k modré přední straně. Použij zrcadlový postup z přední strany.', orientation: 'Žlutá nahoře · bílá dole · modrá vpředu · červená vpravo.', setup: invert(seq(["F'", "U'", 'F', 'U'])), moves: seq(["F'", "U'", 'F', 'U']), tip: 'Dívej se na bílou nálepku a ponech cílové místo vpředu-vpravo.' },
@@ -100,57 +100,79 @@ const STAGES = [
       {
         focus: 'f2lPairs',
         infoOnly: true,
-        title: 'Doplňkově · F2L (spoj roh + hranu)',
-        description: 'F2L skládá první dvě vrstvy současně. Najdi bílý roh a hranu se stejnými dvěma bočními barvami, dostaň je do horní vrstvy a spoj je do jedné dvojice. Potom vlož roh i hranu společně do slotu mezi jejich odpovídající středy. Následující čtyři ukázky začínají už spárovanou dvojicí a předvádějí samotné vložení.',
-        orientation: 'Žlutá nahoře · bílý kříž dole · modrá vpředu · červená vpravo. Kostku nepřetáčej.',
+        title: 'F2L · spojení rohu a hrany',
+        description: 'Nejdůležitější část F2L je vytvořit dvojici: bílý roh a hranu se stejnými dvěma bočními barvami. Najdi oba dílky, dostaň je do horní vrstvy a podle orientace bílé nálepky na rohu zvol odpovídající postup. Algoritmus vždy předpokládá, že dvojice je připravená v přední pravé oblasti.',
+        orientation: 'Žlutá nahoře · bílý kříž dole · modrá vpředu · červená vpravo.',
         setup: [],
         moves: [],
-        algorithm: 'Opakuj pro všechny čtyři sloty: spáruj bílý roh s hranou stejné barevné dvojice v horní vrstvě a vlož je společně. Každý slot tak dokončíš jedním párem místo dvou oddělených dílků.',
-        tip: 'Po dokončení všech čtyř F2L slotů jsou hotové bílé rohy i hrany druhé vrstvy. Přeskoč následující fázi 4 · Hrany druhé vrstvy a pokračuj fází 5 · Žlutý kříž.'
+        algorithm: 'Nejdřív identifikuj roh a hranu podle jejich barev. Cílem je spojit je vedle sebe v horní vrstvě tak, aby tvořily jednu F2L dvojici. Teprve potom dvojici vlož do slotu.',
+        tip: 'Pokud jsou dílky ve spodních dvou vrstvách nebo už jsou vedle sebe, ale špatně orientované, nejprve je vytáhni či rozpoj do horní vrstvy.'
+      },
+      {
+        focus: 'f2lPairs',
+        diagramSelection: 'f2l-pair-white-up',
+        title: 'Spojení dvojice · bílá nálepka nahoru',
+        description: 'Bílá nálepka cílového rohu míří vzhůru. Nejprve si srovnej odpovídající hranu nad slotem a použij postup, který roh vyvede do horní vrstvy a připraví jeho spojení s hranou.',
+        orientation: 'Žlutá nahoře · bílá nálepka rohu nahoře · modrá vpředu · červená vpravo.',
+        setup: invert(seq(['R', 'U2', "R'", "U'", 'R', 'U', "R'"])),
+        moves: seq(['R', 'U2', "R'", "U'", 'R', 'U', "R'"]),
+        algorithm: 'Pracuj s rohem nad předním pravým slotem. Po každé části sleduj, kde je bílá nálepka a zda se hrana se stejnými bočními barvami dostala vedle rohu.',
+        tip: 'Po spojení dvojice pokračuj jediným vkládacím algoritmem F2L níže.'
+      },
+      {
+        focus: 'f2lPairs',
+        diagramSelection: 'f2l-pair-white-side',
+        title: 'Spojení dvojice · bílá nálepka do strany',
+        description: 'Bílá nálepka rohu míří do pravé boční strany. Připrav odpovídající hranu nad přední pravý slot a spoj oba dílky do dvojice.',
+        orientation: 'Žlutá nahoře · bílá nálepka rohu vpravo · modrá vpředu · červená vpravo.',
+        setup: invert(seq(['U', 'R', "U'", "R'"])),
+        moves: seq(['U', 'R', "U'", "R'"]),
+        algorithm: 'Krátký pravý spojovací pohyb. Správnou výchozí polohu rohu a hrany ověř podle barev obou dílků.',
+        tip: 'Pokud se dílky nespojí, nejprve uprav horní vrstvu tak, aby se hrana nacházela nad slotem odpovídající barvy.'
+      },
+      {
+        focus: 'f2lPairs',
+        diagramSelection: 'f2l-pair-white-front',
+        title: 'Spojení dvojice · bílá nálepka dopředu',
+        description: 'Bílá nálepka rohu míří k modré přední straně. Použij zrcadlový pohyb z přední strany a sleduj odpovídající hranu.',
+        orientation: 'Žlutá nahoře · bílá nálepka rohu vpředu · modrá vpředu · červená vpravo.',
+        setup: invert(seq(["U'", "F'", 'U', 'F'])),
+        moves: seq(["U'", "F'", 'U', 'F']),
+        algorithm: 'Krátký přední spojovací pohyb. Roh a hrana musí mít shodné dvě boční barvy.',
+        tip: 'Po spojení dvojice ji natoč nad správný slot a vlož společným vkládacím postupem.'
+      },
+      {
+        focus: 'f2lPairs',
+        diagramSelection: 'f2l-pair-extract',
+        title: 'Doplňkově · vytáhnutí rohu a hrany ze slotu',
+        description: 'Pokud je roh nebo odpovídající hrana už vložená ve spodních dvou vrstvách, je potřeba ji nejprve vytáhnout do horní vrstvy, aniž bys rozbil bílý kříž a ostatní hotové sloty.',
+        orientation: 'Žlutá nahoře · problematická dvojice v předním pravém slotu.',
+        setup: invert(seq(['R', 'U', "R'"])),
+        moves: seq(['R', 'U', "R'"]),
+        algorithm: 'Otevři přední pravý slot, přesuň horní vrstvu a vrať boční stranu. Dílky se tím uvolní pro nové spárování.',
+        tip: 'Tento krok použij před párováním, pokud je některý z potřebných dílků už dole.'
+      },
+      {
+        focus: 'f2lPairs',
+        diagramSelection: 'f2l-pair-split',
+        title: 'Doplňkově · rozdělení špatně spárované dvojice',
+        description: 'Roh a hrana už jsou v horní vrstvě vedle sebe, ale jejich vzájemná orientace neumožňuje správné vložení. Nejprve je odděl a vrať do horní vrstvy, potom je znovu spoj podle orientace bílé nálepky.',
+        orientation: 'Žlutá nahoře · chybná dvojice nad předním pravým slotem.',
+        setup: invert(seq(['R', 'U', "R'", "U'"])),
+        moves: seq(['R', 'U', "R'", "U'"]),
+        algorithm: 'Krátkým otevřením slotu dvojici rozděl. Pak srovnej horní vrstvu a použij odpovídající spojovací postup.',
+        tip: 'Nesnaž se špatně orientovanou dvojici násilně vložit. Rozdělení a nové spárování bývá čistší.'
       },
       {
         focus: 'f2lPairs',
         diagramSelection: 'f2l-slot-front-right',
-        title: 'Doplňkově · F2L vložení do předního pravého slotu',
-        description: 'Bílý roh a modro-červená hrana už tvoří spárovanou dvojici v horní vrstvě. Vlož ji do předního pravého slotu mezi modrý a červený střed.',
+        title: 'Vložení spárované dvojice do slotu',
+        description: 'Bílý roh a odpovídající hrana už tvoří správně spárovanou dvojici v horní vrstvě. Vlož ji do předního pravého slotu mezi modrý a červený střed.',
         orientation: 'Žlutá nahoře · modrá vpředu · červená vpravo. Kostku nepřetáčej.',
         setup: invert(seq(['R', "U'", "R'"])),
         moves: seq(['R', "U'", "R'"]),
-        algorithm: 'Tříkrokové pravé vložení už spárované F2L dvojice. Zachová bílý kříž a ostatní tři hotové sloty.',
-        tip: 'Demonstrační stav začíná s dvojicí už vytvořenou. V běžném skládání ji nejprve spáruj v horní vrstvě a pak ji vlož tímto postupem.'
-      },
-      {
-        focus: 'f2lPairs',
-        diagramSelection: 'f2l-slot-back-right',
-        title: 'Doplňkově · F2L vložení do zadního pravého slotu',
-        description: 'Bílý roh a zeleno-červená hrana už tvoří spárovanou dvojici v horní vrstvě. Vlož ji do zadního pravého slotu mezi zelený a červený střed.',
-        orientation: 'Žlutá nahoře · zelená vzadu · červená vpravo. Kostku nepřetáčej.',
-        setup: invert(seq(['B', "U'", "B'"])),
-        moves: seq(['B', "U'", "B'"]),
-        algorithm: 'Stejné tříkrokové vložení, tentokrát vedené přes zelenou zadní stranu. Kamera se může otočit, barevné středy zůstávají pevné.',
-        tip: 'Dívej se na zelenou zadní stranu. Samotnou kostku nepřetáčej; můžeš pouze změnit úhel kamery.'
-      },
-      {
-        focus: 'f2lPairs',
-        diagramSelection: 'f2l-slot-back-left',
-        title: 'Doplňkově · F2L vložení do zadního levého slotu',
-        description: 'Bílý roh a zeleno-oranžová hrana už tvoří spárovanou dvojici v horní vrstvě. Vlož ji do zadního levého slotu mezi zelený a oranžový střed.',
-        orientation: 'Žlutá nahoře · zelená vzadu · oranžová vlevo. Kostku nepřetáčej.',
-        setup: invert(seq(['L', "U'", "L'"])),
-        moves: seq(['L', "U'", "L'"]),
-        algorithm: 'Tříkrokové vložení F2L dvojice do zadního levého slotu.',
-        tip: 'Sleduj společný pohyb bílého rohu a zeleno-oranžové hrany. Zbytek spodních dvou vrstev zůstane složený.'
-      },
-      {
-        focus: 'f2lPairs',
-        diagramSelection: 'f2l-slot-front-left',
-        title: 'Doplňkově · F2L vložení do předního levého slotu',
-        description: 'Bílý roh a modro-oranžová hrana už tvoří spárovanou dvojici v horní vrstvě. Vlož ji do předního levého slotu mezi modrý a oranžový střed.',
-        orientation: 'Žlutá nahoře · modrá vpředu · oranžová vlevo. Kostku nepřetáčej.',
-        setup: invert(seq(['F', "U'", "F'"])),
-        moves: seq(['F', "U'", "F'"]),
-        algorithm: 'Tříkrokové vložení F2L dvojice do předního levého slotu.',
-        tip: 'Po vložení všech čtyř dvojic přeskoč fázi 4. Další na řadě je žlutý kříž.'
+        algorithm: 'Jediný základní pravý vkládací postup pro hotovou F2L dvojici. Pro jiný slot si kostku nastav tak, aby byl cílový slot vpředu vpravo.',
+        tip: 'Tento algoritmus použij až poté, co roh a hrana tvoří správně orientovanou dvojici.'
       }
     ]
   },
@@ -605,6 +627,20 @@ function diagramTargetPieces(before, after, focus, selection) {
         (diagramIsCorner(cubie) && cubie.home.every((n, i) => n === slot.corner[i])) ||
         (diagramIsEdge(cubie) && cubie.home.every((n, i) => n === slot.edge[i]))
       );
+    }
+    if (mode.startsWith('f2l-pair-')) {
+      const completed = afterById.get(cubie.id);
+      if (!completed) return false;
+      // Highlight the target white corner and its matching middle-layer edge only.
+      const targetCorner = diagramIsCorner(cubie) && diagramHasSticker(cubie, 'D') &&
+        cubie.home[0] === 1 && cubie.home[1] === -1 && cubie.home[2] === 1;
+      const targetEdge = diagramIsEdge(cubie) &&
+        cubie.home[0] === 1 && cubie.home[1] === 0 && cubie.home[2] === 1;
+      return targetCorner || targetEdge;
+    }
+    if (mode === 'f2l-slot-front-right') {
+      return (diagramIsCorner(cubie) && cubie.home[0] === 1 && cubie.home[1] === -1 && cubie.home[2] === 1) ||
+        (diagramIsEdge(cubie) && cubie.home[0] === 1 && cubie.home[1] === 0 && cubie.home[2] === 1);
     }
     if (mode === 'white-corner-insert') {
       return diagramIsCorner(cubie) && diagramHasSticker(cubie, 'D') &&
