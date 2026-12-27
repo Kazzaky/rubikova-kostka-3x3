@@ -362,6 +362,34 @@ const BASE_UI = {
   moveReturning: 'Vrací se tah'
 };
 
+const CS_STATIC_UI = {
+  navStages: 'Fáze skládání', navGuide: '3D průvodce', navBasics: 'Základy', topLink: 'Prohlédnout fáze',
+  eyebrow: 'INTERAKTIVNÍ NÁVOD PRO ZAČÁTEČNÍKY', heroTitle: 'Slož svou první<br><em>Rubikovu kostku.</em>',
+  heroLead: 'Devět přehledných fází. Každý tah si můžeš přehrát v animovaném 3D modelu a prohlédnout ze všech stran.',
+  heroAction: 'Začít skládat', heroNote: 'Bez tahové notace. Jen barvy, šipky a pohyb.',
+  orientationAria: 'Pevná orientace kostky', yellowTop: 'Žlutá nahoře', blueFront: 'Modrá vpředu', redRight: 'Červená vpravo',
+  heroCaption: '3D MODEL · OTÁČEJ MYŠÍ', introKicker: 'JAK TO FUNGUJE', introHeading: 'Uč se pohybem, ne zpaměti.',
+  introText: 'Vyber fázi, zvol variantu a přehrávej tahy pomalu. Kostka zachovává stále stejnou orientaci: žlutá nahoře, bílá dole, modrá vpředu a červená vpravo. Kameru můžeš volně otáčet kolem kostky.',
+  phaseKicker: 'TVŮJ POSTUP', phaseHeading: 'Fáze skládání', progressTemplate: 'Fáze {n} z 9',
+  variantLabel: 'UKÁZKOVÁ SITUACE', viewerLabel: 'ŽIVÝ 3D MODEL', cameraLabel: 'Pohled kamery',
+  cameraStandard: 'Základní', cameraBelow: 'Zespodu', cameraStandardTitle: 'Pohled zepředu zprava shora',
+  cameraBelowTitle: 'Kamera zespodu – bílá strana', viewportHint: 'TAHEJ PRO ZMĚNU POHLEDU',
+  cubeTop: 'HORNÍ · ŽLUTÁ', cubeBottom: 'SPODNÍ · BÍLÁ', cubeFront: 'PŘEDEK · MODRÁ', cubeRight: 'PRAVÁ · ČERVENÁ',
+  currentMove: 'AKTUÁLNÍ TAH', readySubtitle: 'Vyber tah a spusť animaci.',
+  resetTitle: 'Vrátit ukázkový stav', previousTitle: 'Předchozí tah', nextTitle: 'Další tah',
+  play: 'Přehrát postup', speed: 'RYCHLOST', slow: 'Pomalu', normal: 'Normálně', fast: 'Rychle',
+  doingNow: 'CO PRÁVĚ DĚLÁŠ', orientation: 'ORIENTACE KOSTKY', algorithmOverview: 'PŘEHLED ALGORITMU',
+  beforeGoal: 'VÝCHOZÍ STAV / CÍL', moveList: 'Tahy v symbolech', syncSymbols: 'Symboly podle pohledu 3D modelu',
+  syncOff: 've výchozím stavu vypnuto', lessonTip: 'TIP', basicsKicker: 'ZÁKLADY', basicsHeading: 'Poznej dílky kostky',
+  basicsIntro: 'Středy určují barvy stran. Hrany a rohy se přesouvají.',
+  centerTitle: 'Střed', centerDescription: 'Jedno barevné políčko. Určuje barvu celé strany a při skládání zůstává na místě.',
+  edgeTitle: 'Hrana', edgeDescription: 'Dvě barevná políčka. Spojuje dvě strany kostky.',
+  cornerTitle: 'Roh', cornerDescription: 'Tři barevná políčka. Setkávají se tu tři strany kostky.',
+  footerText: 'Interaktivní průvodce skládáním Rubikovy kostky 3×3.', backTop: 'Zpět nahoru',
+  language: 'Jazyk stránky',
+  ...BASE_UI
+};
+
 const APP_I18N = {
   en: {
     ui: {
@@ -389,7 +417,14 @@ const APP_I18N = {
       cornerTitle: 'Corner', cornerDescription: 'Three coloured stickers. Three faces of the cube meet at a corner.',
       footerText: 'Interactive guide to solving a 3×3 Rubik’s Cube.', backTop: 'Back to top',
       language: 'Page language',
-      ...BASE_UI
+      pause: 'Pozastavit', playing: 'PLAYING', animationError: 'The animation could not finish. Reset the move and try again.',
+      information: 'INFO', done: 'DONE', inProgress: 'IN PROGRESS', ready: 'READY', noAlgorithm: 'No algorithm',
+      infoPhase: 'Information', demoDone: 'Sequence complete', prepared: 'Ready', chooseAndPlay: 'Choose a move and play the animation.',
+      checkingOnly: 'This stage checks the cube state; no algorithm is performed here.', playAgain: 'You can play the sequence again.',
+      stepLabel: 'Move', moveLabel: 'MOVE', movesLabel: 'MOVES', halfTurn: 'Half turn · 180°', clockwise: '90° · clockwise', counterClockwise: '90° · counter-clockwise',
+      frontInView: 'front in view', backInView: 'back in view', rightInView: 'right in view', leftInView: 'left in view', topInView: 'top in view', bottomInView: 'bottom in view',
+      rear: 'BACK', resetToast: 'The animation could not finish. Reset the move and try again.', selectMove: 'Choose a move and play the animation.',
+      phaseWord: 'Stage', phaseOf: 'of', phaseNumber: 'STAGE', moveRunning: 'Playing move', moveReturning: 'Reversing move'
     },
     faces: {
       U: { side: 'yellow face', position: 'on top' }, D: { side: 'white face', position: 'on the bottom' },
@@ -685,7 +720,7 @@ function setInner(selector, value) {
 function setDecoratedText(selector, value) {
   const node = document.querySelector(selector);
   if (!node) return;
-  const decoration = node.querySelector('.swatch, .live-dot');
+  const decoration = node.querySelector('.swatch, .live-dot, .eyebrow-dot, .viewer-pulse');
   if (!decoration) { node.textContent = value; return; }
   [...node.childNodes].forEach(child => {
     if (child !== decoration) child.remove();
@@ -693,20 +728,14 @@ function setDecoratedText(selector, value) {
   node.append(document.createTextNode(value));
 }
 function applyStaticTranslations() {
-  const ui = currentLanguage === 'cs' ? null : APP_I18N[currentLanguage].ui;
-  if (!ui) {
-    document.documentElement.lang = 'cs';
-    document.querySelector('#language-select').value = 'cs';
-    return;
-  }
+  const ui = currentLanguage === 'cs' ? CS_STATIC_UI : APP_I18N[currentLanguage].ui;
   document.documentElement.lang = currentLanguage;
   document.querySelector('#language-select').value = currentLanguage;
   const nav = document.querySelectorAll('.topnav a');
   [ui.navStages, ui.navGuide, ui.navBasics].forEach((value, i) => { if (nav[i]) nav[i].textContent = value; });
-  setText('.topnav', ui.navStages);
   document.querySelector('.topnav')?.setAttribute('aria-label', ui.navStages + ' / ' + ui.navGuide + ' / ' + ui.navBasics);
   setInner('.top-link', ui.topLink + ' <span aria-hidden="true">↓</span>');
-  setText('.eyebrow', ui.eyebrow);
+  setDecoratedText('.eyebrow', ui.eyebrow);
   setInner('.hero h1', ui.heroTitle);
   setText('.hero-lead', ui.heroLead);
   setInner('.button-primary', ui.heroAction + ' <span>↓</span>');
@@ -724,7 +753,7 @@ function applyStaticTranslations() {
   setText('.phase-section .section-kicker', ui.phaseKicker);
   setText('.section-heading h2', ui.phaseHeading);
   setText('.variant-picker label', ui.variantLabel);
-  setText('.viewer-label', ui.viewerLabel);
+  setDecoratedText('.viewer-label', ui.viewerLabel);
   document.querySelector('.camera-buttons')?.setAttribute('aria-label', ui.cameraLabel);
   const cameras = document.querySelectorAll('.camera-button');
   if (cameras[0]) { cameras[0].textContent = ui.cameraStandard; cameras[0].title = ui.cameraStandardTitle; }
