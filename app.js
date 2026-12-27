@@ -809,8 +809,8 @@ function setLanguage(language) {
 
 const moveFaceName = (face) => localizedFace(face).side;
 function moveText(move) {
-  const face = FACE[move.face];
-  const turn = move.turns === 2 ? '180°' : move.turns === 1 ? '90° · po směru' : '90° · proti směru';
+  const face = localizedFace(move.face);
+  const turn = move.turns === 2 ? i18nText('halfTurn') : move.turns === 1 ? i18nText('clockwise') : i18nText('counterClockwise');
   return `${face.side} · ${face.position} · ${turn}`;
 }
 function moveSymbol(move) { return move.turns === 2 ? '180°' : move.turns === 1 ? '↻' : '↺'; }
@@ -895,7 +895,7 @@ function moveGlyphSvg(move, view = { front: 'F', back: 'B', right: 'R', left: 'L
     ? '<g><rect x="28" y="1" width="18" height="9" rx="3" fill="#303d9d"/><text x="37" y="7.5" text-anchor="middle" font-size="5.6" font-weight="800" fill="#fff">180°</text></g>'
     : '';
   const rearMarker = isBackFace
-    ? '<rect x="14" y="44" width="20" height="7" rx="2.5" fill="#303d9d"/><text x="24" y="49.2" text-anchor="middle" font-size="4.3" font-weight="800" letter-spacing=".35" fill="#fff">ZADNÍ</text>'
+    ? '<rect x="14" y="44" width="20" height="7" rx="2.5" fill="#303d9d"/><text x="24" y="49.2" text-anchor="middle" font-size="4.3" font-weight="800" letter-spacing=".35" fill="#fff">' + i18nText('rear') + '</text>'
     : '';
   const rearFrame = isBackFace
     ? '<rect x="3.5" y="3.5" width="41" height="41" rx="1" fill="none" stroke="#303d9d" stroke-width=".8" stroke-dasharray="2 1.5"/>'
@@ -905,13 +905,13 @@ function moveGlyphSvg(move, view = { front: 'F', back: 'B', right: 'R', left: 'L
 }
 
 function moveViewPosition(face, view) {
-  if (face === view.front) return 'vpředu v pohledu';
-  if (face === view.back) return 'vzadu v pohledu';
-  if (face === view.right) return 'vpravo v pohledu';
-  if (face === view.left) return 'vlevo v pohledu';
-  if (face === view.top) return 'nahoře v pohledu';
-  if (face === view.bottom) return 'dole v pohledu';
-  return FACE[face].position;
+  if (face === view.front) return i18nText('frontInView');
+  if (face === view.back) return i18nText('backInView');
+  if (face === view.right) return i18nText('rightInView');
+  if (face === view.left) return i18nText('leftInView');
+  if (face === view.top) return i18nText('topInView');
+  if (face === view.bottom) return i18nText('bottomInView');
+  return localizedFace(face).position;
 }
 
 
@@ -1802,8 +1802,8 @@ syncMoveViewToggle.addEventListener('change', refreshMoveSymbols);
 function stopPlayback() {
   running = false;
   loopToken++;
-  playButton.innerHTML = '<span>▶</span> Přehrát postup';
-  lessonStatus.textContent = 'PŘIPRAVENO';
+  playButton.innerHTML = '<span>▶</span> ' + i18nText('play');
+  lessonStatus.textContent = i18nText('ready');
 }
 function loadVariant() {
   stopPlayback();
@@ -1811,24 +1811,26 @@ function loadVariant() {
   moveGeneration++;
   cube3d.cancelAnimation();
   activeAnimation = false;
-  const variant = STAGES[stageIndex].variants[variantIndex];
-  currentMoves = variant.moves;
-  currentSetup = variant.setup || [];
-  currentGroups = variant.moveGroups || [];
-  currentAlgorithm = variant.algorithm || '';
+  const sourceVariant = STAGES[stageIndex].variants[variantIndex];
+  const displayStage = localizedStage(stageIndex);
+  const variant = displayStage.variants[variantIndex];
+  currentMoves = sourceVariant.moves;
+  currentSetup = sourceVariant.setup || [];
+  currentGroups = variant.moveGroups || sourceVariant.moveGroups || [];
+  currentAlgorithm = variant.algorithm || sourceVariant.algorithm || '';
   animatingMoveIndex = -1;
   cube3d.reset();
-  cube3d.applyFocus(variant.focus || 'full', variant.keepCenters !== false);
-  const phaseCamera = variant.camera || (stageIndex === 1 ? 'below' : 'standard');
+  cube3d.applyFocus(sourceVariant.focus || 'full', sourceVariant.keepCenters !== false);
+  const phaseCamera = sourceVariant.camera || (stageIndex === 1 ? 'below' : 'standard');
   cube3d.setCamera(phaseCamera);
   document.querySelectorAll('.camera-button').forEach(button => {
     button.classList.toggle('active', button.dataset.camera === phaseCamera);
   });
   currentSetup.forEach(m => cube3d.rotateInstant(m));
   stepIndex = 0;
-  phaseTitle.textContent = STAGES[stageIndex].title;
-  phaseIntro.textContent = STAGES[stageIndex].intro;
-  phaseKicker.textContent = `FÁZE ${stageIndex + 1} / 9`;
+  phaseTitle.textContent = displayStage.title;
+  phaseIntro.textContent = displayStage.intro;
+  phaseKicker.textContent = `${i18nText('phaseNumber')} ${stageIndex + 1} / 9`;
   variantTitle.textContent = variant.title;
   variantDescription.textContent = variant.description;
   renderAlgorithmVisual(variant);
@@ -1841,8 +1843,8 @@ function loadVariant() {
   playButton.disabled = infoOnly || currentMoves.length === 0;
   document.querySelector('#next-button').disabled = infoOnly || currentMoves.length === 0;
   document.querySelector('#previous-button').disabled = infoOnly || currentMoves.length === 0 || stepIndex <= 0;
-  moveListTitle.textContent = infoOnly ? 'Co zkontrolovat' : 'Tahy podle pohledu';
-  moveCountSmall.textContent = infoOnly ? 'KONTROLA' : `${currentMoves.length} ${currentMoves.length === 1 ? 'TAH' : 'TAHŮ'}`;
+  moveListTitle.textContent = infoOnly ? i18nText('checkingList') : i18nText('moveList');
+  moveCountSmall.textContent = infoOnly ? i18nText('checking') : moveCountLabel(currentMoves.length);
   renderMoveList();
   updateMoveDisplay();
   renderPhaseCards();
@@ -1850,10 +1852,11 @@ function loadVariant() {
 function renderPhaseCards() {
   stageGrid.innerHTML = '';
   STAGES.forEach((stage, i) => {
+    const displayStage = localizedStage(i);
     const card = document.createElement('button');
     card.className = `phase-card${i === stageIndex ? ' active' : ''}`;
     card.type = 'button';
-    card.innerHTML = `<span class="phase-thumb" aria-hidden="true">${cubeSvgMarkup(i)}</span><span class="phase-info"><small>FÁZE ${i + 1}</small><strong>${stage.title}</strong></span><span class="phase-chevron">›</span>`;
+    card.innerHTML = `<span class="phase-thumb" aria-hidden="true">${cubeSvgMarkup(i)}</span><span class="phase-info"><small>${i18nText('phaseNumber')} ${i + 1}</small><strong>${displayStage.title}</strong></span><span class="phase-chevron">›</span>`;
     card.addEventListener('click', () => {
       stageIndex = i;
       variantIndex = 0;
@@ -1863,12 +1866,12 @@ function renderPhaseCards() {
     });
     stageGrid.append(card);
   });
-  progressLabel.textContent = `Fáze ${stageIndex + 1} z 9`;
+  progressLabel.textContent = (APP_I18N[currentLanguage]?.ui.progressTemplate || CS_STATIC_UI.progressTemplate).replace('{n}', String(stageIndex + 1));
   overallProgress.style.width = `${((stageIndex + 1) / 9) * 100}%`;
 }
 function populateVariantSelect() {
   variantSelect.innerHTML = '';
-  STAGES[stageIndex].variants.forEach((variant, i) => {
+  localizedStage(stageIndex).variants.forEach((variant, i) => {
     const option = document.createElement('option');
     option.value = String(i);
     option.textContent = variant.title;
@@ -1891,18 +1894,18 @@ function renderMoveList() {
     row.type = 'button';
     const isPlaying = i === animatingMoveIndex;
     row.className = `move-symbol-card${i === stepIndex ? ' active' : ''}${i < stepIndex ? ' done' : ''}${isPlaying ? ' playing' : ''}`;
-    row.setAttribute('aria-label', 'Tah ' + (i + 1) + ': ' + moveText(move));
+    row.setAttribute('aria-label', i18nText('stepLabel') + ' ' + (i + 1) + ': ' + moveText(move));
     if (isPlaying) row.setAttribute('aria-current', 'step');
     row.innerHTML =
       '<span class="move-symbol-number">' + (i + 1) + '</span>' +
       '<span class="move-symbol-art">' + moveGlyphSvg(move, view) + '</span>' +
-      '<span class="move-symbol-face">' + FACE[move.face].side + '</span>' +
+      '<span class="move-symbol-face">' + localizedFace(move.face).side + '</span>' +
       '<span class="move-symbol-position">' + moveViewPosition(move.face, view) + '</span>' +
       '<span class="move-symbol-turn">' +
-        (move.turns === 2 ? 'Půl otáčky · 180°' : move.turns === 1 ? '90° · po směru' : '90° · proti směru') +
+        (move.turns === 2 ? i18nText('halfTurn') : move.turns === 1 ? i18nText('clockwise') : i18nText('counterClockwise')) +
       '</span>' +
       (i < stepIndex ? '<span class="move-symbol-check" aria-hidden="true">✓</span>' : '') +
-      (isPlaying ? '<span class="move-symbol-live">PROBÍHÁ</span>' : '');
+      (isPlaying ? '<span class="move-symbol-live">' + i18nText('playing') + '</span>' : '');
     row.addEventListener('click', () => jumpTo(i));
     moveList.append(row);
   });
@@ -1911,18 +1914,18 @@ function updateMoveDisplay() {
   const count = currentMoves.length;
   const infoOnly = STAGES[stageIndex].variants[variantIndex].infoOnly === true;
   const pct = count ? Math.round(stepIndex / count * 100) : 0;
-  sequenceCount.textContent = infoOnly ? 'Bez algoritmu' : `${stepIndex} / ${count} tahů`;
+  sequenceCount.textContent = infoOnly ? i18nText('noAlgorithm') : moveProgressLabel(stepIndex, count);
   sequencePercent.textContent = infoOnly ? '—' : `${pct} %`;
   sequenceProgress.style.width = `${pct}%`;
   const active = currentMoves[stepIndex];
   if (active) {
     moveTitle.textContent = moveText(active);
-    moveSubtitle.textContent = `Tah ${stepIndex + 1} z ${count}`;
+    moveSubtitle.textContent = `${i18nText('stepLabel')} ${stepIndex + 1} ${i18nText('phaseOf')} ${count}`;
     moveSymbolEl.innerHTML = moveGlyphSvg(active, getMoveSymbolView());
   } else {
     const infoOnly = STAGES[stageIndex].variants[variantIndex].infoOnly === true;
-    moveTitle.textContent = infoOnly ? 'Informativní fáze' : count ? 'Ukázka dokončena' : 'Připraveno';
-    moveSubtitle.textContent = infoOnly ? 'V této fázi se kontroluje stav kostky, neprovádí se algoritmus.' : count ? 'Můžeš si přehrát postup znovu.' : 'Vyber tah a spusť animaci.';
+    moveTitle.textContent = infoOnly ? i18nText('infoPhase') : count ? i18nText('demoDone') : i18nText('prepared');
+    moveSubtitle.textContent = infoOnly ? i18nText('checkingOnly') : count ? i18nText('playAgain') : i18nText('chooseAndPlay');
     moveSymbolEl.textContent = infoOnly ? 'i' : '✓';
   }
   lessonStatus.textContent = infoOnly ? i18nText('information') : stepIndex === count ? i18nText('done') : stepIndex ? i18nText('inProgress') : i18nText('ready');
@@ -1943,8 +1946,8 @@ async function playOne(direction = 1) {
   const generation = moveGeneration;
   moveTitle.textContent = moveText(move);
   moveSubtitle.textContent = direction > 0
-    ? `Provádí se tah ${moveIndex + 1} z ${currentMoves.length}`
-    : `Vrací se tah ${moveIndex + 1} z ${currentMoves.length}`;
+    ? `${i18nText('moveRunning')} ${moveIndex + 1} ${i18nText('phaseOf')} ${currentMoves.length}`
+    : `${i18nText('moveReturning')} ${moveIndex + 1} ${i18nText('phaseOf')} ${currentMoves.length}`;
   moveSymbolEl.innerHTML = moveGlyphSvg(move, getMoveSymbolView());
   const duration = 560 * Number(document.querySelector('#speed-select').value || 1);
   try {
@@ -2049,5 +2052,7 @@ document.querySelectorAll('.camera-button').forEach(button => {
 document.querySelectorAll('.concept-art[data-concept]').forEach(el => {
   el.innerHTML = conceptArtSvg(el.dataset.concept);
 });
+document.querySelector('#language-select').addEventListener('change', event => setLanguage(event.target.value));
+applyStaticTranslations();
 populateVariantSelect();
 loadVariant();
