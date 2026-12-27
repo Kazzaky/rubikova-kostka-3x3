@@ -99,6 +99,7 @@ const STAGES = [
       },
       {
         focus: 'f2lPairs',
+        camera: 'standard',
         infoOnly: true,
         title: 'F2L · spojení rohu a hrany',
         description: 'Cílem je spojit bílý-modro-červený roh s odpovídající modro-červenou hranou. V prvních třech ukázkách je roh vždy v pozici UFR (nahoře vpředu vpravo) a hrana v pozici UB (nahoře vzadu mezi žlutou a zelenou stranou). Hrana má modrou nálepku na žluté horní straně a červenou na zelené zadní straně. Jednotlivé varianty se liší pouze směrem bílé nálepky na rohu.',
