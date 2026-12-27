@@ -40,7 +40,7 @@ const rotateAlgorithmAroundYellow = (moves, quarterTurns = 0) => {
 const STAGES = [
   {
     title: 'Bílá kopretina',
-    intro: 'Dostaň čtyři bílé hrany kolem žlutého středu. Druhou barvu každé hrany zatím neřeš.',
+    intro: 'Dostaň čtyři bílé hrany kolem žlutého středu. Druhou barvu každé hrany zatím neřeš. Pokud je místo, kam chceš bílou nálepku přesunout, už obsazené jinou bílou hranou, nejprve otoč žlutou horní stranou tak, aby se uvolnilo volné místo.',
     variants: [
       { focus: 'whiteEdges', title: 'Bílá nálepka dole', description: 'Najdi bílou hranu na spodní straně. Otoč její sousední boční stranu o půl otáčky a přesuň bílou nálepku nahoru k žlutému středu.', orientation: 'Žlutá nahoře · bílá dole · modrá vpředu · červená vpravo.', setup: [], moves: seq(['F2']), tip: 'Při půl otáčce se spodní bílá nálepka dostane na horní stranu.' },
       { focus: 'whiteEdges', title: 'Bílá nálepka na boku', description: 'Ukázková hrana má bílou nálepku na přední ploše. Otoč červenou pravou stranu tak, aby se bílá nálepka přesunula nahoru.', orientation: 'Žlutá nahoře · bílá dole · modrá vpředu · červená vpravo.', setup: seq(['R']), moves: seq(['R']), tip: 'Kostku nepřetáčej. Sleduj bílou nálepku na hraně mezi modrou a červenou stranou.' }
@@ -48,13 +48,13 @@ const STAGES = [
   },
   {
     title: 'Bílý kříž',
-    intro: 'Nejprve srovnej bílé hrany se středy otočením žluté horní strany. Potom každou hranu přesuň dolů půlotáčkou odpovídající boční strany.',
+    intro: 'Po vytvoření bílé kopretiny srovnávej každou hranu zvlášť: otáčej žlutou horní stranou, dokud boční barva vybrané hrany nebude souhlasit se středem stejné barvy. Potom otoč příslušnou boční stranu o 180° a přesuň hranu dolů. Stejně postupuj se všemi čtyřmi hranami.',
     variants: [
       {
         focus: 'whiteCross',
         diagramSelection: 'white-cross-first-edge',
         title: 'Celý postup · čtyři hrany',
-        description: 'Výchozí stav má všechny čtyři bílé hrany kolem žlutého středu, ale jejich boční barvy nesouhlasí se středy. Nejprve otoč žlutou horní stranu o čtvrt otáčky, aby se všechny čtyři hrany srovnaly. Potom je postupně vlož dolů: modrou, červenou, zelenou a oranžovou hranou.',
+        description: 'Výchozí stav má všechny čtyři bílé hrany kolem žlutého středu. V běžném skládání srovnej vždy jednu hranu: otáčej žlutou horní stranou, dokud její boční barva nebude nad středem stejné barvy. Pak otoč odpovídající boční stranu o 180° a přesuň tuto hranu dolů. Opakuj pro zbývající hrany. Zobrazená animace ukazuje jeden konkrétní průchod.',
         orientation: 'Žlutá nahoře · čtyři bílé hrany kolem žlutého středu, boční barvy jsou záměrně rozházené.',
         setup: invert(seq(['U', 'F2', 'R2', 'B2', 'L2'])),
         moves: seq(['U', 'F2', 'R2', 'B2', 'L2']),
@@ -65,19 +65,19 @@ const STAGES = [
           { start: 3, label: '4 / 5 · zeleno-bílá hrana' },
           { start: 4, label: '5 / 5 · oranžovo-bílá hrana' }
         ],
-        algorithm: 'Nejdřív otoč žlutou horní stranou o 90° a srovnej boční barvy všech čtyř bílých hran se středy. Pak otoč postupně každou příslušnou boční stranu o 180°.',
-        tip: 'První tah je otočení žluté strany. Teprve potom se bílé hrany přesouvají dolů čtyřmi půlotáčkami bočních stran.'
+        algorithm: 'Každou bílou hranu srovnej samostatně: otáčej žlutou horní stranou, dokud její druhá barva nebude lícovat s bočním středem. Potom otoč tuto boční stranu o 180°. Stejný postup opakuj pro každou ze čtyř hran.',
+        tip: 'Není nutné otočit žlutou stranou vždy jen o stejný úhel. Otáčej jí podle polohy právě srovnávané hrany; cílem je vždy shoda její boční barvy se středem.'
       }
     ]
   },
   {
     title: 'Bílé rohy',
-    intro: 'Dostaň do spodní vrstvy čtyři bílé rohy tak, aby jejich boční barvy souhlasily se středy. Vyber ukázku podle toho, kam míří bílá nálepka na vkládaném rohu.',
+    intro: 'Najdi bílý roh a nejprve otáčej žlutou horní stranou tak, aby se cílový roh dostal přímo nad svůj odpovídající spodní slot. Potom podle směru bílé nálepky zvol příslušný algoritmus. Stejně postupuj u všech čtyř rohů.',
     variants: [
       {
         focus: 'whiteCorners',
         title: 'Bílá nálepka vpravo',
-        description: 'Cílový roh drž vpředu-vpravo nahoře. Bílá nálepka míří k červené pravé straně. Proveď vkládací čtyřtahový postup; podle potřeby ho zopakuj.',
+        description: 'Otoč žlutou horní stranou tak, aby cílový roh byl přímo nad slotem, kam patří, a přesuň jej na pracovní pozici vpředu-vpravo nahoře. Bílá nálepka míří doprava. Proveď vkládací čtyřtahový postup; podle potřeby ho zopakuj.',
         orientation: 'Žlutá nahoře · bílá dole · modrá vpředu · červená vpravo.',
         setup: invert(seq(['R', 'U', "R'", "U'"])),
         moves: seq(['R', 'U', "R'", "U'"]),
@@ -87,7 +87,7 @@ const STAGES = [
         focus: 'whiteCorners',
         diagramSelection: 'white-corner-left',
         title: 'Bílá nálepka vlevo',
-        description: 'Cílový roh drž vpředu-vlevo nahoře. Bílá nálepka míří k oranžové levé straně. Použij zrcadlový čtyřtahový postup z levé strany.',
+        description: 'Otoč žlutou horní stranou tak, aby cílový roh byl přímo nad slotem, kam patří, a přesuň jej na pracovní pozici vpředu-vlevo nahoře. Bílá nálepka míří doleva. Použij zrcadlový čtyřtahový postup z levé strany.',
         orientation: 'Žlutá nahoře · bílá nálepka cílového rohu míří vlevo · roh vpředu-vlevo nahoře.',
         setup: invert(seq(["L'", "U'", 'L', 'U'])),
         moves: seq(["L'", "U'", 'L', 'U']),
@@ -97,7 +97,7 @@ const STAGES = [
         focus: 'whiteCorners',
         diagramSelection: 'white-corner-top-right-three',
         title: 'Bílá nálepka nahoře (3× vpravo)',
-        description: 'Cílový roh drž vpředu-vpravo nahoře. Bílá nálepka míří vzhůru. Proveď třikrát za sebou stejný čtyřtahový postup jako u bílé nálepky vpravo.',
+        description: 'Otoč žlutou horní stranou tak, aby cílový roh byl přímo nad slotem, kam patří, na pracovní pozici vpředu-vpravo nahoře. Bílá nálepka míří vzhůru. Proveď třikrát za sebou stejný čtyřtahový postup jako u bílé nálepky vpravo.',
         orientation: 'Žlutá nahoře · bílá nálepka cílového rohu míří nahoru · roh vpředu-vpravo nahoře.',
         setup: invert(seq(repeat(['R', 'U', "R'", "U'"], 3))),
         moves: seq(repeat(['R', 'U', "R'", "U'"], 3)),
@@ -106,7 +106,7 @@ const STAGES = [
       {
         focus: 'whiteCorners',
         title: 'Doplňkově · bílá nálepka nahoře (přímo)',
-        description: 'Bílá nálepka míří vzhůru. Tento přímý postup vyvede roh z horní vrstvy a vloží ho do správného spodního rohu.',
+        description: 'Otoč žlutou horní stranou tak, aby cílový roh byl přímo nad slotem, kam patří. Bílá nálepka míří vzhůru. Tento přímý postup vyvede roh z horní vrstvy a vloží ho do správného spodního rohu.',
         orientation: 'Žlutá nahoře · bílá dole · modrá vpředu · červená vpravo.',
         setup: invert(seq(['R', 'U2', "R'", "U'", 'R', 'U', "R'"])),
         moves: seq(['R', 'U2', "R'", "U'", 'R', 'U', "R'"]),
@@ -116,15 +116,15 @@ const STAGES = [
   },
   {
     title: 'Hrany druhé vrstvy',
-    intro: 'Pokud jsi v předchozí fázi dokončil všechny čtyři F2L sloty (bílý roh + odpovídající hrana), tuto fázi přeskoč a pokračuj fází 5 · Žlutý kříž. Jinak vyber horní hranu bez žluté nálepky, srovnej její přední barvu se středem a vlož ji doprava nebo doleva.',
+    intro: 'Vyber horní hranu bez žluté nálepky a srovnej její přední barvu se středem stejné barvy. Při prvním nastavení žluté horní strany ji otoč opačným směrem, než je druhá barva vybírané hrany. Potom podle druhé barvy zvol pravé nebo levé vložení.',
     variants: [
-      { focus: 'middleEdges', title: 'Vložení vpravo', description: 'Druhá barva hrany patří k červenému středu. Hranu srovnej nad modrý střed a proveď pravé vložení.', orientation: 'Žlutá nahoře · bílá dole · modrá vpředu · červená vpravo.', setup: invert(seq(['U', 'R', "U'", "R'", "U'", "F'", 'U', 'F'])), moves: seq(['U', 'R', "U'", "R'", "U'", "F'", 'U', 'F']), tip: 'Hrana se žlutou nálepkou patří do poslední vrstvy. Teď ji nech nahoře.' },
-      { focus: 'middleEdges', title: 'Vložení vlevo', description: 'Druhá barva hrany patří k oranžovému středu. Hranu srovnej nad modrý střed a proveď levé vložení.', orientation: 'Žlutá nahoře · bílá dole · modrá vpředu · oranžová vlevo.', setup: invert(seq(["U'", "L'", 'U', 'L', 'U', 'F', "U'", "F'"])), moves: seq(["U'", "L'", 'U', 'L', 'U', 'F', "U'", "F'"]), tip: 'Při levém vložení sleduj oranžovou levou stěnu. Orientace kostky se nemění.' }
+      { focus: 'middleEdges', title: 'Vložení vpravo', description: 'Druhá barva hrany patří k červenému středu. Hranu srovnej nad modrý střed a proveď pravé vložení.', orientation: 'Žlutá nahoře · bílá dole · modrá vpředu · červená vpravo.', setup: invert(seq(['U', 'R', "U'", "R'", "U'", "F'", 'U', 'F'])), moves: seq(['U', 'R', "U'", "R'", "U'", "F'", 'U', 'F']), algorithm: 'Při prvním nastavení horní vrstvy otoč žlutou stranou opačným směrem, než leží druhá barva hrany. Potom proveď pravé vložení.', tip: 'Hranu se žlutou nálepkou nech v horní vrstvě; patří do poslední fáze.' },
+      { focus: 'middleEdges', title: 'Vložení vlevo', description: 'Druhá barva hrany patří k oranžovému středu. Hranu srovnej nad modrý střed a proveď levé vložení.', orientation: 'Žlutá nahoře · bílá dole · modrá vpředu · oranžová vlevo.', setup: invert(seq(["U'", "L'", 'U', 'L', 'U', 'F', "U'", "F'"])), moves: seq(["U'", "L'", 'U', 'L', 'U', 'F', "U'", "F'"]), algorithm: 'Při prvním nastavení horní vrstvy otoč žlutou stranou opačným směrem, než leží druhá barva hrany. Potom proveď levé vložení.', tip: 'Hranu se žlutou nálepkou nech v horní vrstvě; patří do poslední fáze.' }
     ]
   },
   {
     title: 'Žlutý kříž',
-    intro: 'Základní je jeden šestitahový postup pro přímku. Stejný postup lze opakovat: z tvaru L nejprve vytvoří přímku a dalším opakováním kříž; z tečky vytvoří L, které se po otočení žluté strany připraví na další opakování.',
+    intro: 'Postupuj od nejjednoduššího tvaru: z tečky vytvoř L, z L přímku a z přímky žlutý kříž. Tyto tři varianty jsou základními kroky, které na sebe navazují.',
     variants: [
       {
         focus: 'yellowCross',
@@ -138,7 +138,7 @@ const STAGES = [
       },
       {
         focus: 'yellowCross',
-        title: 'Doplňkově · Tvar L → přímka',
+        title: 'Základní · Tvar L → přímka',
         diagramSelection: 'yellow-cross-L-to-line',
         description: 'Drž žluté hrany do tvaru L ve stejné poloze jako na obrázku. Použij základní algoritmus pro přímku. Výsledkem bude přímka, nikoli ještě hotový kříž.',
         orientation: 'Žlutá nahoře · dvě žluté hrany do L vzadu a vlevo · modrá vpředu.',
@@ -148,7 +148,7 @@ const STAGES = [
       },
       {
         focus: 'yellowCross',
-        title: 'Doplňkově · Tečka → tvar L',
+        title: 'Základní · Tečka → tvar L',
         diagramSelection: 'yellow-cross-dot-to-L',
         description: 'Začni s tečkou. Proveď základní algoritmus pro přímku a potom otoč žlutou horní stranu o 180°. Tím se nově vzniklé L dostane do správné polohy pro další opakování stejného algoritmu.',
         orientation: 'Žlutá nahoře · na horní straně zatím žádná žlutá hrana · modrá vpředu.',
@@ -190,8 +190,8 @@ const STAGES = [
         setup: rotateAlgorithmAroundYellow(adjacentEdgeSwapBase, 0),
         moves: rotateAlgorithmAroundYellow(adjacentEdgeSwapBase, 0),
         camera: 'standard',
-        algorithm: 'Jeden základní opakovatelný postup pro dvě sousední nesrovnané horní hrany. Po jeho provedení znovu zkontroluj boční barvy hran proti středům.',
-        tip: 'Když jsou dvě chybné hrany na jiných sousedních místech, otoč celou kostku v ruce tak, aby se dostaly dopředu a doleva. Není potřeba vybírat jinou variantu algoritmu.'
+        algorithm: 'Tento základní algoritmus lze použít ve všech případech. Natoč celou kostku v ruce tak, aby hrany, které je potřeba prohodit, byly vpředu a vlevo, a proveď postup. Potom znovu zkontroluj horní hrany; podle potřeby kostku znovu nastav a algoritmus opakuj.',
+        tip: 'Stejný algoritmus opakuj, dokud všechny čtyři horní hrany nebudou souhlasit s bočními středy. Mění se pouze natočení celé kostky v ruce, ne samotný postup.'
       },
       {
         focus: 'yellowEdges',
@@ -238,9 +238,9 @@ const STAGES = [
   },
   {
     title: 'Prohození rohů',
-    intro: 'Jeden správný roh nech na místě. Cyklus prohodí zbývající tři rohy žluté vrstvy.',
+    intro: 'Pokud je některý roh správně umístěný, nech ho na místě a cyklus použij na zbývající tři rohy. Pokud není správně žádný roh, proveď algoritmus také a potom znovu zkontroluj stav. Někdy je potřeba cyklus zopakovat.',
     variants: [
-      { focus: 'yellowCorners', keepCenters: false, title: 'Protočení tří rohů', diagramSelection: 'yellow-corner-permutation', description: 'Jeden správně umístěný roh drž vpředu-vpravo nahoře. Proveď cyklus a znovu zkontroluj pozice rohů.', orientation: 'Žlutá nahoře · bílá dole · modrá vpředu · červená vpravo.', setup: invert(seq(['U', 'R', "U'", "L'", 'U', "R'", "U'", 'L'])), moves: seq(['U', 'R', "U'", "L'", 'U', "R'", "U'", 'L']), tip: 'Po dokončení jsou všechny čtyři rohy na správných místech. Jejich natočení vyřeší poslední fáze.' }
+      { focus: 'yellowCorners', keepCenters: false, title: 'Protočení tří rohů', diagramSelection: 'yellow-corner-permutation', description: 'Je-li jeden roh správně umístěný, drž ho vpředu-vpravo nahoře a proveď cyklus. Pokud není správně žádný roh, spusť stejný algoritmus z libovolné polohy a potom znovu zkontroluj, zda už jeden roh správně sedí. Podle výsledku algoritmus případně zopakuj.', orientation: 'Žlutá nahoře · bílá dole · modrá vpředu · červená vpravo.', setup: invert(seq(['U', 'R', "U'", "L'", 'U', "R'", "U'", 'L'])), moves: seq(['U', 'R', "U'", "L'", 'U', "R'", "U'", 'L']), algorithm: 'Jeden cyklus prohodí tři rohy a jeden ponechá na místě. Pokud žádný roh správně nesedí, proveď cyklus a zkontroluj výsledek; podle nové polohy správného rohu může být potřeba algoritmus zopakovat.', tip: 'Po dokončení jsou všechny čtyři rohy na správných místech. Jejich natočení vyřeší poslední fáze.' }
     ]
   },
   {
@@ -249,6 +249,24 @@ const STAGES = [
     variants: [
       { focus: 'yellowCorners', keepCenters: false, title: 'Žlutá nálepka vpravo', diagramSelection: 'yellow-corner-orientation', description: 'Nesprávný roh přiveď na pozici vpředu-vpravo nahoře. Proveď čtyřtahový postup dvakrát, pak přejdi na další roh otočením horní vrstvy.', orientation: 'Žlutá nahoře · bílá dole · modrá vpředu · červená vpravo.', setup: invert(seq(repeat(["R'", "D'", 'R', 'D'], 2))), moves: seq(repeat(["R'", "D'", 'R', 'D'], 2)), tip: 'Dokonči vždy všechny čtyři tahy. Roh se během postupu dočasně přesune dolů.' },
       { focus: 'yellowCorners', keepCenters: false, title: 'Žlutá nálepka vpředu', diagramSelection: 'yellow-corner-orientation', description: 'Stejný čtyřtahový postup opakuj, dokud žlutá nálepka nebude nahoře. Poté otoč pouze žlutou horní vrstvu k dalšímu rohu.', orientation: 'Žlutá nahoře · bílá dole · modrá vpředu · červená vpravo.', setup: invert(seq(repeat(["R'", "D'", 'R', 'D'], 4))), moves: seq(repeat(["R'", "D'", 'R', 'D'], 4)), tip: 'Nikdy nepřeskakuj poslední tah čtyřtahového cyklu. Vrací okolní části kostky do návazného stavu.' },
+      {
+        focus: 'yellowCorners',
+        keepCenters: false,
+        diagramSelection: 'yellow-corner-orientation',
+        title: 'Dva špatně natočené rohy',
+        description: 'Výchozí stav má dva žluté rohy na správných místech, ale jejich žluté nálepky míří do stran. Nejprve oprav první roh čtyřtahovým cyklem. Potom otoč žlutou horní stranou tak, aby se druhý nesprávně natočený roh dostal na pracovní pozici, a stejný cyklus zopakuj.',
+        orientation: 'Žlutá nahoře · dva rohy jsou špatně natočené · ostatní dílky jsou správně.',
+        setup: seq(['U', ...repeat(["R'", "D'", 'R', 'D'], 4), "U'", ...repeat(["R'", "D'", 'R', 'D'], 2)]),
+        moves: seq([...repeat(["D'", "R'", 'D', 'R'], 2), 'U', ...repeat(["D'", "R'", 'D', 'R'], 4), "U'"]),
+        moveGroups: [
+          { start: 0, label: '1 / 4 · oprav první roh (2 opakování)' },
+          { start: 8, label: '2 / 4 · otoč žlutou k druhému rohu' },
+          { start: 9, label: '3 / 4 · oprav druhý roh (4 opakování)' },
+          { start: 25, label: '4 / 4 · srovnej horní vrstvu' }
+        ],
+        algorithm: 'U prvního špatně natočeného rohu proveď dvakrát čtyřtahový cyklus. Otoč žlutou horní stranou, aby se druhý špatný roh dostal na pracovní pozici, a proveď čtyřtahový cyklus čtyřikrát. Nakonec horní vrstvu srovnej zpět.',
+        tip: 'Každý čtyřtahový cyklus dokonči celý. Žlutou horní stranou otáčej pouze mezi opravou jednotlivých rohů a na konci ji vrať do správné polohy.'
+      },
       {
         focus: 'yellowCorners',
         keepCenters: false,
