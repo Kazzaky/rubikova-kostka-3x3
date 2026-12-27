@@ -138,7 +138,18 @@ const STAGES = [
     variants: [
       { focus: 'yellowCorners', keepCenters: false, title: 'Žlutá nálepka vpravo', description: 'Nesprávný roh přiveď na pozici vpředu-vpravo nahoře. Proveď čtyřtahový postup dvakrát, pak přejdi na další roh otočením horní vrstvy.', orientation: 'Žlutá nahoře · bílá dole · modrá vpředu · červená vpravo.', setup: invert(seq(repeat(["R'", "D'", 'R', 'D'], 2))), moves: seq(repeat(["R'", "D'", 'R', 'D'], 2)), tip: 'Dokonči vždy všechny čtyři tahy. Roh se během postupu dočasně přesune dolů.' },
       { focus: 'yellowCorners', keepCenters: false, title: 'Žlutá nálepka vpředu', description: 'Stejný čtyřtahový postup opakuj, dokud žlutá nálepka nebude nahoře. Poté otoč pouze žlutou horní vrstvu k dalšímu rohu.', orientation: 'Žlutá nahoře · bílá dole · modrá vpředu · červená vpravo.', setup: invert(seq(repeat(["R'", "D'", 'R', 'D'], 4))), moves: seq(repeat(["R'", "D'", 'R', 'D'], 4)), tip: 'Nikdy nepřeskakuj poslední tah čtyřtahového cyklu. Vrací okolní části kostky do návazného stavu.' },
-      { focus: 'yellowCorners', keepCenters: false, title: 'Žlutá nálepka nahoře', description: 'Tento roh je již natočený správně. Otoč horní vrstvu tak, aby se další nesprávný roh dostal vpředu-vpravo nahoru.', orientation: 'Žlutá nahoře · bílá dole · modrá vpředu · červená vpravo.', setup: [], moves: seq(['U']), tip: 'Horní vrstvu otáčej samostatně. Kostku v ruce nepřetáčej.' }
+      {
+        focus: 'yellowCorners',
+        keepCenters: false,
+        infoOnly: true,
+        title: 'Žlutá nálepka nahoře',
+        description: 'Tento roh je hotový. Nepokoušej se ho znovu natáčet. Otoč pouze žlutou horní vrstvu, dokud se další roh se žlutou nálepkou na boku nedostane vpředu-vpravo nahoře.',
+        orientation: 'Žlutá nahoře · bílá dole · modrá vpředu · červená vpravo. Kostku nepřetáčej.',
+        setup: [],
+        moves: [],
+        algorithm: 'Žlutá nahoře = tento roh je hotový. Natoč jen horní vrstvu a u dalšího rohu použij variantu Žlutá nálepka vpravo nebo Žlutá nálepka vpředu.',
+        tip: 'V této variantě není samostatný algoritmus. Jde pouze o přesun dalšího nesprávně natočeného rohu na stejné pracovní místo.'
+      }
     ]
   }
 ];
