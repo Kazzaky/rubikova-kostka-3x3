@@ -361,3 +361,7 @@
   .theme-toggle{width:34px;height:34px;padding:0;gap:0}
   .theme-toggle-label{display:none}
 }
+
+@media(max-width:420px){
+  .top-link{display:none}
+}
