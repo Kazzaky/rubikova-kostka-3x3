@@ -487,3 +487,7 @@
 .move-list-more[hidden]{display:none}
 :root[data-theme="dark"] .move-list-more{color:#8da0ba}
 @media(prefers-reduced-motion:reduce){.move-list-more{transition:none}}
+
+
+/* Extra introductory paragraph shown only on the first solving stage. */
+.phase-pre-intro{margin-bottom:10px}
