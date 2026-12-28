@@ -40,6 +40,7 @@ const rotateAlgorithmAroundYellow = (moves, quarterTurns = 0) => {
 const STAGES = [
   {
     title: 'Bílá kopretina',
+    preIntro: 'Toto je první fáze skládání. Začátečníci si pomáhají „bílou kopretinou“, protože usnadňuje natáčení hran a umisťování ke správným stranám na bílé straně. Lze rovnou skládat bílý kříž s tím, že se hrany umisťují už správně natočené a na správné místo pomocí otáčení bílé strany, ale to prozatím nechme.',
     intro: 'Dostaň čtyři bílé hrany kolem žlutého středu. Druhou barvu každé hrany zatím neřeš. Pokud je místo, kam chceš bílou nálepku přesunout, už obsazené jinou bílou hranou, nejprve otoč žlutou horní stranou tak, aby se uvolnilo volné místo.',
     variants: [
       { focus: 'whiteEdges', title: 'Bílá nálepka dole', description: 'Najdi bílou hranu na spodní straně. Otoč její sousední boční stranu o půl otáčky a přesuň bílou nálepku nahoru k žlutému středu.', orientation: 'Žlutá nahoře · bílá dole · modrá vpředu · červená vpravo.', setup: [], moves: seq(['F2']), tip: 'Při půl otáčce se spodní bílá nálepka dostane na horní stranu.' },
@@ -447,6 +448,7 @@ const APP_I18N = {
     stages: [
       {
         title: 'White daisy',
+        preIntro: 'This is the first stage of solving. Beginners often use the “white daisy” because it makes it easier to orient the edges and place them next to the matching side centres on the white face. It is also possible to build the white cross directly, placing each edge in the correct position and orientation by turning the white face, but we will leave that for later.',
         intro: 'Place four white edges around the yellow centre. Ignore the second colour of each edge for now. If the spot where you want to move a white sticker is already occupied by another white edge, turn the yellow top face first to free a spot.',
         variants: [
           TRANSLATION_VARIANT('White sticker on the bottom', 'Find a white edge on the bottom face. Turn its neighbouring side face by 180° to move the white sticker to the top, beside the yellow centre.', 'Yellow on top · white on the bottom · blue in front · red on the right.', 'A half-turn moves the white sticker from the bottom face to the top.'),
@@ -590,6 +592,7 @@ const APP_I18N = {
     stages: [
       {
         title: 'Белая ромашка',
+        preIntro: 'Это первый этап сборки. Новички часто используют «белую ромашку», потому что с её помощью проще ориентировать рёбра и размещать их на белой стороне так, чтобы их боковые цвета совпадали с соответствующими центрами. Можно сразу собрать белый крест, правильно ориентируя рёбра и устанавливая их на нужные места поворотами белой стороны, но пока оставим этот способ на потом.',
         intro: 'Расположи четыре белых ребра вокруг жёлтого центра. Пока не обращай внимания на второй цвет каждого ребра. Если место, куда нужно перенести белую наклейку, уже занято другим белым ребром, сначала поверни верхнюю жёлтую сторону, чтобы освободить место.',
         variants: [
           TRANSLATION_VARIANT('Белая наклейка снизу', 'Найди белое ребро на нижней стороне. Поверни соседнюю боковую сторону на 180°, чтобы перенести белую наклейку наверх, к жёлтому центру.', 'Жёлтый сверху · белый снизу · синий спереди · красный справа.', 'При повороте на 180° белая наклейка с нижней стороны перейдёт на верхнюю.'),
@@ -1944,6 +1947,11 @@ function loadVariant() {
   currentSetup.forEach(m => cube3d.rotateInstant(m));
   stepIndex = 0;
   phaseTitle.textContent = displayStage.title;
+  const phasePreIntro = document.querySelector('#phase-pre-intro');
+  if (phasePreIntro) {
+    phasePreIntro.textContent = displayStage.preIntro || '';
+    phasePreIntro.hidden = !displayStage.preIntro;
+  }
   phaseIntro.textContent = displayStage.intro;
   const phaseImage = document.querySelector('#phase-main-image');
   if (phaseImage) phaseImage.innerHTML = cubeSvgMarkup(stageIndex);
